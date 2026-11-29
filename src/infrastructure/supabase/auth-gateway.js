@@ -1,6 +1,9 @@
 import { toSessionUser } from './mappers'
 
-const message = (error) => error?.message ?? null
+// Auth en la nube solo exige longitud: si algún día pide más (tipos de caracteres, filtradas), distinguir por `error.reasons`.
+const WEAK_PASSWORD = 'La contraseña no es lo bastante segura: prueba con una más larga.'
+
+const message = (error) => (error?.code === 'weak_password' ? WEAK_PASSWORD : (error?.message ?? null))
 
 /** @returns {import('../../application/ports/auth').AuthGateway} */
 export function createSupabaseAuthGateway(client) {

@@ -10,7 +10,17 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Sin red, la app abre con la letra de reserva y sin el icono de Google: el service worker no precarga las fuentes (`woff2`) ni los `svg` (Workbox solo incluye `js`, `css` y `html` por defecto).
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
-- Registro: el formulario deja pasar contraseñas de 6 o 7 caracteres (`minLength={6}` en `Login.jsx`), pero la nube pide 8 y rechaza el alta con el mensaje de Supabase en inglés. En local no se ve, porque la CLI pide 6.
+- Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
+
+## [0.16.3] - 2026-11-29
+
+Arreglo del formulario de acceso. Sin migraciones: no hace falta aplicar nada en la nube.
+
+### Corregido
+- Registro: el formulario deja pasar contraseñas de 6 o 7 caracteres (`minLength={6}` en `Login.jsx`), pero la nube pide 8 y rechaza el alta con el mensaje de Supabase en inglés. En local no se ve, porque la CLI pide 6. Ahora:
+  - al crear una cuenta, el navegador pide 8 caracteres antes de enviar; al entrar no hay límite, para que las cuentas antiguas de 6 o 7 sigan entrando;
+  - si Supabase rechaza la contraseña por débil, el aviso sale en español;
+  - en local, `supabase/config.toml` pide también 8 (hay que reiniciar Supabase local para que lo aplique).
 
 ## [0.16.2] - 2026-11-29
 

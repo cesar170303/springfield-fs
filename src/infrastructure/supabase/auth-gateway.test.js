@@ -78,6 +78,17 @@ describe('gateway de auth de Supabase', () => {
     expect(await gateway.signUp(credentials)).toEqual({ hasSession: false, error: 'User already registered' })
   })
 
+  it('signUp con contraseña débil devuelve el aviso en español, no el de Supabase', async () => {
+    // Forma de AuthWeakPasswordError (auth-js): code 'weak_password' y los motivos en `reasons`.
+    const error = { code: 'weak_password', reasons: ['length'], message: 'Password should be at least 8 characters.' }
+    const { gateway } = setup({ signUp: vi.fn().mockResolvedValue({ data: { user: null, session: null }, error }) })
+
+    expect(await gateway.signUp(credentials)).toEqual({
+      hasSession: false,
+      error: 'La contraseña no es lo bastante segura: prueba con una más larga.',
+    })
+  })
+
   it('signInWithGoogle redirige de vuelta a la app', async () => {
     const signInWithOAuth = vi.fn().mockResolvedValue({ error: null })
     const { gateway } = setup({ signInWithOAuth })

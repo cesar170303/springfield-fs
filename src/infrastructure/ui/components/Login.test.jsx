@@ -81,6 +81,22 @@ describe('Login', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Revisa tu correo para confirmar la cuenta.')
   })
 
+  // jsdom nunca marca un campo como demasiado corto (no distingue a una persona de un script), así que se
+  // comprueba la regla que aplica el navegador. El bloqueo de verdad se prueba en el navegador.
+  it('al registrarse pide una contraseña de al menos 8 caracteres, el mínimo de Auth en la nube', async () => {
+    renderLogin()
+
+    await userEvent.click(screen.getByRole('button', { name: '¿No tienes cuenta? Regístrate' }))
+
+    expect(screen.getByPlaceholderText('Contraseña')).toHaveAttribute('minlength', '8')
+  })
+
+  it('al entrar no limita la longitud: hay cuentas de antes con contraseñas de 6 o 7 caracteres', () => {
+    renderLogin()
+
+    expect(screen.getByPlaceholderText('Contraseña')).not.toHaveAttribute('minlength')
+  })
+
   it('continúa con Google', async () => {
     const useCases = renderLogin()
 
