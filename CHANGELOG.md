@@ -12,7 +12,7 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
 
-## [0.16.2] - 2026-11-29
+## [0.16.3] - 2026-11-29
 
 Arreglo del formulario de acceso. Sin migraciones: no hace falta aplicar nada en la nube.
 
@@ -21,6 +21,14 @@ Arreglo del formulario de acceso. Sin migraciones: no hace falta aplicar nada en
   - al crear una cuenta, el navegador pide 8 caracteres antes de enviar; al entrar no hay límite, para que las cuentas antiguas de 6 o 7 sigan entrando;
   - si Supabase rechaza la contraseña por débil, el aviso sale en español;
   - en local, `supabase/config.toml` pide también 8 (hay que reiniciar Supabase local para que lo aplique).
+
+## [0.16.2] - 2026-11-29
+
+Cadena de suministro del CI. Sin cambios en la app ni migraciones nuevas.
+
+### Seguridad
+- **Actions fijadas por SHA:** `ci.yml` y `codeql.yml` usan el commit de cada release (`actions/checkout` v7.0.1, `actions/setup-node` v7.1.0 y `github/codeql-action` v4.39.5) en vez de un tag, que se puede mover. Con el comentario `# vX.Y.Z`, Dependabot las sigue subiendo.
+- **Dependabot espera 7 días** (`cooldown`, en `npm` y `github-actions`): una versión recién publicada, que podría ser maliciosa, no se propone hasta pasada una semana. Las actualizaciones de seguridad no esperan.
 
 ## [0.16.1] - 2026-11-29
 

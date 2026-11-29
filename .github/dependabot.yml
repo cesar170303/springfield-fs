@@ -11,10 +11,16 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # Una versión recién publicada (podría ser maliciosa) espera 7 días antes de proponerse.
+    # No retrasa las actualizaciones de seguridad.
+    cooldown:
+      default-days: 7
 
-  # Las actions del CI (actions/checkout@v4, setup-node@v4...).
+  # Las actions del CI, fijadas por SHA: Dependabot sube el SHA y el comentario `# vX.Y.Z`.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
