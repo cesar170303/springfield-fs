@@ -10,6 +10,22 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Sin red, la app abre con la letra de reserva y sin el icono de Google: el service worker no precarga las fuentes (`woff2`) ni los `svg` (Workbox solo incluye `js`, `css` y `html` por defecto).
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
+- Registro: el formulario deja pasar contraseñas de 6 o 7 caracteres (`minLength={6}` en `Login.jsx`), pero la nube pide 8 y rechaza el alta con el mensaje de Supabase en inglés. En local no se ve, porque la CLI pide 6.
+
+## [0.16.1] - 2026-11-29
+
+Revisión de seguridad de la pila local de Supabase (Docker) y del CI. Sin migraciones nuevas: no hace falta aplicar nada en la nube. El detalle y los pasos para cada PC están en `docs/security/2026-11-auditoria.md` («Entorno local con Docker»).
+
+### Seguridad
+- **Supabase local con menos superficie** (`supabase/config.toml`):
+  - Se apaga `analytics`: en Windows solo funciona exponiendo el daemon de Docker en el puerto 2375 sin TLS, y en Linux y macOS mete el socket de Docker en un contenedor. Las páginas de logs de Studio dejan de funcionar en local.
+  - Se apagan también `realtime`, el protocolo S3 y los buckets vectoriales, que la app no usa.
+  - Studio ya no recibe `OPENAI_API_KEY`.
+- **Pasos para cada PC:** la CLI publica todos los puertos en `0.0.0.0`, con claves por defecto y Studio sin contraseña, y con Docker Desktop no se puede limitar a `127.0.0.1`. La auditoría, enlazada desde el README, explica:
+  - cómo cerrarlo en el firewall de Windows;
+  - qué versiones mínimas hacen falta (Docker Desktop 4.98.0 y WSL 3.0.3);
+  - qué ajuste de Docker Desktop no hay que activar.
+- **CI con permisos mínimos:** `permissions: contents: read`, y `actions/checkout` ya no guarda el token (`persist-credentials: false`), porque `npm ci` ejecuta scripts de dependencias de terceros.
 
 ## [0.16.0] - 2026-11-28
 

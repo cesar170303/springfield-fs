@@ -54,7 +54,7 @@ Las decisiones de producto completas están en [`docs/SPEC.md`](docs/SPEC.md).
 ### Requisitos
 
 - Node.js y npm
-- Docker Desktop (para la base de datos local y sus tests)
+- Docker Desktop **actualizado** (para la base de datos local y sus tests)
 - Un proyecto de Supabase en la nube para la app
 
 ### Pasos
@@ -88,6 +88,8 @@ Las decisiones de producto completas están en [`docs/SPEC.md`](docs/SPEC.md).
    ```
 
    El seed (`supabase/seed.sql`) solo se carga en local. **Nunca lo ejecutes en producción.**
+
+   > **Seguridad:** Supabase local publica sus puertos para toda la red del PC, con claves por defecto y Studio sin contraseña. Antes de usarlo, cierra en el firewall la entrada desde la red y no expongas el daemon de Docker en el puerto 2375. Los pasos están en [la auditoría de seguridad](docs/security/2026-11-auditoria.md#entorno-local-con-docker-2026-11-29).
 
 4. Proyecto de la **nube**:
    1. Aplica, en orden, todas las migraciones de `supabase/migrations/`.
