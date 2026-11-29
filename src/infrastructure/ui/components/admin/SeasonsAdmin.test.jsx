@@ -63,7 +63,7 @@ describe('SeasonsAdmin', () => {
     })
     expect(await screen.findByRole('status')).toHaveTextContent('Temporada guardada.')
     expect(screen.queryByLabelText('Nombre')).not.toBeInTheDocument()
-    expect(useCases.listSeasons).toHaveBeenCalledTimes(2)
+    await vi.waitFor(() => expect(useCases.listSeasons).toHaveBeenCalledTimes(2))
     expect(screen.getByRole('button', { name: 'Nueva temporada' })).toHaveFocus()
   })
 
@@ -189,7 +189,7 @@ describe('SeasonsAdmin', () => {
     expect(useCases.setCurrentSeason).toHaveBeenCalledWith(1)
     expect(await screen.findByRole('status')).toHaveTextContent('2025/26 es la temporada actual.')
     expect(screen.getByRole('button', { name: 'Nueva temporada' })).toHaveFocus() // el botón pulsado va a desaparecer
-    expect(useCases.listSeasons).toHaveBeenCalledTimes(2)
+    await vi.waitFor(() => expect(useCases.listSeasons).toHaveBeenCalledTimes(2))
   })
 
   it('si no se puede marcar, lo dice y recarga para enseñar el estado real', async () => {
@@ -224,7 +224,7 @@ describe('SeasonsAdmin', () => {
 
     expect(deleteSeason).toHaveBeenCalledWith(1)
     expect(screen.getByRole('status')).toHaveTextContent('Temporada borrada.')
-    expect(useCases.listSeasons).toHaveBeenCalledTimes(2)
+    await vi.waitFor(() => expect(useCases.listSeasons).toHaveBeenCalledTimes(2))
     expect(screen.getByRole('button', { name: 'Nueva temporada' })).toHaveFocus()
   })
 

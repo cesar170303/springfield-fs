@@ -12,6 +12,16 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
 
+## [0.16.4] - 2026-11-29
+
+Tests más fiables. Sin cambios en la app.
+
+### Corregido
+- **Tests intermitentes del panel de admin** (12, en 8 archivos):
+  - Qué comprobaban: que se había pedido algo (la convocatoria, los goles o la lista que se recarga tras guardar) justo después de ver la pantalla o su aviso.
+  - Por qué fallaban: esa petición sale de un `useEffect`, que React puede ejecutar algo más tarde si el PC va cargado. Entonces el test fallaba aunque la app estuviera bien; le pasó al hook de cierre con `MatchEditor`.
+  - Ahora esperan a la petición (`vi.waitFor`) o a un dato que solo aparece cuando ya ha llegado.
+
 ## [0.16.3] - 2026-11-29
 
 Arreglo del formulario de acceso. Sin migraciones: no hace falta aplicar nada en la nube.

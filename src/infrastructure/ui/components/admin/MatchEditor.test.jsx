@@ -108,15 +108,17 @@ describe('MatchEditor', () => {
     const useCases = renderEditor()
 
     expect(await screen.findByRole('region', { name: 'Convocatoria' })).toBeInTheDocument()
-    expect(useCases.getMatchSquad).toHaveBeenCalledWith({ matchId: 6, seasonId: 2 })
+    // La sección se pinta antes de pedir sus datos (la petición sale de un efecto): hay que esperar a la llamada.
+    await vi.waitFor(() => expect(useCases.getMatchSquad).toHaveBeenCalledWith({ matchId: 6, seasonId: 2 }))
   })
 
   it('después, los goles del partido, con su resultado para contar los que faltan', async () => {
     const useCases = renderEditor()
 
     expect(await screen.findByRole('region', { name: 'Goles' })).toBeInTheDocument()
-    expect(useCases.getMatchGoals).toHaveBeenCalledWith({ matchId: 6, seasonId: 2 })
+    // «0 de 4» solo sale con los goles ya cargados; antes, la llamada podría no haberse hecho aún.
     expect(await screen.findByText('0 de 4 con goleador')).toBeInTheDocument()
+    expect(useCases.getMatchGoals).toHaveBeenCalledWith({ matchId: 6, seasonId: 2 })
   })
 
   it('al guardar la convocatoria, vuelve a la lista, que lo anuncia', async () => {

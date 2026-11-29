@@ -41,7 +41,7 @@ describe('CompetitionsAdmin', () => {
 
     expect(useCases.saveCompetition).toHaveBeenCalledWith({ name: 'Amistosos', type: 'friendly' })
     expect(screen.getByRole('status')).toHaveTextContent('Competición guardada.')
-    expect(useCases.listCompetitions).toHaveBeenCalledTimes(2)
+    await vi.waitFor(() => expect(useCases.listCompetitions).toHaveBeenCalledTimes(2))
     expect(screen.getByRole('button', { name: 'Nueva competición' })).toHaveFocus()
   })
 
@@ -79,7 +79,7 @@ describe('CompetitionsAdmin', () => {
 
     expect(deleteCompetition).toHaveBeenCalledWith(2)
     expect(screen.getByRole('status')).toHaveTextContent('Competición borrada.')
-    expect(useCases.listCompetitions).toHaveBeenCalledTimes(2)
+    await vi.waitFor(() => expect(useCases.listCompetitions).toHaveBeenCalledTimes(2))
   })
 
   it('sin competiciones, invita a crear la primera', async () => {
