@@ -5,12 +5,19 @@ on:
   push:
     branches: [main]
 
+# Permisos mínimos: el CI solo lee el código (npm ci ejecuta scripts de dependencias de terceros).
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Ningún paso usa git con credenciales: el token no se queda en .git/config.
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -26,6 +33,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 22

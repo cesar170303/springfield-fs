@@ -108,3 +108,38 @@ Migración `20261123172150_admin_integrity.sql`, con el test `11_admin_integrity
 - **Aceptado:** una persona puede registrar una segunda cuenta y, si el staff la elige como votante, votar con ella. Elegir a los viewers es responsabilidad del staff.
 - **Aceptado:** la frase «ya tiene votos» revela **que** alguien votó, nunca quién ni qué (el recordatorio push ya usa ese dato).
 - **Aceptado:** al corregir la fecha de una votación abierta, el staff puede cerrarla antes de tiempo. Después ya no se puede reabrir, así que nadie vota tras ver las medias.
+
+## Entorno local con Docker (2026-11-29)
+Revisión de la pila local de Supabase (`npm run db:start`, ADR-0002) y del job `database` del CI. No hay `Dockerfile`: los contenedores los crea la CLI a partir de `supabase/config.toml`.
+
+**Qué expone la pila local** (la propia CLI lo avisa al arrancar):
+- Todos sus puertos se publican en `0.0.0.0`, así que se ven desde la red del PC y no solo desde el propio PC: API (54321), Postgres (54322), Studio (54323) y Mailpit (54324).
+- Las claves y los secretos son los de por defecto, iguales en todas las instalaciones. Postgres entra con `postgres`/`postgres` como superusuario.
+- Studio, pgMeta (`54321/pg/*`, que ejecuta SQL) y analytics no piden contraseña. Quien llegue a uno de esos puertos controla la base de datos local.
+- La solución que documenta Supabase (una red de Docker con `com.docker.network.bridge.host_binding_ipv4=127.0.0.1` y `supabase start --network-id`) no funciona con Docker Desktop: en Windows con WSL 2 y la CLI 3.1, el puerto sigue en `0.0.0.0` ([supabase/cli#1397](https://github.com/supabase/cli/issues/1397)). En Windows, lo que lo cierra es el firewall.
+
+**Cambios en `supabase/config.toml`:**
+- **`analytics` apagado.**
+  - En Windows solo funciona exponiendo el daemon de Docker en `tcp://localhost:2375` sin TLS. Así, cualquier contenedor o programa del PC podría controlar Docker y, con él, el PC.
+  - En Linux y macOS monta el socket de Docker dentro del contenedor `vector`, y montarlo `:ro` no lo limita.
+  - Consecuencia: las páginas de logs de Studio no funcionan en local.
+- **`realtime`, el protocolo S3 y los buckets vectoriales, apagados:** la app no los usa.
+- **Studio sin `openai_api_key`:** no se pasan claves del PC a un servicio sin contraseña.
+- Se mantienen Studio, Mailpit, Storage, Auth y Edge Runtime.
+
+**En cada PC de desarrollo** (pasos para Windows; en macOS o Linux, lo equivalente con su firewall):
+1. **Docker Desktop al día:** como mínimo la 4.98.0, con WSL 3.0.3 o superior. El CVE-2026-112917 necesita las dos. Si alguna vez se generó un paquete de diagnóstico con la 4.96 o anterior, hay que borrarlo (CVE-2026-114409: podía guardar claves y tokens en claro).
+2. **Firewall**, en PowerShell como administrador:
+   - La primera línea desactiva la regla «Docker Desktop Backend», si existe. Windows la crea cuando alguien acepta su aviso de firewall.
+   - La segunda bloquea los puertos de Supabase en todos los perfiles. Un bloqueo gana a cualquier «Permitir».
+   ```powershell
+   Disable-NetFirewallRule -DisplayName "Docker Desktop Backend"
+   New-NetFirewallRule -DisplayName "Supabase local - bloquear acceso desde la red" -Direction Inbound -Action Block -Protocol TCP -LocalPort "54320-54329","8083" -Profile Any
+   ```
+   El firewall no filtra el tráfico del PC hacia sí mismo, así que Studio y la app siguen funcionando en local. Para comprobarlo, abre `http://<IP del PC>:54323` desde el móvil, en la misma red: no debe cargar. Desde el propio PC no sirve como prueba.
+3. **No activar** «Expose daemon on tcp://localhost:2375 without TLS» en Docker Desktop.
+4. **Al acabar,** parar la pila (`npm run db:stop`) y cerrar Docker Desktop.
+
+**CI:** `ci.yml` declara `permissions: contents: read` y usa `actions/checkout` con `persist-credentials: false`. `npm ci` ejecuta scripts de dependencias de terceros, y así no encuentran ningún token guardado. El job `database` solo arranca Postgres, Auth y Storage.
+
+**Sin cambio:** la CLI, y con ella las imágenes de cada servicio, está fijada en `package-lock.json`, y Dependabot la sube cada semana.
