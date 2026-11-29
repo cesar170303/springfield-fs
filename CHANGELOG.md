@@ -12,6 +12,14 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Registro: el formulario deja pasar contraseñas de 6 o 7 caracteres (`minLength={6}` en `Login.jsx`), pero la nube pide 8 y rechaza el alta con el mensaje de Supabase en inglés. En local no se ve, porque la CLI pide 6.
 
+## [0.16.2] - 2026-11-29
+
+Cadena de suministro del CI. Sin cambios en la app ni migraciones nuevas.
+
+### Seguridad
+- **Actions fijadas por SHA:** `ci.yml` y `codeql.yml` usan el commit de cada release (`actions/checkout` v7.0.1, `actions/setup-node` v7.1.0 y `github/codeql-action` v4.39.5) en vez de un tag, que se puede mover. Con el comentario `# vX.Y.Z`, Dependabot las sigue subiendo.
+- **Dependabot espera 7 días** (`cooldown`, en `npm` y `github-actions`): una versión recién publicada, que podría ser maliciosa, no se propone hasta pasada una semana. Las actualizaciones de seguridad no esperan.
+
 ## [0.16.1] - 2026-11-29
 
 Revisión de seguridad de la pila local de Supabase (Docker) y del CI. Sin migraciones nuevas: no hace falta aplicar nada en la nube. El detalle y los pasos para cada PC están en `docs/security/2026-11-auditoria.md` («Entorno local con Docker»).

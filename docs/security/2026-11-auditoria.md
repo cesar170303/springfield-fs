@@ -141,5 +141,6 @@ Revisión de la pila local de Supabase (`npm run db:start`, ADR-0002) y del job 
 4. **Al acabar,** parar la pila (`npm run db:stop`) y cerrar Docker Desktop.
 
 **CI:** `ci.yml` declara `permissions: contents: read` y usa `actions/checkout` con `persist-credentials: false`. `npm ci` ejecuta scripts de dependencias de terceros, y así no encuentran ningún token guardado. El job `database` solo arranca Postgres, Auth y Storage.
+Además, las actions de `ci.yml` y `codeql.yml` van fijadas al SHA de su release, con un comentario `# vX.Y.Z` que Dependabot actualiza (un tag se puede mover; un commit, no), y Dependabot espera 7 días (`cooldown`) antes de proponer una versión recién publicada de npm o de una action; las actualizaciones de seguridad no esperan. Se descartó el lockfile de GitHub (`.github/workflows/actions.lock`): las cuatro actions son de GitHub y no usan otras, y obligaría a instalar una extensión de `gh` aún en 0.x.
 
 **Sin cambio:** la CLI, y con ella las imágenes de cada servicio, está fijada en `package-lock.json`, y Dependabot la sube cada semana.
