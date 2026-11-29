@@ -53,7 +53,7 @@ describe('VotersAdmin', () => {
 
     expect(useCases.setSeasonVoter).toHaveBeenCalledWith({ seasonId: 2, userId: 'u-1', votes: true })
     expect(await screen.findByRole('status')).toHaveTextContent('Ana Ejemplo vota en 2026/27.')
-    expect(useCases.getSeasonVoters).toHaveBeenCalledTimes(2)
+    await vi.waitFor(() => expect(useCases.getSeasonVoters).toHaveBeenCalledTimes(2))
   })
 
   it('al desmarcarlo, deja de votar', async () => {

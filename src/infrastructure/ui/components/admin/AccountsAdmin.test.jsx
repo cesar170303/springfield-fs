@@ -76,7 +76,7 @@ describe('AccountsAdmin', () => {
 
     expect(useCases.makeAdmin).toHaveBeenCalledWith('u-5')
     expect(await screen.findByRole('status')).toHaveTextContent('Benito Ejemplo ya es admin.')
-    expect(useCases.listAccounts).toHaveBeenCalledTimes(2)
+    await vi.waitFor(() => expect(useCases.listAccounts).toHaveBeenCalledTimes(2))
   })
 
   it('a un admin, «Quitar admin» con confirmación; vuelve a jugador si tiene ficha', async () => {

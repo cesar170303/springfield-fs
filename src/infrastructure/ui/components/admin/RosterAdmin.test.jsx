@@ -78,7 +78,7 @@ describe('RosterAdmin', () => {
 
     expect(useCases.addToRoster).toHaveBeenCalledWith({ seasonId: 2, playerId: 4, shirtNumber: '1' })
     expect(await screen.findByRole('status')).toHaveTextContent('Jugador añadido.')
-    expect(useCases.getRosterSheet).toHaveBeenCalledTimes(2)
+    await vi.waitFor(() => expect(useCases.getRosterSheet).toHaveBeenCalledTimes(2))
   })
 
   it('un dorsal repetido se explica y no se pierde lo escrito', async () => {

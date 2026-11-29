@@ -102,7 +102,7 @@ describe('SquadEditor', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar convocatoria' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Navi ya tiene votos en este partido')
-    expect(useCases.getMatchSquad).toHaveBeenCalledTimes(2)
+    await vi.waitFor(() => expect(useCases.getMatchSquad).toHaveBeenCalledTimes(2))
     expect(await screen.findByRole('checkbox', { name: 'Navi' })).toBeChecked()
     expect(onSaved).not.toHaveBeenCalled()
   })

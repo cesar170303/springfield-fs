@@ -80,7 +80,7 @@ describe('GoalsEditor', () => {
     expect(await within(screen.getByRole('region', { name: 'Goles' })).findByRole('status')).toHaveTextContent(
       'Gol añadido.',
     )
-    expect(useCases.getMatchGoals).toHaveBeenCalledTimes(2)
+    await vi.waitFor(() => expect(useCases.getMatchGoals).toHaveBeenCalledTimes(2))
     // Guardado, el panel se cierra.
     expect(screen.queryByRole('group', { name: '¿Quién marcó?' })).not.toBeInTheDocument()
   })
