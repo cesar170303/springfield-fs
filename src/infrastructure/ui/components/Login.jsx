@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { useUseCases } from '../use-cases-context'
 import StripeField from './StripeField'
 
+// El mínimo de Auth en la nube (y de supabase/config.toml). Solo al registrarse: hay cuentas de antes con 6 o 7.
+const NEW_PASSWORD_MIN_LENGTH = 8
+
 export default function Login() {
   const { signInWithPassword, signUp, signInWithGoogle } = useUseCases()
   const [mode, setMode] = useState('signin') // 'signin' | 'signup'
@@ -57,7 +60,7 @@ export default function Login() {
           <input
             type="password"
             required
-            minLength={6}
+            minLength={mode === 'signup' ? NEW_PASSWORD_MIN_LENGTH : undefined}
             autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
             placeholder="Contraseña"
             value={password}
