@@ -39,6 +39,15 @@ describe('BottomNav', () => {
     expect(within(nav).queryByRole('button')).not.toBeInTheDocument()
   })
 
+  it('enseña «Rankings» a todos, entre Plantilla y Votar', () => {
+    const nav = renderNav('/rankings')
+
+    const link = screen.getByRole('link', { name: 'Rankings' })
+    expect(link).toHaveAttribute('href', '/rankings')
+    expect(link).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getAllByRole('link').map((l) => l.textContent)).toEqual(['Plantilla', 'Rankings', 'Votar'])
+  })
+
   it('enseña «Votar» a todos, que lleva a la votación', () => {
     renderNav('/votar')
 

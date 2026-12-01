@@ -3,7 +3,7 @@ import { Link, useOutletContext } from 'react-router'
 import { useUseCases } from '../use-cases-context'
 import { useSeasonFilters } from '../use-season-filters'
 import LeaderCards from './LeaderCards'
-import SeasonFilters from './SeasonFilters'
+import SeasonChips from './SeasonChips'
 import SquadTable from './SquadTable'
 
 /** Pantalla de la plantilla (docs/SPEC.md §5): tarjetas de líderes o lista, por temporada y competición. */
@@ -81,7 +81,7 @@ export default function SquadScreen() {
         </Link>
       )}
 
-      <SeasonFilters {...season} />
+      <SeasonChips {...season} />
 
       {content()}
     </main>

@@ -1,4 +1,4 @@
-import { toSeason, toSquadPlayer } from './mappers'
+import { toRankedPlayer, toSeason, toSquadPlayer } from './mappers'
 
 /** @returns {import('../../application/ports/squad').SquadRepository} */
 export function createSupabaseSquadRepository(client) {
@@ -14,6 +14,18 @@ export function createSupabaseSquadRepository(client) {
       })
       if (error) throw new Error(`No se pudo cargar la plantilla: ${error.message}`)
       return data.map((row) => toSquadPlayer(row, photoUrl))
+    },
+
+    async getRankings({ seasonId, competitionId }) {
+      const { data, error } = await client.rpc('get_rankings', {
+        p_season_id: seasonId,
+        p_competition_id: competitionId,
+      })
+      if (error) throw new Error(`No se pudieron cargar los rankings: ${error.message}`)
+      return {
+        players: data.map((row) => toRankedPlayer(row, photoUrl)),
+        teamRatedMatches: Number(data[0]?.team_rated_matches ?? 0), // igual en todas las filas
+      }
     },
 
     async getSeasons() {

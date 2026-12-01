@@ -1,9 +1,10 @@
 import { NavLink } from 'react-router'
 import Icon from './Icon'
 
-// Secciones de la barra. Se irá añadiendo Rankings.
+// Secciones de la barra.
 const ITEMS = [
   { to: '/', label: 'Plantilla', icon: 'grid', end: true },
+  { to: '/rankings', label: 'Rankings', icon: 'trophy' },
   { to: '/votar', label: 'Votar', icon: 'vote', badge: true },
   { to: '/admin', label: 'Admin', icon: 'admin', staffOnly: true },
 ]

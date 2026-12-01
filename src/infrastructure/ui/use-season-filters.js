@@ -5,9 +5,9 @@ import { useUseCases } from './use-cases-context'
 /**
  * Temporada y competición elegidas. Viven en la URL (?temporada=&competicion=, ADR-0004): la plantilla y la ficha
  * las comparten y se mantienen al volver atrás. Si la URL no trae temporada, o ya no existe, pone la última que hubo
- * en esta pantalla o, si no, la inicial.
+ * en esta pantalla o, si no, la inicial. Con `allowAllSeasons` (rankings), sin temporada es el histórico: no se rellena.
  */
-export function useSeasonFilters() {
+export function useSeasonFilters({ allowAllSeasons = false } = {}) {
   const { getSquadFilters } = useUseCases()
   const [filters, setFilters] = useState(null)
   const [failed, setFailed] = useState(false)
@@ -51,10 +51,12 @@ export function useSeasonFilters() {
     const exists = (list, id) => list.some((item) => item.id === id)
     const changes = {}
     if (exists(filters.seasons, seasonId)) lastSeasonId.current = seasonId
-    else if (filters.initialSeasonId !== null) changes.temporada = lastSeasonId.current ?? filters.initialSeasonId
+    else if (allowAllSeasons) {
+      if (seasonId !== null) changes.temporada = null
+    } else if (filters.initialSeasonId !== null) changes.temporada = lastSeasonId.current ?? filters.initialSeasonId
     if (competitionId !== null && !exists(filters.competitions, competitionId)) changes.competicion = null
     if (Object.keys(changes).length) changeUrl(changes)
-  }, [filters, seasonId, competitionId]) // eslint-disable-line react-hooks/exhaustive-deps -- changeUrl es nueva en cada render
+  }, [filters, seasonId, competitionId, allowAllSeasons]) // eslint-disable-line react-hooks/exhaustive-deps -- changeUrl es nueva en cada render
 
   return {
     filters,

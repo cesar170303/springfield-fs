@@ -34,6 +34,12 @@ const PATHS = {
       <path d="M8 3 3 6l2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0Z" />
     </>
   ),
+  trophy: (
+    <>
+      <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+      <path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6" />
+    </>
+  ),
   vote: (
     <>
       <rect x="3" y="3" width="18" height="18" rx="3" />

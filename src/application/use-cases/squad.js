@@ -16,5 +16,8 @@ export function createSquadUseCases({ squadRepository }) {
     },
 
     getSquadStats: (filters) => squadRepository.getSquadStats(filters),
+
+    /** Rankings de una temporada o, con `seasonId` null, de todas (histórico). */
+    getRankings: (filters) => squadRepository.getRankings(filters),
   }
 }

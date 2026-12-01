@@ -48,3 +48,14 @@ describe('createSquadUseCases', () => {
     expect(squadRepository.getSquadStats).toHaveBeenCalledWith({ seasonId: 2, competitionId: null })
   })
 })
+
+describe('getRankings', () => {
+  it('pide los rankings del alcance elegido (temporada null = histórico)', async () => {
+    const rankings = { players: [{ id: 7, name: 'Chino' }], teamRatedMatches: 9 }
+    const squadRepository = { ...fakeRepository([]), getRankings: vi.fn().mockResolvedValue(rankings) }
+    const { getRankings } = createSquadUseCases({ squadRepository })
+
+    expect(await getRankings({ seasonId: null, competitionId: 1 })).toEqual(rankings)
+    expect(squadRepository.getRankings).toHaveBeenCalledWith({ seasonId: null, competitionId: 1 })
+  })
+})

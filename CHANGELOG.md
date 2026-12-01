@@ -12,6 +12,22 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
 
+## [0.17.0] - 2026-12-01
+
+Paso 7 de la spec, los rankings (§8). **Migración nueva:** `20261201120000_rankings` (RPC `get_rankings`), probada en local y **pendiente de aplicar en la nube**.
+
+### Añadido
+- **Rankings** (`/rankings`, nueva sección de la barra entre Plantilla y Votar):
+  - Histórico del club por defecto, o una temporada, y la competición, con chips de un toque.
+  - Siete clasificaciones: Goleadores, Asistencias, Goles + asistencias, Mejor valorado, MVPs, Partidos jugados y Tarjetas.
+  - El líder, protagonista: foto grande, apodo y cifra en grande, y un «1» enorme de fondo. Debajo, hasta el 5.º, y «Ver todos» para el resto. Los empatados comparten puesto.
+  - Mejor valorado pide nota en al menos un tercio de los partidos con votación cerrada del equipo.
+  - Los exjugadores salen en su puesto, marcados.
+- RPC `get_rankings(p_season_id, p_competition_id)` con su test pgTAP (`13_rankings`).
+
+### Cambiado
+- **Plantilla:** la temporada y la competición también se eligen con chips de un toque, como en Rankings (antes, desplegables). Más separación entre la fila de temporadas y la de competiciones, para que se lean como dos grupos.
+
 ## [0.16.4] - 2026-11-29
 
 Tests más fiables. Sin cambios en la app.

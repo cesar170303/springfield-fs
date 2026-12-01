@@ -53,6 +53,26 @@ export function toAdminMatch(row) {
 
 const numberOrNull =(value) => (value === null ? null : Number(value))
 
+/** Fila de get_rankings → RankedPlayer. */
+export function toRankedPlayer(row, photoUrl) {
+  return {
+    id: row.player_id,
+    name: playerName({ nickname: row.nickname, firstName: row.first_name }),
+    fullName: `${row.first_name} ${row.last_name}`,
+    position: row.position,
+    photoUrl: row.photo_path ? photoUrl(row.photo_path) : null,
+    isArchived: row.is_archived,
+    matchesPlayed: Number(row.matches_played),
+    goals: Number(row.goals),
+    assists: Number(row.assists),
+    yellowCards: Number(row.yellow_cards),
+    redCards: Number(row.red_cards),
+    avgRating: numberOrNull(row.avg_rating),
+    ratedMatches: Number(row.rated_matches),
+    mvps: Number(row.mvps),
+  }
+}
+
 /** Fila de get_squad_stats → SquadPlayer. `photoUrl` traduce la ruta del bucket a una URL pública. */
 export function toSquadPlayer(row, photoUrl) {
   return {

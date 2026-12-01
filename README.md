@@ -149,11 +149,11 @@ Orden de trabajo definido en [`docs/SPEC.md`](docs/SPEC.md) §10:
 
 - [x] 1. Proyecto base (Vite + React + Tailwind + PWA)
 - [x] 2. Cliente de Supabase, login (email + Google) y contexto de sesión con rol
-- [ ] 3. Lista de la plantilla (`get_squad_stats`) con selector de temporada y filtro de competición
-- [ ] 4. Ficha del jugador y gráfica de valoración
-- [ ] 5. Panel de admin
-- [ ] 6. Pantalla de votación
-- [ ] 7. Rankings
+- [x] 3. Lista de la plantilla (`get_squad_stats`) con selector de temporada y filtro de competición
+- [x] 4. Ficha del jugador y gráfica de valoración
+- [x] 5. Panel de admin
+- [x] 6. Pantalla de votación
+- [x] 7. Rankings
 - [ ] 8. Notificaciones push
 - [ ] 9. Despliegue en Vercel
 

@@ -19,6 +19,16 @@
  * @property {() => Promise<Competition[]>} getCompetitions
  * @property {(filters: { seasonId: number, competitionId: number | null }) => Promise<SquadPlayer[]>} getSquadStats
  *   `competitionId` null = todas las competiciones
+ * @property {(filters: { seasonId: number | null, competitionId: number | null }) => Promise<Rankings>} getRankings
+ *   `seasonId` null = histórico (todas las temporadas)
+ *
+ * @typedef {{
+ *   id: number, name: string, fullName: string, position: Position, photoUrl: string | null, isArchived: boolean,
+ *   matchesPlayed: number, goals: number, assists: number, yellowCards: number, redCards: number,
+ *   avgRating: number | null, ratedMatches: number, mvps: number
+ * }} RankedPlayer totales del alcance elegido (sin dorsal: cambia entre temporadas)
+ * @typedef {{ players: RankedPlayer[], teamRatedMatches: number }} Rankings `teamRatedMatches`: partidos con votación
+ *   cerrada del equipo en ese alcance (para el mínimo de «Mejor valorado»)
  */
 
 export {}
