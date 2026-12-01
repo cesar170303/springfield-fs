@@ -19,9 +19,9 @@ export const positionLabel = (position) => POSITIONS.find(([key]) => key === pos
 /** Posiciones para elegir en un formulario, en el orden de la pista. */
 export const POSITION_OPTIONS = POSITIONS.map(([value, label]) => ({ value, label }))
 
-// Valor de cada estadística por la que se puede ordenar. Sin nota (null) cuenta como lo más bajo; en tarjetas, una
+// Valor de cada estadística por la que se puede ordenar (también la usan los rankings). Sin nota (null) cuenta como lo más bajo; en tarjetas, una
 // roja pesa más que cualquier número de amarillas.
-const VALUE = {
+export const VALUE = {
   goals: (p) => p.goals,
   assists: (p) => p.assists,
   goalsPlusAssists: (p) => p.goals + p.assists,

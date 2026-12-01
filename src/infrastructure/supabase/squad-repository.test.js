@@ -104,3 +104,68 @@ describe('repositorio de la plantilla de Supabase', () => {
     expect(select).toHaveBeenCalledWith('id, name')
   })
 })
+
+describe('getRankings', () => {
+  const rankedRow = {
+    player_id: 7,
+    first_name: 'Luis',
+    last_name: 'Pérez',
+    nickname: null,
+    position: 'winger',
+    photo_path: null,
+    is_archived: true,
+    matches_played: 40,
+    goals: 31,
+    assists: 12,
+    yellow_cards: 3,
+    red_cards: 1,
+    avg_rating: '7.85',
+    rated_matches: 30,
+    mvps: 8,
+    team_rated_matches: 45,
+  }
+
+  it('pide get_rankings con el alcance y devuelve los jugadores traducidos y los partidos valorados del equipo', async () => {
+    const { repository, rpc } = setup({ rpcResult: { data: [rankedRow], error: null } })
+
+    expect(await repository.getRankings({ seasonId: null, competitionId: 2 })).toEqual({
+      players: [
+        {
+          id: 7,
+          name: 'Luis',
+          fullName: 'Luis Pérez',
+          position: 'winger',
+          photoUrl: null,
+          isArchived: true,
+          matchesPlayed: 40,
+          goals: 31,
+          assists: 12,
+          yellowCards: 3,
+          redCards: 1,
+          avgRating: 7.85,
+          ratedMatches: 30,
+          mvps: 8,
+        },
+      ],
+      teamRatedMatches: 45,
+    })
+    expect(rpc).toHaveBeenCalledWith('get_rankings', { p_season_id: null, p_competition_id: 2 })
+  })
+
+  it('sin jugadores, 0 partidos valorados', async () => {
+    const { repository } = setup({ rpcResult: { data: [], error: null } })
+
+    expect(await repository.getRankings({ seasonId: 1, competitionId: null })).toEqual({
+      players: [],
+      teamRatedMatches: 0,
+    })
+  })
+
+  it('si Supabase falla, lanza un error legible', async () => {
+    const { repository } = setup({ rpcResult: { data: null, error: { message: 'boom' } } })
+
+    await expect(repository.getRankings({ seasonId: null, competitionId: null })).rejects.toThrow(
+      'No se pudieron cargar los rankings: boom',
+    )
+  })
+})

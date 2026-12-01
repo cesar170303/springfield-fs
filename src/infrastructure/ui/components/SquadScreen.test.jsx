@@ -182,8 +182,8 @@ describe('SquadScreen', () => {
     const useCases = renderScreen()
     await screen.findByRole('region', { name: 'Goleadores' })
 
-    await userEvent.selectOptions(screen.getByLabelText('Competición'), 'Liga')
-    await userEvent.selectOptions(screen.getByLabelText('Temporada'), '2025/26')
+    await userEvent.click(screen.getByRole('button', { name: 'Liga' }))
+    await userEvent.click(screen.getByRole('button', { name: '2025/26' }))
 
     expect(useCases.getSquadStats).toHaveBeenCalledWith({ seasonId: 2, competitionId: 1 })
     expect(useCases.getSquadStats).toHaveBeenLastCalledWith({ seasonId: 1, competitionId: 1 })
@@ -241,7 +241,7 @@ describe('SquadScreen', () => {
   it('al pulsar un jugador abre su ficha con la temporada y la competición elegidas', async () => {
     renderScreen()
 
-    await userEvent.selectOptions(await screen.findByLabelText('Competición'), 'Copa')
+    await userEvent.click(await screen.findByRole('button', { name: 'Copa' }))
     const scorers = await screen.findByRole('region', { name: 'Goleadores' })
     await userEvent.click(within(scorers).getByRole('link', { name: 'Chino' }))
 
@@ -285,6 +285,9 @@ describe('SquadScreen', () => {
     await screen.findByRole('region', { name: 'Goleadores' })
     expect(useCases.getSquadStats).toHaveBeenCalledWith({ seasonId: 1, competitionId: 2 })
     expect(useCases.getSquadStats).not.toHaveBeenCalledWith({ seasonId: 2, competitionId: null })
-    expect(screen.getByLabelText('Temporada')).toHaveValue('1')
+    expect(screen.getByRole('button', { name: '2025/26' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Copa' })).toHaveAttribute('aria-pressed', 'true')
+    // La plantilla siempre es de una temporada: no hay «Histórico».
+    expect(screen.queryByRole('button', { name: 'Histórico' })).not.toBeInTheDocument()
   })
 })

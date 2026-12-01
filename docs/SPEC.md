@@ -64,7 +64,7 @@ Documento de decisiones acordadas el 14/11/2026. Fuente de verdad del producto.
 
 Decidida el 2026-11-21 con dos referencias del propietario (FotMob y BeSoccer). Los datos salen de `get_squad_stats`.
 
-- **Arriba:** selector de temporada y filtro de competición (todas, liga o copa).
+- **Arriba:** temporada y competición (todas, liga o copa) en chips de un toque, en dos filas separadas (desde 0.17.0, como en Rankings).
 - **Vista inicial, tarjetas de líderes:** una tarjeta por estadística con los 3 mejores de la plantilla; el primero lleva la cifra en una pastilla.
   - Tarjetas, en este orden: **Goleadores, Asistencias, Goles + asistencias, Valoración media, MVPs y Tarjetas**.
   - Tarjetas: amarillas y rojas dibujadas con su forma y su número; ordenadas por rojas y después por amarillas.
@@ -144,7 +144,14 @@ Decidida el 2026-11-22 sobre una maqueta aprobada por el propietario (vistas a 3
 
 ## 8. Otras funcionalidades
 
-- **Rankings**: máximo goleador, máximo asistente, mejor valorado (con un mínimo de partidos valorados; usar `rated_matches`) y más MVPs.
+- **Rankings** (decididos el 2026-12-01, sobre una maqueta aprobada; hechos en 0.17.0). La Plantilla ya da el top 3 de la temporada; esta pantalla aporta la **historia del club**:
+  - **Dónde:** `/rankings`, en la barra inferior entre Plantilla y Votar.
+  - **Alcance:** **histórico** (todas las temporadas) por defecto, o una temporada, y la competición (Liga y Copa son las mismas en todas). Se eligen con **chips de un toque** (no desplegables, para ahorrar toques en el móvil); la temporada va en la URL (`?temporada=`, sin ella es el histórico) y la competición también (`?competicion=`).
+  - **Siete clasificaciones, en este orden:** Goleadores, Asistencias, Goles + asistencias, Mejor valorado, MVPs, Partidos jugados y Tarjetas (rojas y después amarillas).
+  - **Mejor valorado:** hace falta tener nota en **al menos un tercio** de los partidos con votación cerrada del equipo en ese alcance (y como mínimo 1); se dice bajo el título. Media = promedio de las notas de cada partido.
+  - **Vista:** una tarjeta por clasificación. El **líder es protagonista** (foto grande con aro azul, apodo en grande, la cifra en el bloque azul con su unidad y un «1» enorme de fondo, como el dorsal de la ficha); debajo, hasta el 5.º (2.º y 3.º con el puesto en azul). «Ver todos» enseña el resto. Los empatados comparten puesto (1, 1, 3). No sale quien tiene 0.
+  - **Exjugadores** (archivados): en su puesto, con la marca «Exjugador».
+  - Datos: RPC `get_rankings(p_season_id, p_competition_id)` (`null` = histórico / todas), que da también `team_rated_matches` para el mínimo.
 - **Notificaciones push** (Web Push). Solo llegan a quien las ha activado en su dispositivo. Nota: en iPhone solo funcionan si la PWA está añadida a la pantalla de inicio.
 
   | Aviso | Cuándo | A quién |
@@ -226,7 +233,7 @@ supabase.rpc('set_current_season', { p_season_id }) // panel de admin: la actual
 4. Ficha del jugador: estadísticas grandes y ordenadas, más la gráfica (SVG propio, sin librería; decidido el 2026-11-22). Hecha en 0.11.0 (§7), tras la navegación entre pantallas (0.10.0, ADR-0004).
 5. Panel de admin: temporadas, jugadores (con foto), plantilla y dorsales, partidos, convocatoria y minutos, goles, tarjetas, penaltis fallados, cerrar partido y desempatar MVP. También competiciones, viewers votantes, copiar la plantilla anterior y usuarios y roles (ver §12; tareas en `tasks/todo.md`). Hecho en 0.12.0-0.15.0.
 6. Pantalla de votación para jugadores (ver §6, «Pantalla de votación»).
-7. Rankings.
+7. Rankings: histórico y por temporada (§8). Hecho en 0.17.0.
 8. Notificaciones push.
 9. Despliegue en Vercel.
 

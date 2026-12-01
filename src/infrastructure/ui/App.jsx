@@ -7,6 +7,7 @@ import Icon from './components/Icon'
 import Login from './components/Login'
 import NotFound from './components/NotFound'
 import PlayerScreen from './components/PlayerScreen'
+import RankingsScreen from './components/RankingsScreen'
 import SquadScreen from './components/SquadScreen'
 import VoteScreen from './components/VoteScreen'
 import { useAsync } from './use-async'
@@ -72,6 +73,7 @@ function App() {
       <Route element={<AppShell onSignOut={signOut} staff={staff} />}>
         <Route index element={<SquadScreen />} />
         <Route path="jugador/:playerId" element={<PlayerScreen />} />
+        <Route path="rankings" element={<RankingsScreen />} />
         <Route path="votar" element={<VoteScreen />} />
         {staff && (
           <Route
