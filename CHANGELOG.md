@@ -14,7 +14,7 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 ## [0.17.0] - 2026-12-01
 
-Paso 7 de la spec, los rankings (§8). **Migración nueva:** `20261201120000_rankings` (RPC `get_rankings`), probada en local y **pendiente de aplicar en la nube**.
+Paso 7 de la spec, los rankings (§8). **Migración nueva:** `20261201120000_rankings` (RPC `get_rankings`), aplicada en la nube el 2026-12-01 con el MCP de Supabase.
 
 ### Añadido
 - **Rankings** (`/rankings`, nueva sección de la barra entre Plantilla y Votar):
