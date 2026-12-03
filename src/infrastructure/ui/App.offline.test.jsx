@@ -12,7 +12,7 @@ vi.mock('./components/admin/AdminRoutes', () => {
 
 it('si el panel no se puede descargar, lo dice y la barra sigue en su sitio', async () => {
   render(
-    <UseCasesContext.Provider value={{ getVoteSession: vi.fn().mockResolvedValue([]) }}>
+    <UseCasesContext.Provider value={{ getVoteSession: vi.fn().mockResolvedValue([]), getPushState: vi.fn().mockResolvedValue({ support: 'unsupported' }) }}>
       <AuthContext.Provider value={{ user: { email: 'staff@example.com' }, role: 'admin', loading: false }}>
         <MemoryRouter initialEntries={['/admin']}>
           <App />

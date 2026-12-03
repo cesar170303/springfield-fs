@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { deliverAll, isAuthorized } from './deliver.ts'
+import { deliverAll, isAuthorized, secretKey } from './deliver.ts'
 
 const row = (overrides = {}) => ({
   kind: 'voting_open',
@@ -73,5 +73,22 @@ describe('isAuthorized', () => {
     expect(isAuthorized(req('clave-secret'), 'clave-secreta')).toBe(false)
     expect(isAuthorized(req(), 'clave-secreta')).toBe(false)
     expect(isAuthorized(req(''), '')).toBe(false)
+  })
+})
+
+describe('secretKey', () => {
+  const env = (vars: Record<string, string>) => (name: string) => vars[name]
+
+  it('usa la clave secreta nueva (sb_secret_…), que Supabase da en SUPABASE_SECRET_KEYS', () => {
+    const get = env({ SUPABASE_SECRET_KEYS: '{"default":"sb_secret_abc"}', SUPABASE_SERVICE_ROLE_KEY: 'eyJ.legacy' })
+    expect(secretKey(get)).toBe('sb_secret_abc')
+  })
+
+  it('sin claves nuevas, usa la service_role antigua', () => {
+    expect(secretKey(env({ SUPABASE_SERVICE_ROLE_KEY: 'eyJ.legacy' }))).toBe('eyJ.legacy')
+  })
+
+  it('sin ninguna, queda vacía (isAuthorized rechaza todo)', () => {
+    expect(secretKey(env({}))).toBe('')
   })
 })

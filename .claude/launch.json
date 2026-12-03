@@ -21,6 +21,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["scripts/dev-local.mjs"],
       "port": 5175
+    },
+    {
+      "name": "pwa-supabase-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/dev-local.mjs", "--pwa"],
+      "port": 5176
     }
   ]
 }
