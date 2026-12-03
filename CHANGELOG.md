@@ -14,7 +14,7 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 ## [0.18.0] - 2026-12-03
 
-Paso 8 de la spec, las notificaciones push (§8). **Migración nueva:** `20261203120000_save_push_subscription` (RPC `save_push_subscription`). **Sin aplicar en la nube**, igual que las dos de push anteriores (`20261119120000` y `20261119140000`) y la Edge Function: se aplican y despliegan al empezar el paso 9, con una preview de Vercel para probar en móviles.
+Paso 8 de la spec, las notificaciones push (§8). **Migración nueva:** `20261203120000_save_push_subscription` (RPC `save_push_subscription`). Aplicada en la nube el 2026-12-03 con el MCP de Supabase, junto con las dos de push anteriores (`20261119120000` y `20261119140000`); el analizador de seguridad no da avisos nuevos. Falta, para que lleguen los avisos: los secretos de Vault y VAPID y desplegar la Edge Function (`docs/SPEC.md` §9, paso 5), con una preview de Vercel para probar en móviles.
 
 ### Añadido
 - **Campana «Avisos»** junto a «Salir»: activa o desactiva los avisos en este dispositivo.
