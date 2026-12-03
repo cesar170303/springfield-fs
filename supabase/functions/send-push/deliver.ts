@@ -50,3 +50,10 @@ export function isAuthorized(req: Request, secret: string) {
   for (let i = 0; i < secret.length; i++) diff |= given.charCodeAt(i) ^ secret.charCodeAt(i)
   return diff === 0
 }
+
+// Clave secreta del proyecto: la nueva (sb_secret_…) llega en SUPABASE_SECRET_KEYS como JSON { nombre: clave };
+// la service_role antigua deja de funcionar a finales de 2026. Debe ser la misma que `secret_key` en Vault.
+export function secretKey(get: (name: string) => string | undefined) {
+  const keys = get('SUPABASE_SECRET_KEYS')
+  return (keys ? JSON.parse(keys).default : undefined) ?? get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+}

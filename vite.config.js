@@ -17,6 +17,8 @@ export default defineConfig({
         // El panel de admin solo lo usa el staff: no se precarga en los demás dispositivos (docs/SPEC.md §12).
         globIgnores: ['**/AdminRoutes-*.js'],
         manifestTransforms: [requireAppShell],
+        // Avisos push: muestra la notificación y abre la pantalla al pulsarla (public/push-sw.js).
+        importScripts: ['push-sw.js'],
       },
       manifest: {
         name: 'Springfield FS',

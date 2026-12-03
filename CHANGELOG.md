@@ -12,6 +12,28 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
 
+## [0.18.0] - 2026-12-03
+
+Paso 8 de la spec, las notificaciones push (§8). **Migración nueva:** `20261203120000_save_push_subscription` (RPC `save_push_subscription`). **Sin aplicar en la nube**, igual que las dos de push anteriores (`20261119120000` y `20261119140000`) y la Edge Function: se aplican y despliegan al empezar el paso 9, con una preview de Vercel para probar en móviles.
+
+### Añadido
+- **Campana «Avisos»** junto a «Salir»: activa o desactiva los avisos en este dispositivo.
+  - En iPhone y iPad sin la app instalada, explica cómo añadirla a la pantalla de inicio (Safari solo da avisos a la app instalada).
+  - Si el usuario bloqueó los avisos, explica que se reactivan en los ajustes del navegador.
+  - En un navegador sin Web Push no aparece.
+  - El mensaje de confirmación flota bajo la fila de arriba, cabe en un móvil de 320 px y se va solo a los 5 s.
+- **Service worker:** enseña cada aviso (`public/push-sw.js`) y, al pulsarlo, abre «Votar» (votación abierta y queda 1 día) o el inicio (MVP).
+- **Cerrar sesión quita los avisos del dispositivo**, para que no le lleguen al siguiente que entre en ese móvil.
+- RPC `save_push_subscription` con su test pgTAP (`14_push_subscribe`): si en el mismo móvil entra otra cuenta, el dispositivo pasa a ser suyo. Solo acepta direcciones `https`.
+- `node scripts/dev-local.mjs --pwa` (configuración `pwa-supabase-local`, puerto 5176): build + `vite preview` contra el Supabase local, para probar la PWA y los avisos.
+- Variable `VITE_VAPID_PUBLIC_KEY` (clave pública VAPID, en `.env.example`).
+
+### Corregido
+- **Edge Function `send-push`:** comparaba la clave con `SUPABASE_SERVICE_ROLE_KEY`, pero la tarea programada envía la clave secreta nueva (`sb_secret_…`), que Supabase da en `SUPABASE_SECRET_KEYS`: habría respondido 401 a todo. Ahora usa la nueva (y la antigua si no hay otra, que deja de funcionar a finales de 2026).
+
+### Probado
+- En local, con Chrome real: suscripción con Google (FCM), los tres avisos (votación abierta, queda 1 día y MVP), que no se repiten, desactivar, cerrar sesión y borrado de una suscripción caducada (410). Edge, Firefox y los móviles quedan para la prueba manual y la preview del paso 9.
+
 ## [0.17.0] - 2026-12-01
 
 Paso 7 de la spec, los rankings (§8). **Migración nueva:** `20261201120000_rankings` (RPC `get_rankings`), aplicada en la nube el 2026-12-01 con el MCP de Supabase.

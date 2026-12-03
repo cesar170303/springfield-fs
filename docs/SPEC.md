@@ -163,6 +163,9 @@ Decidida el 2026-11-22 sobre una maqueta aprobada por el propietario (vistas a 3
   - Cada aviso se envía **una sola vez** por partido. Una tarea programada (`pg_cron`, cada 15 minutos) lo comprueba, así que puede llegar hasta 15 minutos tarde.
   - El recordatorio usa **si** alguien ha votado, nunca **qué** ha votado.
   - Los partidos cerrados hace más de 24 h no generan aviso de MVP (evita una avalancha al activar las notificaciones por primera vez).
+  - **Cómo se activan** (decidido el 2026-12-03; hecho en 0.18.0): una **campana «Avisos» junto a «Salir»**, arriba a la derecha, por dispositivo. Al pulsarla pide permiso al navegador. En iPhone y iPad sin la app instalada explica cómo añadirla a la pantalla de inicio; si el usuario los bloqueó, que se reactivan en los ajustes del navegador; en un navegador sin Web Push no aparece. Funciona en Chrome, Edge, Firefox, Samsung Internet y Safari (iOS 16.4+ con la app instalada).
+  - **Al pulsar el aviso:** «Votación abierta» y «Queda 1 día» abren «Votar»; el del MVP, el inicio.
+  - **Un dispositivo, una cuenta:** recibe los avisos de la última cuenta que los activó en él, y cerrar sesión los quita.
 - **Sin modo offline** para editar. Siempre con conexión.
 - **Sin exportación** a PDF/Excel.
 - **Fotos**: solo las suben, cambian o borran el admin y el superadmin. Bucket **público** `player-photos` (máx. 2 MB; webp/jpeg/png): se ven por URL directa sin iniciar sesión, por decisión expresa (más simple y rápido que URLs firmadas).
@@ -213,7 +216,8 @@ supabase.rpc('set_current_season', { p_season_id }) // panel de admin: la actual
      `select vault.create_secret('https://<ref>.supabase.co', 'project_url');` y `select vault.create_secret('<clave service_role>', 'secret_key');`
    - Generar claves VAPID (`npx web-push generate-vapid-keys`) y guardarlas como *secrets* de Edge Functions: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` (`mailto:` de contacto o URL de la app).
    - Desplegar la función: `npx supabase functions deploy send-push --no-verify-jwt`.
-   - La clave pública VAPID la necesitará la PWA para suscribirse (frontend).
+   - La clave secreta de Vault (`secret_key`) es la `sb_secret_…` *default* (Settings → API Keys): la función la compara con la que Supabase le da en `SUPABASE_SECRET_KEYS`.
+   - La clave pública VAPID va en `VITE_VAPID_PUBLIC_KEY` (`.env` y variables de Vercel). Para probar en local, las tres claves VAPID en `supabase/functions/.env` (no se sube): `npx supabase functions serve send-push --no-verify-jwt` y la configuración `pwa-supabase-local`.
 
 ## 10. Pendiente
 
@@ -224,7 +228,7 @@ supabase.rpc('set_current_season', { p_season_id }) // panel de admin: la actual
 - [x] Diseño visual: **decidido** el 2026-11-20 (ver §11).
 
 ### Por construir
-- [x] Edge Function para enviar Web Push y tarea programada (`pg_cron`) para los avisos (backend; falta la suscripción desde la PWA).
+- [x] Edge Function para enviar Web Push y tarea programada (`pg_cron`) para los avisos, y suscripción desde la PWA (0.18.0).
 
 ### Orden de trabajo sugerido
 1. Crear el proyecto Vite + React + Tailwind + `vite-plugin-pwa`.
@@ -234,8 +238,8 @@ supabase.rpc('set_current_season', { p_season_id }) // panel de admin: la actual
 5. Panel de admin: temporadas, jugadores (con foto), plantilla y dorsales, partidos, convocatoria y minutos, goles, tarjetas, penaltis fallados, cerrar partido y desempatar MVP. También competiciones, viewers votantes, copiar la plantilla anterior y usuarios y roles (ver §12; tareas en `tasks/todo.md`). Hecho en 0.12.0-0.15.0.
 6. Pantalla de votación para jugadores (ver §6, «Pantalla de votación»).
 7. Rankings: histórico y por temporada (§8). Hecho en 0.17.0.
-8. Notificaciones push.
-9. Despliegue en Vercel.
+8. Notificaciones push (§8). Hecho en 0.18.0; la prueba en móviles, con una preview de Vercel al empezar el paso 9.
+9. Despliegue en Vercel: primero una preview, aplicando las migraciones de push y desplegando `send-push`, para probar los avisos en móviles reales (Android con Chrome, iPhone con la app instalada) con 2-3 compañeros; después, producción.
 
 ### Ideas para más adelante
 - Generar automáticamente las imágenes de "Convocatoria" y "Resultado final" para Instagram a partir de los datos de la app.

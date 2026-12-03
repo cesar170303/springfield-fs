@@ -4,15 +4,18 @@ import { createPlayerAdminUseCases } from '../application/use-cases/admin-player
 import { createRosterAdminUseCases } from '../application/use-cases/admin-roster'
 import { createSeasonAdminUseCases } from '../application/use-cases/admin-seasons'
 import { createAuthUseCases } from '../application/use-cases/auth'
+import { createPushUseCases } from '../application/use-cases/push'
 import { createPlayerUseCases } from '../application/use-cases/player'
 import { createSquadUseCases } from '../application/use-cases/squad'
 import { createVoteUseCases } from '../application/use-cases/vote'
+import { createBrowserPushDevice } from './browser/push-device'
 import { supabase } from './supabase/client'
 import { createSupabaseAccountAdminRepository } from './supabase/account-admin-repository'
 import { createSupabaseAuthGateway } from './supabase/auth-gateway'
 import { createSupabaseMatchAdminRepository } from './supabase/match-admin-repository'
 import { createSupabasePlayerAdminRepository } from './supabase/player-admin-repository'
 import { createSupabasePlayerRepository } from './supabase/player-repository'
+import { createSupabasePushRepository } from './supabase/push-repository'
 import { createSupabaseProfileRepository } from './supabase/profile-repository'
 import { createSupabaseSeasonAdminRepository } from './supabase/season-admin-repository'
 import { createSupabaseSquadRepository } from './supabase/squad-repository'
@@ -21,13 +24,20 @@ import { createSupabaseVoteRepository } from './supabase/vote-repository'
 const squadRepository = createSupabaseSquadRepository(supabase)
 const seasonAdminRepository = createSupabaseSeasonAdminRepository(supabase)
 const playerAdminRepository = createSupabasePlayerAdminRepository(supabase)
+const pushUseCases = createPushUseCases({
+  pushDevice: createBrowserPushDevice({ navigator, window }),
+  pushRepository: createSupabasePushRepository(supabase),
+  vapidPublicKey: import.meta.env.VITE_VAPID_PUBLIC_KEY ?? '',
+})
 
 // Raíz de composición: el único sitio donde se decide qué implementación real recibe cada caso de uso.
 export const useCases = {
   ...createAuthUseCases({
     authGateway: createSupabaseAuthGateway(supabase),
     profileRepository: createSupabaseProfileRepository(supabase),
+    beforeSignOut: pushUseCases.disablePush,
   }),
+  ...pushUseCases,
   ...createSquadUseCases({ squadRepository }),
   ...createPlayerUseCases({ squadRepository, playerRepository: createSupabasePlayerRepository(supabase) }),
   ...createSeasonAdminUseCases({ seasonAdminRepository }),

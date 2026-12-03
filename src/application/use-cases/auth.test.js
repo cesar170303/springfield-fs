@@ -91,4 +91,25 @@ describe('casos de uso de auth', () => {
 
     expect(authGateway.signOut).toHaveBeenCalledTimes(1)
   })
+
+  it('signOut quita antes los avisos del dispositivo, para que no le lleguen al siguiente que entre', async () => {
+    const calls = []
+    const authGateway = { signOut: vi.fn(async () => calls.push('signOut')) }
+    const beforeSignOut = vi.fn(async () => calls.push('beforeSignOut'))
+    const useCases = createAuthUseCases({ authGateway, profileRepository: {}, beforeSignOut })
+
+    await useCases.signOut()
+
+    expect(calls).toEqual(['beforeSignOut', 'signOut'])
+  })
+
+  it('signOut cierra la sesión aunque quitar los avisos falle', async () => {
+    const authGateway = { signOut: vi.fn().mockResolvedValue(undefined) }
+    const beforeSignOut = vi.fn().mockRejectedValue(new Error('sin red'))
+    const useCases = createAuthUseCases({ authGateway, profileRepository: {}, beforeSignOut })
+
+    await useCases.signOut()
+
+    expect(authGateway.signOut).toHaveBeenCalledTimes(1)
+  })
 })

@@ -4,12 +4,12 @@
 // Secrets necesarios (se configuran en Supabase, nunca en el repo):
 //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY  claves VAPID (npx web-push generate-vapid-keys)
 //   VAPID_SUBJECT                        contacto del remitente: "mailto:..." o una URL
-// SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY los inyecta Supabase.
+// SUPABASE_URL y la clave secreta (SUPABASE_SECRET_KEYS, o la antigua SUPABASE_SERVICE_ROLE_KEY) los inyecta Supabase.
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
 import webpush from 'npm:web-push@3.6.7'
-import { deliverAll, isAuthorized, type PendingNotification } from './deliver.ts'
+import { deliverAll, isAuthorized, secretKey, type PendingNotification } from './deliver.ts'
 
-const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+const serviceKey = secretKey((name) => Deno.env.get(name))
 const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', serviceKey)
 
 webpush.setVapidDetails(

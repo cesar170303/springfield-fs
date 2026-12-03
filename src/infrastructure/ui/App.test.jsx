@@ -22,6 +22,7 @@ function renderApp(auth = {}, url = '/', overrides = {}) {
     getPlayerSheet: vi.fn().mockResolvedValue({ player: null, timeline: [], matches: [] }),
     listAccounts: vi.fn().mockResolvedValue([]),
     getVoteSession: vi.fn().mockResolvedValue([]),
+    getPushState: vi.fn().mockResolvedValue({ support: 'ready', enabled: false }),
     ...overrides,
   }
   render(
@@ -69,6 +70,15 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Salir' }))
 
     expect(auth.signOut).toHaveBeenCalledTimes(1)
+  })
+
+  it('la campana de avisos está arriba, junto a «Salir»', async () => {
+    renderApp({ user: { email: 'jugador@example.com' }, role: 'player' })
+
+    const bell = await screen.findByRole('button', { name: 'Avisos' })
+    const nav = screen.getByRole('navigation', { name: 'Principal' })
+    expect(nav).not.toContainElement(bell)
+    expect(bell.closest('div').parentElement).toContainElement(screen.getByRole('button', { name: 'Salir' }))
   })
 
   it('en /votar enseña la votación', async () => {

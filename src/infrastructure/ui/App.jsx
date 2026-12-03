@@ -7,6 +7,7 @@ import Icon from './components/Icon'
 import Login from './components/Login'
 import NotFound from './components/NotFound'
 import PlayerScreen from './components/PlayerScreen'
+import PushToggle from './components/PushToggle'
 import RankingsScreen from './components/RankingsScreen'
 import SquadScreen from './components/SquadScreen'
 import VoteScreen from './components/VoteScreen'
@@ -37,13 +38,14 @@ function usePendingVotes() {
   return { count: data?.reduce((n, match) => n + match.pending.length, 0) ?? 0, refresh: reload }
 }
 
-/** Marco de las pantallas con sesión: «Salir» arriba a la derecha, la pantalla y la barra flotante (ADR-0004). */
+/** Marco de las pantallas con sesión: la campana de avisos y «Salir» arriba a la derecha, la pantalla y la barra flotante (ADR-0004). */
 function AppShell({ onSignOut, staff }) {
   const { count: pendingVotes, refresh: refreshPendingVotes } = usePendingVotes()
   return (
     // pb: hueco para que la barra flotante no tape el final de la pantalla.
     <div className="pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
-      <div className="mx-auto flex max-w-5xl justify-end px-4 pt-3">
+      <div className="relative mx-auto flex max-w-5xl justify-end gap-1 px-4 pt-3">
+        <PushToggle />
         <button
           type="button"
           onClick={onSignOut}

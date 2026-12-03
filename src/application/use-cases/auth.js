@@ -1,14 +1,20 @@
 /**
- * @param {{ authGateway: import('../ports/auth').AuthGateway, profileRepository: import('../ports/auth').ProfileRepository }} deps
+ * @param {{ authGateway: import('../ports/auth').AuthGateway, profileRepository: import('../ports/auth').ProfileRepository,
+ *   beforeSignOut?: () => Promise<unknown> }} deps `beforeSignOut` quita los avisos push del dispositivo
  */
-export function createAuthUseCases({ authGateway, profileRepository }) {
+export function createAuthUseCases({ authGateway, profileRepository, beforeSignOut = async () => {} }) {
   return {
     getCurrentSession: () => authGateway.getSession(),
     watchSession: (listener) => authGateway.onSessionChange(listener),
     getProfile: (userId) => profileRepository.getById(userId),
     signInWithPassword: (credentials) => authGateway.signInWithPassword(credentials),
     signInWithGoogle: () => authGateway.signInWithGoogle(),
-    signOut: () => authGateway.signOut(),
+
+    async signOut() {
+      // Sin esto, el siguiente que entre en el mismo móvil recibiría los avisos del anterior.
+      await beforeSignOut().catch(() => {})
+      await authGateway.signOut()
+    },
 
     async signUp(credentials) {
       const { hasSession, error } = await authGateway.signUp(credentials)
