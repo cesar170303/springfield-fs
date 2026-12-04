@@ -164,14 +164,14 @@ describe('repositorio de temporadas del panel', () => {
 })
 
 describe('plantilla de la temporada', () => {
-  it('da la plantilla de una temporada (jugador y dorsal)', async () => {
-    const { calls, repository } = setup({ data: [{ player_id: 3, shirt_number: 7 }], error: null })
+  it('da la plantilla de una temporada (jugador, dorsal y capitán)', async () => {
+    const { calls, repository } = setup({ data: [{ player_id: 3, shirt_number: 7, is_captain: true }], error: null })
 
-    expect(await repository.getRoster(2)).toEqual([{ playerId: 3, shirtNumber: 7 }])
+    expect(await repository.getRoster(2)).toEqual([{ playerId: 3, shirtNumber: 7, isCaptain: true }])
     expect(calls).toEqual([
       [
         ['from', 'player_seasons'],
-        ['select', 'player_id, shirt_number'],
+        ['select', 'player_id, shirt_number, is_captain'],
         ['eq', 'season_id', 2],
       ],
     ])
@@ -199,16 +199,16 @@ describe('plantilla de la temporada', () => {
     ])
   })
 
-  it('cambia el dorsal y quita de la plantilla, pidiendo la fila de vuelta', async () => {
+  it('cambia el dorsal y el capitán y quita de la plantilla, pidiendo la fila de vuelta', async () => {
     const { calls, repository } = setup()
 
-    await repository.changeShirtNumber(2, 3, 10)
+    await repository.updateRosterEntry(2, 3, { shirtNumber: 10, isCaptain: true })
     await repository.removeFromRoster(2, 3)
 
     expect(calls).toEqual([
       [
         ['from', 'player_seasons'],
-        ['update', { shirt_number: 10 }],
+        ['update', { shirt_number: 10, is_captain: true }],
         ['eq', 'season_id', 2],
         ['eq', 'player_id', 3],
         ['select', 'player_id'],
@@ -226,7 +226,7 @@ describe('plantilla de la temporada', () => {
     const phrase = 'Ese dorsal ya lo lleva otro jugador esta temporada.'
 
     await expect(setup(repeated).repository.addToRoster(2, [{ playerId: 3, shirtNumber: 7 }])).rejects.toThrow(phrase)
-    await expect(setup(repeated).repository.changeShirtNumber(2, 3, 7)).rejects.toThrow(phrase)
+    await expect(setup(repeated).repository.updateRosterEntry(2, 3, { shirtNumber: 7, isCaptain: false })).rejects.toThrow(phrase)
   })
 
   it('un jugador que ya está en la plantilla se explica', async () => {
@@ -253,7 +253,9 @@ describe('plantilla de la temporada', () => {
 
     await expect(repository.getRoster(2)).rejects.toThrow('No se pudo cargar la plantilla.')
     await expect(repository.addToRoster(2, [])).rejects.toThrow('No se pudo guardar la plantilla.')
-    await expect(repository.changeShirtNumber(2, 3, 7)).rejects.toThrow('No se pudo cambiar el dorsal.')
+    await expect(repository.updateRosterEntry(2, 3, { shirtNumber: 7, isCaptain: false })).rejects.toThrow(
+      'No se pudo guardar el cambio.',
+    )
     await expect(repository.removeFromRoster(2, 3)).rejects.toThrow('No se pudo quitar de la plantilla.')
   })
 })

@@ -24,6 +24,7 @@ const row = {
   mvps: 5,
   goals_conceded: null,
   clean_sheets: null,
+  is_captain: true,
 }
 
 // Cliente falso: rpc, from().select().order() y storage.from().getPublicUrl(), con espías para ver qué se pide.
@@ -62,6 +63,7 @@ describe('repositorio de la plantilla de Supabase', () => {
         mvps: 5,
         goalsConceded: 0,
         cleanSheets: 0,
+        isCaptain: true,
       },
     ])
     expect(rpc).toHaveBeenCalledWith('get_squad_stats', { p_season_id: 2, p_competition_id: null })

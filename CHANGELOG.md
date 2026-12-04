@@ -12,6 +12,19 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
 
+## [0.20.0] - 2026-12-04
+
+**Migración nueva:** `20261204120000_captain` (columna `player_seasons.is_captain` y `get_squad_stats` devuelve `is_captain`). Probada en local con pgTAP (`15_captain`); **pendiente de aplicar en la nube**, y hay que aplicarla antes de publicar este frontend.
+
+### Añadido
+- **Capitán:** en el panel, «Plantilla y dorsales» → «Editar» tiene la casilla «Capitán» (puede haber más de uno) y la lista lo indica. En las tarjetas de jugador de la Plantilla, el capitán lleva una «C». Al copiar la plantilla de la temporada anterior, el capitán no se copia.
+
+## [0.19.0] - 2026-12-04
+
+### Añadido
+- **Plantilla en tarjetas de jugador:** al entrar, toda la plantilla en tarjetas con foto, dorsal, apodo, nombre completo, posición, sello con la valoración media y PJ · G · A · MVP. Se filtran por posición (con cuántos hay en cada una), entran una tras otra y llevan a la ficha.
+- Las vistas de la plantilla pasan a ser pestañas: **Jugadores · Líderes · Lista** (antes, el botón «Mostrar como lista»).
+
 ## [0.18.1] - 2026-12-04
 
 ### Corregido

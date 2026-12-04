@@ -10,7 +10,8 @@
  *   id: number, name: string, fullName: string, shirtNumber: number, position: Position, status: PlayerStatus,
  *   photoUrl: string | null, matchesCalled: number, matchesPlayed: number, minutes: number,
  *   goals: number, assists: number, penaltyGoals: number, yellowCards: number, redCards: number,
- *   avgRating: number | null, ratedMatches: number, mvps: number, goalsConceded: number, cleanSheets: number
+ *   avgRating: number | null, ratedMatches: number, mvps: number, goalsConceded: number, cleanSheets: number,
+ *   isCaptain: boolean
  * }} SquadPlayer totales de la temporada; `avgRating` es null si no hay votaciones cerradas.
  *   `goalsConceded` y `cleanSheets` solo cuentan para el portero (0 en el resto)
  *

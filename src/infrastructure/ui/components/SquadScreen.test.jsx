@@ -81,6 +81,10 @@ const listedNames = () =>
     .getAllByRole('rowheader')
     .map((cell) => cell.textContent)
 
+// Las pestañas de la plantilla: «Jugadores» (la inicial), «Líderes» y «Lista».
+const openTab = async (name) => userEvent.click(await screen.findByRole('button', { name }))
+const loaded = () => screen.findByRole('article', { name: 'Tano' })
+
 afterEach(() => vi.unstubAllGlobals())
 
 // La cuenta de votos pendientes llega del marco de la app (AppShell), por el contexto de la ruta.
@@ -112,14 +116,24 @@ describe('aviso de votación en la plantilla', () => {
   it('sin pendientes, no hay aviso', async () => {
     renderInShell(0)
 
-    await screen.findByRole('region', { name: 'Goleadores' })
+    await loaded()
     expect(screen.queryByRole('link', { name: /Votación abierta/ })).not.toBeInTheDocument()
   })
 })
 
 describe('SquadScreen', () => {
-  it('al entrar pide la temporada actual en todas las competiciones y enseña los líderes', async () => {
+  it('al entrar pide la temporada actual en todas las competiciones y enseña una tarjeta por jugador', async () => {
     const useCases = renderScreen()
+
+    await loaded()
+    expect(screen.getAllByRole('article')).toHaveLength(4)
+    expect(screen.getByRole('button', { name: 'Jugadores' })).toHaveAttribute('aria-pressed', 'true')
+    expect(useCases.getSquadStats).toHaveBeenCalledWith({ seasonId: 2, competitionId: null })
+  })
+
+  it('en «Líderes», cada tarjeta tiene sus tres mejores', async () => {
+    renderScreen()
+    await openTab('Líderes')
 
     const scorers = await screen.findByRole('region', { name: 'Goleadores' })
     expect(
@@ -127,13 +141,12 @@ describe('SquadScreen', () => {
         .getAllByRole('listitem')
         .map((li) => li.textContent),
     ).toEqual(['Chino11', 'Rulo4', 'Pitu3'])
-    expect(useCases.getSquadStats).toHaveBeenCalledWith({ seasonId: 2, competitionId: null })
   })
 
   it('enseña las seis tarjetas, la valoración con un decimal y las tarjetas con su número', async () => {
     renderScreen()
+    await openTab('Líderes')
 
-    await screen.findByRole('region', { name: 'Goleadores' })
     expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual([
       'Goleadores',
       'Asistencias',
@@ -148,21 +161,21 @@ describe('SquadScreen', () => {
     ).toBeInTheDocument()
   })
 
-  it('cambia a la lista, agrupada por posición y por dorsal, y vuelve a las tarjetas', async () => {
+  it('cambia a la lista, agrupada por posición y por dorsal, y vuelve a los jugadores', async () => {
     renderScreen()
-    await screen.findByRole('region', { name: 'Goleadores' })
+    await loaded()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Mostrar como lista' }))
+    await openTab('Lista')
 
     expect(screen.getByRole('columnheader', { name: 'Portero' })).toBeInTheDocument()
     expect(listedNames()).toEqual(['Tano', 'Rulo', 'Pitu', 'Chino'])
-    await userEvent.click(screen.getByRole('button', { name: 'Mostrar como tarjetas' }))
-    expect(screen.getByRole('region', { name: 'Goleadores' })).toBeInTheDocument()
+    await openTab('Jugadores')
+    expect(screen.getByRole('article', { name: 'Tano' })).toBeInTheDocument()
   })
 
   it('al ordenar por una estadística, la lista es única y de mayor a menor', async () => {
     renderScreen()
-    await userEvent.click(await screen.findByRole('button', { name: 'Mostrar como lista' }))
+    await openTab('Lista')
 
     await userEvent.selectOptions(screen.getByLabelText('Ordenar por'), 'Asistencias')
 
@@ -172,7 +185,7 @@ describe('SquadScreen', () => {
 
   it('al portero le enseña los goles encajados en la columna de goles', async () => {
     renderScreen()
-    await userEvent.click(await screen.findByRole('button', { name: 'Mostrar como lista' }))
+    await openTab('Lista')
 
     const tano = screen.getByRole('rowheader', { name: 'Tano' }).closest('tr')
     expect(within(tano).getByText('18')).toBeInTheDocument()
@@ -180,7 +193,7 @@ describe('SquadScreen', () => {
 
   it('al cambiar de competición o de temporada, vuelve a pedir las estadísticas', async () => {
     const useCases = renderScreen()
-    await screen.findByRole('region', { name: 'Goleadores' })
+    await loaded()
 
     await userEvent.click(screen.getByRole('button', { name: 'Liga' }))
     await userEvent.click(screen.getByRole('button', { name: '2025/26' }))
@@ -222,6 +235,7 @@ describe('SquadScreen', () => {
 
     motion(false)
     renderScreen()
+    await openTab('Líderes')
     expect(gsap.getTweensOf(await countOf())).not.toHaveLength(0)
   })
 
@@ -233,6 +247,7 @@ describe('SquadScreen', () => {
       removeEventListener() {},
     }))
     renderScreen()
+    await openTab('Líderes')
 
     const count = within(await screen.findByRole('region', { name: 'Goleadores' })).getByText('11')
     expect(gsap.getTweensOf(count)).toHaveLength(0)
@@ -242,6 +257,7 @@ describe('SquadScreen', () => {
     renderScreen()
 
     await userEvent.click(await screen.findByRole('button', { name: 'Copa' }))
+    await openTab('Líderes')
     const scorers = await screen.findByRole('region', { name: 'Goleadores' })
     await userEvent.click(within(scorers).getByRole('link', { name: 'Chino' }))
 
@@ -251,7 +267,7 @@ describe('SquadScreen', () => {
   it('en la lista, el apodo también lleva a la ficha', async () => {
     renderScreen()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Mostrar como lista' }))
+    await openTab('Lista')
     await userEvent.click(within(screen.getByRole('table')).getByRole('link', { name: 'Rulo' }))
 
     expect(screen.getByText('Estás en /jugador/2?temporada=2')).toBeInTheDocument()
@@ -265,12 +281,12 @@ describe('SquadScreen', () => {
 
   it('al pulsar la sección en la que ya está, conserva la temporada y no se queda cargando', async () => {
     const useCases = renderScreen({}, '/?temporada=1&competicion=2')
-    await screen.findByRole('region', { name: 'Goleadores' })
+    await loaded()
 
     await userEvent.click(screen.getByRole('link', { name: 'Plantilla (barra)' }))
 
     await waitFor(() => expect(useCases.getSquadStats).toHaveBeenLastCalledWith({ seasonId: 1, competitionId: null }))
-    expect(await screen.findByRole('region', { name: 'Goleadores' })).toBeInTheDocument()
+    expect(await loaded()).toBeInTheDocument()
   })
 
   it('si solo ha desaparecido la competición, conserva la temporada elegida', async () => {
@@ -282,7 +298,7 @@ describe('SquadScreen', () => {
   it('lee la temporada y la competición de la URL (al volver de una ficha se mantienen)', async () => {
     const useCases = renderScreen({}, '/?temporada=1&competicion=2')
 
-    await screen.findByRole('region', { name: 'Goleadores' })
+    await loaded()
     expect(useCases.getSquadStats).toHaveBeenCalledWith({ seasonId: 1, competitionId: 2 })
     expect(useCases.getSquadStats).not.toHaveBeenCalledWith({ seasonId: 2, competitionId: null })
     expect(screen.getByRole('button', { name: '2025/26' })).toHaveAttribute('aria-pressed', 'true')

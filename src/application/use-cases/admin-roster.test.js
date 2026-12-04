@@ -13,7 +13,7 @@ function setup(rosters = {}) {
     getSeasons: vi.fn().mockResolvedValue(SEASONS),
     getRoster: vi.fn(async (seasonId) => rosters[seasonId] ?? []),
     addToRoster: vi.fn().mockResolvedValue(),
-    changeShirtNumber: vi.fn().mockResolvedValue(),
+    updateRosterEntry: vi.fn().mockResolvedValue(),
     removeFromRoster: vi.fn().mockResolvedValue(),
   }
   const playerAdminRepository = { getPlayers: vi.fn().mockResolvedValue(PLAYERS) }
@@ -27,7 +27,7 @@ describe('casos de uso de la plantilla', () => {
   it('da la plantilla por dorsal, con los datos de cada ficha, y las fichas que se pueden añadir', async () => {
     const { useCases } = setup({
       2: [
-        { playerId: 3, shirtNumber: 4 },
+        { playerId: 3, shirtNumber: 4, isCaptain: true },
         { playerId: 1, shirtNumber: 9 },
         { playerId: 2, shirtNumber: 7 },
       ],
@@ -35,6 +35,7 @@ describe('casos de uso de la plantilla', () => {
 
     const sheet = await useCases.getRosterSheet(2)
 
+    expect(sheet.roster[0].isCaptain).toBe(true)
     expect(sheet.roster.map((p) => [p.shirtNumber, p.nickname])).toEqual([
       [4, 'Dani'],
       [7, 'Checo'],
@@ -94,18 +95,20 @@ describe('casos de uso de la plantilla', () => {
     const phrase = 'El dorsal tiene que ser un número del 1 al 99.'
 
     await expect(useCases.addToRoster({ seasonId: 2, playerId: 4, shirtNumber })).rejects.toThrow(phrase)
-    await expect(useCases.changeShirtNumber({ seasonId: 2, playerId: 4, shirtNumber })).rejects.toThrow(phrase)
+    await expect(useCases.updateRosterEntry({ seasonId: 2, playerId: 4, shirtNumber, isCaptain: false })).rejects.toThrow(
+      phrase,
+    )
     expect(seasonAdminRepository.addToRoster).not.toHaveBeenCalled()
-    expect(seasonAdminRepository.changeShirtNumber).not.toHaveBeenCalled()
+    expect(seasonAdminRepository.updateRosterEntry).not.toHaveBeenCalled()
   })
 
-  it('cambia el dorsal y quita de la plantilla', async () => {
+  it('cambia el dorsal y el capitán, y quita de la plantilla', async () => {
     const { seasonAdminRepository, useCases } = setup()
 
-    await useCases.changeShirtNumber({ seasonId: 2, playerId: 4, shirtNumber: '10' })
+    await useCases.updateRosterEntry({ seasonId: 2, playerId: 4, shirtNumber: '10', isCaptain: true })
     await useCases.removeFromRoster({ seasonId: 2, playerId: 4 })
 
-    expect(seasonAdminRepository.changeShirtNumber).toHaveBeenCalledWith(2, 4, 10)
+    expect(seasonAdminRepository.updateRosterEntry).toHaveBeenCalledWith(2, 4, { shirtNumber: 10, isCaptain: true })
     expect(seasonAdminRepository.removeFromRoster).toHaveBeenCalledWith(2, 4)
   })
 })
