@@ -9,6 +9,7 @@ import { gsap, SplitText, useMotion } from '../motion'
 import LoadError from './admin/LoadError'
 import StripeSweep from './StripeSweep'
 import VoteCard from './VoteCard'
+import PageTitle from './PageTitle'
 
 const UNDO_MS = 5000
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
@@ -131,7 +132,7 @@ export default function VoteScreen() {
   if (matches.length === 0) {
     return (
       <Page>
-        <h1 className="type-display">Votar</h1>
+        <PageTitle>Votar</PageTitle>
         <p className="text-text-muted">No tienes votaciones pendientes.</p>
         <Link to="/" className="type-small text-accent-text underline">
           Volver a la plantilla
@@ -185,7 +186,7 @@ export default function VoteScreen() {
 
   if (phase === 'done') {
     return (
-      <Stage key="done" title="Has votado a todos" top>
+      <Stage key="done" title="Has votado a todos">
         <p data-reveal className="type-small text-text-muted">
           Las medias se publican al cerrarse cada votación. Estas notas solo las ves tú.
         </p>
@@ -299,15 +300,20 @@ export default function VoteScreen() {
   )
 }
 
+// Mismo ancho y márgenes que las demás pantallas; la votación, en una columna estrecha alineada a la izquierda.
 function Page({ children }) {
-  return <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-4">{children}</main>
+  return (
+    <main className="mx-auto flex w-full max-w-5xl flex-col px-4 py-6">
+      <div className="flex w-full max-w-md flex-col gap-4">{children}</div>
+    </main>
+  )
 }
 
 /**
  * Portada, cambio de partido y final: titular que entra letra a letra y lo demás (`data-reveal`) que sube después.
- * Con `sweep`, las rayitas barren el fondo al entrar. Con `top`, el contenido empieza arriba (el final puede ser largo).
+ * Con `sweep`, las rayitas barren el fondo al entrar. Empieza arriba a la izquierda, como las demás pantallas.
  */
-function Stage({ title, eyebrow, sweep = true, top = false, children }) {
+function Stage({ title, eyebrow, sweep = true, children }) {
   const root = useRef(null)
 
   useMotion(() => {
@@ -333,7 +339,7 @@ function Stage({ title, eyebrow, sweep = true, top = false, children }) {
   return (
     <main
       ref={root}
-      className={`relative mx-auto flex min-h-[calc(100dvh-9.5rem)] w-full max-w-md flex-col gap-4 px-4 py-4 ${top ? '' : 'justify-end'}`}
+      className="relative mx-auto flex min-h-[calc(100dvh-9.5rem)] w-full max-w-5xl flex-col gap-4 px-4 py-6"
     >
       {sweep && <StripeSweep />}
       {eyebrow && (
@@ -345,7 +351,7 @@ function Stage({ title, eyebrow, sweep = true, top = false, children }) {
       <h1 data-split className="relative type-display text-[3.75rem] leading-[0.95] uppercase">
         {title}
       </h1>
-      <div className="relative flex flex-col gap-4">{children}</div>
+      <div className="relative flex w-full max-w-md flex-col gap-4">{children}</div>
     </main>
   )
 }

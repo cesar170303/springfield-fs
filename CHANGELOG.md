@@ -12,6 +12,12 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
 
+## [0.18.1] - 2026-12-04
+
+### Corregido
+- **Misma entrada en todas las pantallas:** el titular entra letra a letra en Plantilla, Votar, Rankings, el panel de admin y «Esta página no existe» (antes solo en Rankings y la ficha). Una sola pieza, `PageTitle`.
+- **Votar** ya no va en una columna estrecha en mitad de la pantalla: usa el mismo ancho y márgenes que las demás, con las tarjetas en una columna a la izquierda, y la portada y el final empiezan arriba (antes, pegados abajo).
+
 ## [0.18.0] - 2026-12-03
 
 Paso 8 de la spec, las notificaciones push (§8). **Migración nueva:** `20261203120000_save_push_subscription` (RPC `save_push_subscription`). Aplicada en la nube el 2026-12-03 con el MCP de Supabase, junto con las dos de push anteriores (`20261119120000` y `20261119140000`); el analizador de seguridad no da avisos nuevos. Falta, para que lleguen los avisos: los secretos de Vault y VAPID y desplegar la Edge Function (`docs/SPEC.md` §9, paso 5), con una preview de Vercel para probar en móviles.

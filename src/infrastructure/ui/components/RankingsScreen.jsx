@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { minRatedMatches, rankPlayers, RANKINGS } from '../../../domain/rankings'
 import { formatStat } from '../format'
-import { countUp, gsap, SplitText, useMotion } from '../motion'
+import { countUp, useMotion } from '../motion'
+import PageTitle from './PageTitle'
 import { useAsync } from '../use-async'
 import { useUseCases } from '../use-cases-context'
 import { useSeasonFilters } from '../use-season-filters'
@@ -35,13 +36,6 @@ export default function RankingsScreen() {
     () => (ready ? getRankings({ seasonId, competitionId }) : new Promise(() => {})),
     ready ? key : null,
   )
-  const root = useRef(null)
-
-  useMotion(() => {
-    const title = SplitText.create(root.current.querySelector('[data-split]'), { type: 'chars' })
-    gsap.from(title.chars, { yPercent: 60, autoAlpha: 0, duration: 0.8, ease: 'power4.out', stagger: 0.075 })
-  }, root)
-
   function content() {
     if (error || season.failed) {
       return (
@@ -66,10 +60,8 @@ export default function RankingsScreen() {
   }
 
   return (
-    <main ref={root} className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6">
-      <h1 data-split className="type-display">
-        Rankings
-      </h1>
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6">
+      <PageTitle>Rankings</PageTitle>
       <SeasonChips {...season} allSeasonsLabel="Histórico" />
       {content()}
     </main>
