@@ -5,6 +5,7 @@ import { useSeasonFilters } from '../use-season-filters'
 import LeaderCards from './LeaderCards'
 import SeasonChips from './SeasonChips'
 import SquadTable from './SquadTable'
+import PageTitle from './PageTitle'
 
 /** Pantalla de la plantilla (docs/SPEC.md §5): tarjetas de líderes o lista, por temporada y competición. */
 export default function SquadScreen() {
@@ -52,7 +53,7 @@ export default function SquadScreen() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="type-display">Plantilla</h1>
+        <PageTitle>Plantilla</PageTitle>
         {players?.length > 0 && (
           <button
             type="button"

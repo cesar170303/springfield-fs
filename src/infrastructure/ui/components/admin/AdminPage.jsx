@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router'
+import PageTitle from '../PageTitle'
 
 const PANEL = { to: '/admin', label: 'Panel', name: 'Volver al panel' }
 
@@ -19,7 +20,7 @@ export default function AdminPage({ title, action, back = PANEL, children }) {
       </Link>
       {/* Si el botón no cabe al lado y baja de línea, que no quede pegado al título. */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-5">
-        <h1 className="type-display">{title}</h1>
+        <PageTitle>{title}</PageTitle>
         {action}
       </div>
       {children}

@@ -6,6 +6,7 @@ import { useUseCases } from '../../use-cases-context'
 import Icon from '../Icon'
 import SeasonFilters from '../SeasonFilters'
 import LoadError from './LoadError'
+import PageTitle from '../PageTitle'
 
 /** Inicio del panel de admin (docs/SPEC.md §12): una tarjeta con icono por sección. Cada sección nueva añade la suya. */
 export default function AdminHome({ superadmin = false }) {
@@ -54,7 +55,7 @@ export default function AdminHome({ superadmin = false }) {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 pb-6">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="type-display">Panel</h1>
+        <PageTitle>Panel</PageTitle>
         <SeasonFilters {...season} showCompetition={false} />
       </header>
       {season.failed && <LoadError message="No se pudo cargar el panel." onRetry={season.retry} />}
