@@ -3,6 +3,7 @@ import { createMatchAdminUseCases } from '../application/use-cases/admin-matches
 import { createPlayerAdminUseCases } from '../application/use-cases/admin-players'
 import { createRosterAdminUseCases } from '../application/use-cases/admin-roster'
 import { createSeasonAdminUseCases } from '../application/use-cases/admin-seasons'
+import { createFixturesUseCases } from '../application/use-cases/fixtures'
 import { createAuthUseCases } from '../application/use-cases/auth'
 import { createPushUseCases } from '../application/use-cases/push'
 import { createPlayerUseCases } from '../application/use-cases/player'
@@ -12,6 +13,7 @@ import { createBrowserPushDevice } from './browser/push-device'
 import { supabase } from './supabase/client'
 import { createSupabaseAccountAdminRepository } from './supabase/account-admin-repository'
 import { createSupabaseAuthGateway } from './supabase/auth-gateway'
+import { createSupabaseFixturesRepository } from './supabase/fixtures-repository'
 import { createSupabaseMatchAdminRepository } from './supabase/match-admin-repository'
 import { createSupabasePlayerAdminRepository } from './supabase/player-admin-repository'
 import { createSupabasePlayerRepository } from './supabase/player-repository'
@@ -39,6 +41,7 @@ export const useCases = {
   }),
   ...pushUseCases,
   ...createSquadUseCases({ squadRepository }),
+  ...createFixturesUseCases({ fixturesRepository: createSupabaseFixturesRepository(supabase) }),
   ...createPlayerUseCases({ squadRepository, playerRepository: createSupabasePlayerRepository(supabase) }),
   ...createSeasonAdminUseCases({ seasonAdminRepository }),
   ...createPlayerAdminUseCases({ playerAdminRepository }),

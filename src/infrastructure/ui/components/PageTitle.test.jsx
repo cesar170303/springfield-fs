@@ -22,7 +22,14 @@ describe('PageTitle', () => {
   it('entra letra a letra si el dispositivo no pide reducir movimiento', () => {
     deviceReducesMotion(false)
     render(<PageTitle>Votar</PageTitle>)
-    expect(screen.getByRole('heading', { level: 1 }).children).toHaveLength(5)
+    expect(screen.getByRole('heading', { level: 1 }).querySelectorAll(':scope > * > *')).toHaveLength(5)
+  })
+
+  it('las letras van agrupadas por palabras: el titular solo salta de línea entre palabras', () => {
+    deviceReducesMotion(false)
+    render(<PageTitle>Calendario y resultados</PageTitle>)
+    const words = [...screen.getByRole('heading', { level: 1 }).children].map((w) => w.textContent)
+    expect(words).toEqual(['Calendario', 'y', 'resultados'])
   })
 
   it('con «reducir movimiento» se queda quieto, sin partir en letras', () => {

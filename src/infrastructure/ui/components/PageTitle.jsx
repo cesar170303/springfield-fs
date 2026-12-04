@@ -8,7 +8,8 @@ import { gsap, SplitText, useMotion } from '../motion'
 export default function PageTitle({ children, className = '' }) {
   const ref = useRef(null)
   useMotion(() => {
-    const title = SplitText.create(ref.current, { type: 'chars' })
+    // También en palabras: así el titular solo salta de línea entre palabras, nunca a mitad de una.
+    const title = SplitText.create(ref.current, { type: 'words,chars' })
     gsap.from(title.chars, { yPercent: 60, autoAlpha: 0, duration: 0.8, ease: 'power4.out', stagger: 0.075 })
   }, ref)
   return (

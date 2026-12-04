@@ -23,6 +23,8 @@ export default function MatchForm({ match, competitions, matches, defaultTime = 
     competitionId: match.competitionId,
     round: asText(match.round),
     opponent: match.opponent,
+    isHome: match.isHome ?? true,
+    venue: match.venue ?? '',
     day: match.date ? toLocalDay(match.date) : '',
     time: match.date ? toLocalTime(match.date) : defaultTime,
     goalsFor: asText(match.goalsFor),
@@ -70,6 +72,23 @@ export default function MatchForm({ match, competitions, matches, defaultTime = 
         Rival
         <input type="text" required autoComplete="off" {...bind('opponent')} />
       </label>
+      <div className="grid grid-cols-[8rem_1fr] gap-3">
+        <label className={field}>
+          Local o visitante
+          <select
+            value={values.isHome ? 'home' : 'away'}
+            onChange={(e) => change({ isHome: e.target.value === 'home' })}
+            className={input}
+          >
+            <option value="home">Local</option>
+            <option value="away">Visitante</option>
+          </select>
+        </label>
+        <label className={field}>
+          Pabellón (opcional)
+          <input type="text" maxLength={120} autoComplete="off" {...bind('venue')} />
+        </label>
+      </div>
       <div className="grid grid-cols-[1fr_7rem] gap-3">
         <label className={field}>
           Fecha

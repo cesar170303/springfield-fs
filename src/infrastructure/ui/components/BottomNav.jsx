@@ -4,6 +4,7 @@ import Icon from './Icon'
 // Secciones de la barra.
 const ITEMS = [
   { to: '/', label: 'Plantilla', icon: 'grid', end: true },
+  { to: '/partidos', label: 'Partidos', icon: 'calendar' },
   { to: '/rankings', label: 'Rankings', icon: 'trophy' },
   { to: '/votar', label: 'Votar', icon: 'vote', badge: true },
   { to: '/admin', label: 'Admin', icon: 'admin', staffOnly: true },

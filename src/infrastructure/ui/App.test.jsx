@@ -22,6 +22,7 @@ function renderApp(auth = {}, url = '/', overrides = {}) {
     getPlayerSheet: vi.fn().mockResolvedValue({ player: null, timeline: [], matches: [] }),
     listAccounts: vi.fn().mockResolvedValue([]),
     getVoteSession: vi.fn().mockResolvedValue([]),
+    getFixtures: vi.fn().mockResolvedValue({ all: [], played: [], upcoming: [] }),
     getPushState: vi.fn().mockResolvedValue({ support: 'ready', enabled: false }),
     ...overrides,
   }
@@ -79,6 +80,12 @@ describe('App', () => {
     const nav = screen.getByRole('navigation', { name: 'Principal' })
     expect(nav).not.toContainElement(bell)
     expect(bell.closest('div').parentElement).toContainElement(screen.getByRole('button', { name: 'Salir' }))
+  })
+
+  it('en /partidos enseña el calendario y resultados', async () => {
+    renderApp({ user: { email: 'jugador@example.com' }, role: 'player' }, '/partidos')
+
+    expect(await screen.findByRole('heading', { name: 'Calendario y resultados' })).toBeInTheDocument()
   })
 
   it('en /votar enseña la votación', async () => {

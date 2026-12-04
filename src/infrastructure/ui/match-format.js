@@ -24,6 +24,11 @@ export function nextSunday(now = new Date()) {
   return sunday
 }
 
+const weekday = new Intl.DateTimeFormat('es-ES', { weekday: 'short' })
+
+/** «dom, 29 nov», en hora local. */
+export const formatMatchDay = (date) => `${weekday.format(date).replace('.', '')}, ${formatShortDate(date)}`
+
 /** «22 nov 18:30», en hora local. */
 export const formatDateTime = (date) => `${formatShortDate(date)} ${toLocalTime(date)}`
 

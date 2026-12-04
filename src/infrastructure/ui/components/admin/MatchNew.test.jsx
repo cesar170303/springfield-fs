@@ -67,6 +67,9 @@ describe('MatchNew', () => {
     const useCases = renderNew()
 
     await userEvent.type(await screen.findByLabelText('Rival'), 'CD Ejemplo')
+    expect(screen.getByLabelText('Local o visitante')).toHaveValue('home')
+    await userEvent.selectOptions(screen.getByLabelText('Local o visitante'), 'Visitante')
+    await userEvent.type(screen.getByLabelText('Pabellón (opcional)'), 'P.M. La Maso')
     await userEvent.type(screen.getByLabelText('Fecha'), '2026-11-29')
     expect(screen.getByLabelText('Hora')).toHaveValue('20:00')
     await userEvent.selectOptions(screen.getByLabelText('Hora'), '18:30')
@@ -77,6 +80,8 @@ describe('MatchNew', () => {
       competitionId: 1,
       round: '7',
       opponent: 'CD Ejemplo',
+      isHome: false,
+      venue: 'P.M. La Maso',
       date: new Date(2026, 10, 29, 18, 30),
       goalsFor: '',
       goalsAgainst: '',
