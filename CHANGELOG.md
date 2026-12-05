@@ -12,6 +12,15 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
 
+## [0.21.1] - 2026-12-05
+
+Pentest local antes de publicar en Vercel (`docs/security/2026-12-pentest.md`): 62 ataques contra la API con cada rol, un fallo corregido.
+
+**Migración nueva:** `20261205120000_push_endpoint_hosts`. Probada en local con pgTAP (`17_push_endpoint`) y aplicada en la nube con el MCP de Supabase (2026-12-05).
+
+### Corregido
+- **Avisos push hacia cualquier dirección (SSRF):** cualquier registrado podía guardar una suscripción con una URL cualquiera (también `http` o una IP privada, insertando directamente en la tabla), y la función `send-push` le habría hecho peticiones. Ahora solo se aceptan los servicios push de Chrome, Firefox, Safari y Edge, y solo a través de `save_push_subscription`.
+
 ## [0.21.0] - 2026-12-05
 
 **Migración nueva:** `20261204130000_captain` (columna `player_seasons.is_captain` y `get_squad_stats` devuelve `is_captain`). Probada en local con pgTAP (`16_captain`) y aplicada en la nube el 2026-12-05 con el MCP de Supabase.

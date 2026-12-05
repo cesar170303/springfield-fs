@@ -88,7 +88,7 @@ $$;
 create function pg_temp.subscribe(p_user uuid)
 returns void language sql as $$
   insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)
-  values (p_user, 'https://push.example.com/' || gen_random_uuid(), 'p256dh-test', 'auth-test');
+  values (p_user, 'https://fcm.googleapis.com/fcm/send/' || gen_random_uuid(), 'p256dh-test', 'auth-test');
 $$;
 
 -- Guarda un valor de la prueba en una variable de la transacción y lo devuelve (p. ej. un id).
