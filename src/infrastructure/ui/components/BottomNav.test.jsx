@@ -39,13 +39,26 @@ describe('BottomNav', () => {
     expect(within(nav).queryByRole('button')).not.toBeInTheDocument()
   })
 
-  it('enseña «Rankings» a todos, entre Plantilla y Votar', () => {
+  it('enseña «Rankings» a todos, entre Partidos y Votar', () => {
     const nav = renderNav('/rankings')
 
     const link = screen.getByRole('link', { name: 'Rankings' })
     expect(link).toHaveAttribute('href', '/rankings')
     expect(link).toHaveAttribute('aria-current', 'page')
-    expect(within(nav).getAllByRole('link').map((l) => l.textContent)).toEqual(['Plantilla', 'Rankings', 'Votar'])
+    expect(within(nav).getAllByRole('link').map((l) => l.textContent)).toEqual([
+      'Plantilla',
+      'Partidos',
+      'Rankings',
+      'Votar',
+    ])
+  })
+
+  it('enseña «Partidos» a todos, que lleva al calendario', () => {
+    renderNav('/partidos')
+
+    const link = screen.getByRole('link', { name: 'Partidos' })
+    expect(link).toHaveAttribute('href', '/partidos')
+    expect(link).toHaveAttribute('aria-current', 'page')
   })
 
   it('enseña «Votar» a todos, que lleva a la votación', () => {

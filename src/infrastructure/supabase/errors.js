@@ -11,6 +11,7 @@ const CONSTRAINTS = {
   player_seasons_pkey: 'Ese jugador ya está en la plantilla.',
   matches_season_id_competition_id_round_key: 'Ya hay un partido de esa competición en esa jornada.',
   matches_check: 'Un partido terminado necesita el resultado.',
+  matches_venue_check: 'El pabellón tiene que tener entre 1 y 120 caracteres.',
   season_voters_pkey: 'Ya vota esta temporada.',
   player_seasons_shirt_number_check: 'El dorsal tiene que ser un número del 1 al 99.',
   votes_pkey: 'Ya le habías votado.',

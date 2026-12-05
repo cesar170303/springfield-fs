@@ -44,7 +44,7 @@ Documento de decisiones acordadas el 14/11/2026. Fuente de verdad del producto.
 
 ## 4. Partidos
 
-- Datos: fecha y hora, rival, resultado (goles a favor y en contra), jornada, competición.
+- Datos: fecha y hora, rival, resultado (goles a favor y en contra), jornada, competición, **pabellón** (opcional) y si jugamos **en casa o fuera** (añadidos el 2026-12-04 para «Partidos»).
 - **Convocatoria**: se registra quién fue convocado. PJ = partidos con al menos 1 minuto.
 - **No** se guarda si fue titular o suplente.
 - **Minutos**: total a mano por el admin, de 0 a 40 (en sala los cambios son ilimitados, así que entrada y salida no son prácticas).
@@ -65,11 +65,11 @@ Documento de decisiones acordadas el 14/11/2026. Fuente de verdad del producto.
 Decidida el 2026-11-21 con dos referencias del propietario (FotMob y BeSoccer). Los datos salen de `get_squad_stats`.
 
 - **Arriba:** temporada y competición (todas, liga o copa) en chips de un toque, en dos filas separadas (desde 0.17.0, como en Rankings).
-- **Pestañas arriba a la derecha (desde 0.19.0, decidido el 2026-12-04):** «Jugadores» (la inicial), «Líderes» y «Lista». Sustituyen al botón «Mostrar como lista» ↔ «Mostrar como tarjetas».
+- **Pestañas arriba a la derecha (desde 0.20.0, decidido el 2026-12-04):** «Jugadores» (la inicial), «Líderes» y «Lista». Sustituyen al botón «Mostrar como lista» ↔ «Mostrar como tarjetas».
 - **Vista inicial, «Jugadores»:** una tarjeta por jugador, al estilo de un cromo (referencia del propietario), ordenadas por dorsal.
   - Foto a sangre (sin foto, fondo liso), dorsal grande arriba a la izquierda y, abajo a la derecha, un sello con la valoración media (no sale si aún no tiene).
   - Apodo, nombre completo, posición y la franja **PJ · G · A · MVP**.
-  - Los capitanes de la temporada llevan una «C» arriba a la derecha (desde 0.20.0; los marca el staff en el panel).
+  - Los capitanes de la temporada llevan una «C» arriba a la derecha (desde 0.21.0; los marca el staff en el panel).
   - Filtro por posición: «Todos» y cada posición con jugadores, con cuántos hay.
   - Entran una tras otra y las cifras ruedan; tocar la tarjeta abre la ficha.
 - **«Líderes»:** una tarjeta por estadística con los 3 mejores de la plantilla; el primero lleva la cifra en una pastilla.
@@ -84,7 +84,7 @@ Decidida el 2026-11-21 con dos referencias del propietario (FotMob y BeSoccer). 
 
 ### Navegación
 
-Decidida el 2026-11-22 (ADR-0004): React Router con URLs reales (el «atrás» del móvil vuelve a la pantalla anterior), filtros de la plantilla en la URL (`?temporada=&competicion=`) y una **barra inferior fija** que hoy tiene Plantilla y Admin (solo staff), y crecerá con Votar y Rankings.
+Decidida el 2026-11-22 (ADR-0004): React Router con URLs reales (el «atrás» del móvil vuelve a la pantalla anterior), filtros de la plantilla en la URL (`?temporada=&competicion=`) y una **barra inferior fija** con Plantilla, Partidos, Rankings, Votar y Admin (solo staff).
 
 ## 6. Valoración (votación anónima)
 
@@ -158,6 +158,13 @@ Decidida el 2026-11-22 sobre una maqueta aprobada por el propietario (vistas a 3
   - **Vista:** una tarjeta por clasificación. El **líder es protagonista** (foto grande con aro azul, apodo en grande, la cifra en el bloque azul con su unidad y un «1» enorme de fondo, como el dorsal de la ficha); debajo, hasta el 5.º (2.º y 3.º con el puesto en azul). «Ver todos» enseña el resto. Los empatados comparten puesto (1, 1, 3). No sale quien tiene 0.
   - **Exjugadores** (archivados): en su puesto, con la marca «Exjugador».
   - Datos: RPC `get_rankings(p_season_id, p_competition_id)` (`null` = histórico / todas), que da también `team_rated_matches` para el mínimo.
+- **Partidos: calendario y resultados** (decidido el 2026-12-04, sobre una foto de referencia y una maqueta aprobada; hecho en 0.19.0):
+  - **Dónde:** `/partidos`, en la barra inferior entre Plantilla y Rankings, para todos los registrados.
+  - **Alcance:** una temporada y la competición, con los mismos chips que la Plantilla (`?temporada=&competicion=`).
+  - **Pestañas** «Todos», «Jugados» y «Próximos», con su recuento; la elegida va en la URL (`?ver=jugados|proximos`). Jugados = terminados; un partido ya pasado sin terminar sigue en «Próximos», marcado «Pendiente».
+  - **Tarjeta:** jornada (o «Copa J2»), estado, los dos equipos en el orden oficial (el local primero; Springfield con su escudo, el rival con sus iniciales: no hay escudos de rivales), el marcador o «VS», fecha, hora y pabellón.
+  - **Resultado en color:** verde (`win`) si ganamos, rojo (`danger`) si perdemos y blanco si empatamos, en el marcador y el borde izquierdo. El resultado también se dice con palabras al lector de pantalla.
+  - Datos: lectura directa de `matches` con su competición (RLS: todos los registrados leen). No hay totales que calcular.
 - **Notificaciones push** (Web Push). Solo llegan a quien las ha activado en su dispositivo. Nota: en iPhone solo funcionan si la PWA está añadida a la pantalla de inicio.
 
   | Aviso | Cuándo | A quién |
@@ -228,7 +235,7 @@ supabase.rpc('set_current_season', { p_season_id }) // panel de admin: la actual
 ## 10. Pendiente
 
 ### Decisiones abiertas
-- [x] Pabellón (`venue`) y local/visitante (`is_home`) en `matches`: **decidido no añadirlos por ahora** (2026-11-19). Si se retoma, con una migración nueva.
+- [x] Pabellón (`venue`) y local/visitante (`is_home`) en `matches`: no se añadieron el 2026-11-19; **añadidos el 2026-12-04** para «Partidos» (migración `20261204120000_match_venue`).
 - [x] Nombre real de las competiciones: **Primera División Liga Local** y **Copa**.
 - [x] Escudo en alta resolución: `public/escudo-hd.png` (1024×1024); los iconos de la PWA se generan con `npm run icons`.
 - [x] Diseño visual: **decidido** el 2026-11-20 (ver §11).
@@ -267,7 +274,8 @@ Toda la app es negra, blanca y gris, con el **azul eléctrico** como único colo
 | `text` / `text-muted` | `#ffffff` / `#8a96a3` | Texto principal y secundario |
 | `accent` | `#1e6ef3` | Acción principal (con texto blanco), chip seleccionado, pastilla del líder y del dorsal, cifra destacada, medidor, gráfica y foco |
 | `accent-text` | `#4d8ef7` | Enlaces, texto azul pequeño y nota de MVP |
-| `danger` | `#ff4d4f` | Errores (siempre con una frase), tarjeta roja y botones de borrar |
+| `danger` | `#ff4d4f` | Errores (siempre con una frase), tarjeta roja, botones de borrar y derrota en «Partidos» |
+| `win` | `#34d17a` | Solo la victoria en «Partidos» (marcador y borde de la tarjeta) |
 | `card-yellow` | `#ffd90f` | Tarjeta amarilla |
 
 **Votación:** con los mismos colores que el resto de la app (decidido el 2026-11-27 tras comparar una maqueta con la paleta «Donut» reducida y otra en azul; la Donut quedaba como otra app). «Aceptar nota», la barra, el progreso y el dorsal sin foto, en `accent`/`accent-text`; la tarjeta, en `surface`; la nota que se está poniendo, el aviso de deshacer y tus notas del final, en `accent-text`. Los antiguos tokens `vote-*` se borran.
@@ -325,7 +333,7 @@ Decidido el 2026-11-22. Pensado para el móvil, a pie de pista. El diseño visua
 
 ### Plantilla y votantes (por temporada)
 
-- **Plantilla:** añadir fichas no archivadas con su dorsal (1-99, único en la temporada), cambiar el dorsal, marcar **capitán** (puede haber más de uno; desde 0.20.0) y quitar (solo si no fue convocado esa temporada).
+- **Plantilla:** añadir fichas no archivadas con su dorsal (1-99, único en la temporada), cambiar el dorsal, marcar **capitán** (puede haber más de uno; desde 0.21.0) y quitar (solo si no fue convocado esa temporada).
 - Con la plantilla vacía, **copiar la de la temporada anterior:** los no archivados, con su dorsal (el capitán no se copia: se elige cada temporada).
 - **Votantes:** los viewers, cada uno con «Vota esta temporada». La plantilla vota siempre.
 

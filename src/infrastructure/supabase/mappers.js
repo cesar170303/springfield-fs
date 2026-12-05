@@ -1,4 +1,5 @@
 // Traducen lo que devuelve Supabase (snake_case, objetos grandes) a los objetos que usa la aplicación.
+import { matchLabel } from '../../domain/match'
 import { playerName } from '../../domain/squad'
 
 export function toSessionUser(session) {
@@ -43,6 +44,8 @@ export function toAdminMatch(row) {
     round: row.round,
     date: new Date(row.match_date),
     opponent: row.opponent,
+    venue: row.venue,
+    isHome: row.is_home,
     goalsFor: row.goals_for,
     goalsAgainst: row.goals_against,
     isFinished: row.is_finished,
@@ -152,5 +155,22 @@ export function toOpenVote(row, photoUrl) {
     assists: Number(row.assists),
     goalsConceded: numberOrNull(row.goals_conceded),
     myScore: numberOrNull(row.my_score),
+  }
+}
+
+/** Fila de `matches` con su competición → Fixture del calendario. */
+export function toFixture(row) {
+  return {
+    id: row.id,
+    label: matchLabel(row.competitions.type, row.round),
+    round: row.round,
+    competitionName: row.competitions.name,
+    date: new Date(row.match_date),
+    opponent: row.opponent,
+    venue: row.venue,
+    isHome: row.is_home,
+    goalsFor: row.goals_for,
+    goalsAgainst: row.goals_against,
+    isFinished: row.is_finished,
   }
 }

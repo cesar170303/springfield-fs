@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   formatDateTime,
+  formatMatchDay,
   fromLocalParts,
   matchStateText,
   missingGoalsText,
@@ -73,4 +74,10 @@ it('el resultado, «4–2», o una raya si aún no hay', () => {
 it('avisa de los goles sin goleador, en singular o plural', () => {
   expect(missingGoalsText(1)).toBe('Falta 1 gol por asignar. Si fue en propia puerta del rival, déjalo así.')
   expect(missingGoalsText(2)).toBe('Faltan 2 goles por asignar. Si fue en propia puerta del rival, déjalo así.')
+})
+
+describe('formatMatchDay', () => {
+  it('día de la semana y fecha cortos, en hora local', () => {
+    expect(formatMatchDay(new Date(2026, 10, 29, 18, 30))).toBe('dom, 29 nov')
+  })
 })

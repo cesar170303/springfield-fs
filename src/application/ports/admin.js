@@ -63,10 +63,12 @@
 
 /**
  * @typedef {{ id: number, competitionId: number, round: number, date: Date, opponent: string,
+ *   venue: string | null, isHome: boolean,
  *   goalsFor: number | null, goalsAgainst: number | null, isFinished: boolean, calledCount: number,
  *   mvpPlayerId: number | null }} AdminMatch
  *   `calledCount`: cuántos jugadores tiene convocados; `mvpPlayerId`: el MVP elegido por el admin en un empate
  * @typedef {{ competitionId: number, round: number, date: Date, opponent: string,
+ *   venue: string | null, isHome: boolean,
  *   goalsFor: number | null, goalsAgainst: number | null }} MatchData
  *
  * @typedef {object} MatchAdminRepository

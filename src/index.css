@@ -20,6 +20,8 @@
   --color-accent-text: #4d8ef7;
   --color-on-accent: #ffffff;
   --color-danger: #ff4d4f;
+  /* Solo el resultado de una victoria (pantalla «Partidos»): la derrota va en danger y el empate en text */
+  --color-win: #34d17a;
   --color-card-yellow: #ffd90f;
   --color-focus: var(--color-accent);
 

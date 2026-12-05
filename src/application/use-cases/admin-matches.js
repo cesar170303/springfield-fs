@@ -90,12 +90,14 @@ export function createMatchAdminUseCases({ matchAdminRepository, seasonAdminRepo
     },
 
     /** Sin `id`, crea el partido en `seasonId`; con `id`, lo edita. Devuelve el id del partido. */
-    async saveMatch({ id, seasonId, competitionId, round, date, opponent, goalsFor, goalsAgainst }) {
+    async saveMatch({ id, seasonId, competitionId, round, date, opponent, venue, isHome, goalsFor, goalsAgainst }) {
       const data = {
         competitionId,
         round: integer(round),
         date,
         opponent: opponent.trim(),
+        venue: venue?.trim() || null,
+        isHome,
         ...score(goalsFor, goalsAgainst),
       }
       if (!data.opponent) throw new Error('Pon el nombre del rival.')

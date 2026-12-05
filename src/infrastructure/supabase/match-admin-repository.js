@@ -4,14 +4,16 @@ import { toAdminMatch } from './mappers'
 // Cuántos convocados tiene cada partido, en la misma consulta. La relación va nombrada: entre matches y match_squad
 // hay otro camino (a través de `votes`) y sin nombre PostgREST no sabe cuál usar (PGRST201).
 const COLUMNS =
-  'id, competition_id, round, match_date, opponent, goals_for, goals_against, is_finished, mvp_override_player_id, ' +
-  'match_squad!match_squad_match_id_fkey(count)'
+  'id, competition_id, round, match_date, opponent, venue, is_home, goals_for, goals_against, is_finished, ' +
+  'mvp_override_player_id, match_squad!match_squad_match_id_fkey(count)'
 
-const toRow = ({ competitionId, round, date, opponent, goalsFor, goalsAgainst }) => ({
+const toRow = ({ competitionId, round, date, opponent, venue, isHome, goalsFor, goalsAgainst }) => ({
   competition_id: competitionId,
   round,
   match_date: date.toISOString(),
   opponent,
+  venue,
+  is_home: isHome,
   goals_for: goalsFor,
   goals_against: goalsAgainst,
 })
