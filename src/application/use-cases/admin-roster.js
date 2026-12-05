@@ -33,7 +33,7 @@ export function createRosterAdminUseCases({ seasonAdminRepository, playerAdminRe
       ])
       const byId = new Map(players.map((p) => [p.id, p]))
       const roster = entries
-        .map((e) => ({ ...byId.get(e.playerId), shirtNumber: e.shirtNumber }))
+        .map((e) => ({ ...byId.get(e.playerId), shirtNumber: e.shirtNumber, isCaptain: e.isCaptain }))
         .sort((a, b) => a.shirtNumber - b.shirtNumber)
       const candidate = entries.length ? null : await copyCandidate(seasonId, seasons, players)
       return {
@@ -57,8 +57,9 @@ export function createRosterAdminUseCases({ seasonAdminRepository, playerAdminRe
     addToRoster: async ({ seasonId, playerId, shirtNumber }) =>
       seasonAdminRepository.addToRoster(seasonId, [{ playerId, shirtNumber: shirt(shirtNumber) }]),
 
-    changeShirtNumber: async ({ seasonId, playerId, shirtNumber }) =>
-      seasonAdminRepository.changeShirtNumber(seasonId, playerId, shirt(shirtNumber)),
+    /** Dorsal y capitán (puede haber más de uno) de un jugador de la plantilla. */
+    updateRosterEntry: async ({ seasonId, playerId, shirtNumber, isCaptain }) =>
+      seasonAdminRepository.updateRosterEntry(seasonId, playerId, { shirtNumber: shirt(shirtNumber), isCaptain }),
 
     /** Si ya fue convocado esa temporada, la base de datos lo impide con su frase. */
     removeFromRoster: ({ seasonId, playerId }) => seasonAdminRepository.removeFromRoster(seasonId, playerId),

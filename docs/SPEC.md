@@ -65,11 +65,17 @@ Documento de decisiones acordadas el 14/11/2026. Fuente de verdad del producto.
 Decidida el 2026-11-21 con dos referencias del propietario (FotMob y BeSoccer). Los datos salen de `get_squad_stats`.
 
 - **Arriba:** temporada y competición (todas, liga o copa) en chips de un toque, en dos filas separadas (desde 0.17.0, como en Rankings).
-- **Vista inicial, tarjetas de líderes:** una tarjeta por estadística con los 3 mejores de la plantilla; el primero lleva la cifra en una pastilla.
+- **Pestañas arriba a la derecha (desde 0.20.0, decidido el 2026-12-04):** «Jugadores» (la inicial), «Líderes» y «Lista». Sustituyen al botón «Mostrar como lista» ↔ «Mostrar como tarjetas».
+- **Vista inicial, «Jugadores»:** una tarjeta por jugador, al estilo de un cromo (referencia del propietario), ordenadas por dorsal.
+  - Foto a sangre (sin foto, fondo liso), dorsal grande arriba a la izquierda y, abajo a la derecha, un sello con la valoración media (no sale si aún no tiene).
+  - Apodo, nombre completo, posición y la franja **PJ · G · A · MVP**.
+  - Los capitanes de la temporada llevan una «C» arriba a la derecha (desde 0.21.0; los marca el staff en el panel).
+  - Filtro por posición: «Todos» y cada posición con jugadores, con cuántos hay.
+  - Entran una tras otra y las cifras ruedan; tocar la tarjeta abre la ficha.
+- **«Líderes»:** una tarjeta por estadística con los 3 mejores de la plantilla; el primero lleva la cifra en una pastilla.
   - Tarjetas, en este orden: **Goleadores, Asistencias, Goles + asistencias, Valoración media, MVPs y Tarjetas**.
   - Tarjetas: amarillas y rojas dibujadas con su forma y su número; ordenadas por rojas y después por amarillas.
   - No aparece quien tiene 0 en esa estadística ni, en la valoración, quien no tiene nota.
-- **Botón arriba a la derecha:** «Mostrar como lista» ↔ «Mostrar como tarjetas».
 - **Vista lista:** cada fila con dorsal en recuadro, foto y apodo.
   - Por defecto, ordenada por dorsal y agrupada por posición (Portero, Cierre, Ala, Pívot, Universal).
   - Se puede ordenar por goles, asistencias, valoración, MVPs, partidos o tarjetas: entonces es una lista única, sin grupos, de mayor a menor (empate: por dorsal).
@@ -327,8 +333,8 @@ Decidido el 2026-11-22. Pensado para el móvil, a pie de pista. El diseño visua
 
 ### Plantilla y votantes (por temporada)
 
-- **Plantilla:** añadir fichas no archivadas con su dorsal (1-99, único en la temporada), cambiar el dorsal y quitar (solo si no fue convocado esa temporada).
-- Con la plantilla vacía, **copiar la de la temporada anterior:** los no archivados, con su dorsal.
+- **Plantilla:** añadir fichas no archivadas con su dorsal (1-99, único en la temporada), cambiar el dorsal, marcar **capitán** (puede haber más de uno; desde 0.21.0) y quitar (solo si no fue convocado esa temporada).
+- Con la plantilla vacía, **copiar la de la temporada anterior:** los no archivados, con su dorsal (el capitán no se copia: se elige cada temporada).
 - **Votantes:** los viewers, cada uno con «Vota esta temporada». La plantilla vota siempre.
 
 ### Partidos

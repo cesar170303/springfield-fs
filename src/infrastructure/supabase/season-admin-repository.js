@@ -70,10 +70,10 @@ export function createSupabaseSeasonAdminRepository(client) {
     async getRoster(seasonId) {
       const { data, error } = await client
         .from('player_seasons')
-        .select('player_id, shirt_number')
+        .select('player_id, shirt_number, is_captain')
         .eq('season_id', seasonId)
       if (error) throw readableError(error, 'No se pudo cargar la plantilla. Inténtalo de nuevo.')
-      return data.map((row) => ({ playerId: row.player_id, shirtNumber: row.shirt_number }))
+      return data.map((row) => ({ playerId: row.player_id, shirtNumber: row.shirt_number, isCaptain: row.is_captain }))
     },
 
     // Varios a la vez (copiar la plantilla) en un solo insert: si uno falla, no entra ninguno.
@@ -83,9 +83,10 @@ export function createSupabaseSeasonAdminRepository(client) {
       if (error) throw readableError(error, 'No se pudo guardar la plantilla. Inténtalo de nuevo.')
     },
 
-    async changeShirtNumber(seasonId, playerId, shirtNumber) {
-      const { error } = await rosterRow(client.from('player_seasons').update({ shirt_number: shirtNumber }), seasonId, playerId)
-      if (error) throw readableError(error, 'No se pudo cambiar el dorsal. Inténtalo de nuevo.')
+    async updateRosterEntry(seasonId, playerId, { shirtNumber, isCaptain }) {
+      const changes = { shirt_number: shirtNumber, is_captain: isCaptain }
+      const { error } = await rosterRow(client.from('player_seasons').update(changes), seasonId, playerId)
+      if (error) throw readableError(error, 'No se pudo guardar el cambio. Inténtalo de nuevo.')
     },
 
     // P0001: el trigger impide quitar a quien ya fue convocado esa temporada (su frase llega tal cual).

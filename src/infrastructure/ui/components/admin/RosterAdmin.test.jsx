@@ -22,7 +22,7 @@ const player = (id, nickname, shirtNumber, position = 'winger') => ({
   shirtNumber,
 })
 const SHEET = {
-  roster: [player(2, 'Dani', 4, 'defender'), player(3, 'Checo', 7)],
+  roster: [{ ...player(2, 'Dani', 4, 'defender'), isCaptain: true }, { ...player(3, 'Checo', 7), isCaptain: false }],
   available: [player(4, 'Álvaro', undefined, 'goalkeeper')],
   copyFrom: null,
 }
@@ -32,7 +32,7 @@ function renderRoster(overrides = {}, url = '/admin/plantilla?temporada=2') {
     getSquadFilters: vi.fn().mockResolvedValue(FILTERS),
     getRosterSheet: vi.fn().mockResolvedValue(SHEET),
     addToRoster: vi.fn().mockResolvedValue(),
-    changeShirtNumber: vi.fn().mockResolvedValue(),
+    updateRosterEntry: vi.fn().mockResolvedValue(),
     removeFromRoster: vi.fn().mockResolvedValue(),
     copyRoster: vi.fn().mockResolvedValue(),
     ...overrides,
@@ -53,7 +53,7 @@ describe('RosterAdmin', () => {
 
     const rows = within(await screen.findByRole('list')).getAllByRole('listitem')
     expect(rows.map((row) => row.textContent)).toEqual([
-      expect.stringMatching(/^4.*Dani.*Cierre/),
+      expect.stringMatching(/^4.*Dani.*Cierre.*Capitán/),
       expect.stringMatching(/^7.*Checo.*Ala/),
     ])
     expect(useCases.getRosterSheet).toHaveBeenCalledWith(2)
@@ -111,8 +111,24 @@ describe('RosterAdmin', () => {
     await userEvent.type(screen.getByLabelText('Dorsal'), '10')
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
 
-    expect(useCases.changeShirtNumber).toHaveBeenCalledWith({ seasonId: 2, playerId: 3, shirtNumber: '10' })
-    expect(await screen.findByRole('status')).toHaveTextContent('Dorsal cambiado.')
+    expect(useCases.updateRosterEntry).toHaveBeenCalledWith({
+      seasonId: 2,
+      playerId: 3,
+      shirtNumber: '10',
+      isCaptain: false,
+    })
+    expect(await screen.findByRole('status')).toHaveTextContent('Cambios guardados.')
+  })
+
+  it('marca y desmarca al capitán', async () => {
+    const useCases = renderRoster()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar Checo' }))
+    expect(screen.getByRole('checkbox', { name: 'Capitán' })).not.toBeChecked()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Capitán' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    expect(useCases.updateRosterEntry).toHaveBeenCalledWith({ seasonId: 2, playerId: 3, shirtNumber: '7', isCaptain: true })
   })
 
   it('quita a un jugador con confirmación', async () => {

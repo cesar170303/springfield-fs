@@ -100,6 +100,7 @@ export function toSquadPlayer(row, photoUrl) {
     // La RPC solo los da para el portero (null en el resto): en la app, 0.
     goalsConceded: Number(row.goals_conceded),
     cleanSheets: Number(row.clean_sheets),
+    isCaptain: row.is_captain,
   }
 }
 

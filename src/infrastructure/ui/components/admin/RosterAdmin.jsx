@@ -19,7 +19,7 @@ const pending = () => new Promise(() => {}) // hasta que la URL tenga temporada,
 export default function RosterAdmin() {
   const season = useSeasonFilters()
   const { seasonId } = season
-  const { getRosterSheet, addToRoster, changeShirtNumber, removeFromRoster, copyRoster } = useUseCases()
+  const { getRosterSheet, addToRoster, updateRosterEntry, removeFromRoster, copyRoster } = useUseCases()
   const { data: sheet, error, reload } = useAsync(seasonId ? () => getRosterSheet(seasonId) : pending, seasonId)
   const editor = useEditor(reload)
   const seasonName = season.filters?.seasons.find((s) => s.id === seasonId)?.name
@@ -73,10 +73,10 @@ export default function RosterAdmin() {
                   {editor.editing === player.id ? (
                     <ShirtForm
                       player={player}
-                      onSave={(shirtNumber) =>
+                      onSave={(entry) =>
                         editor.save(
-                          () => changeShirtNumber({ seasonId, playerId: player.id, shirtNumber }),
-                          'Dorsal cambiado.',
+                          () => updateRosterEntry({ seasonId, playerId: player.id, ...entry }),
+                          'Cambios guardados.',
                         )
                       }
                       onCancel={editor.close}
@@ -97,6 +97,9 @@ export default function RosterAdmin() {
                       <span className="flex min-w-0 flex-1 items-baseline gap-2">
                         <span className="type-name">{name}</span>{' '}
                         <span className="type-small text-text-muted">{positionLabel(player.position)}</span>
+                        {player.isCaptain && (
+                          <span className="rounded-md bg-accent px-1.5 type-label font-bold text-on-accent">Capitán</span>
+                        )}
                       </span>
                       <button
                         type="button"
@@ -143,10 +146,11 @@ function AddForm({ players, onSave, onCancel }) {
 
 function ShirtForm({ player, onSave, onCancel, onDelete, deleteQuestion }) {
   const [shirtNumber, setShirtNumber] = useState(String(player.shirtNumber))
+  const [isCaptain, setIsCaptain] = useState(Boolean(player.isCaptain))
 
   return (
     <AdminForm
-      onSubmit={() => onSave(shirtNumber)}
+      onSubmit={() => onSave({ shirtNumber, isCaptain })}
       onCancel={onCancel}
       onDelete={onDelete}
       deleteQuestion={deleteQuestion}
@@ -154,6 +158,15 @@ function ShirtForm({ player, onSave, onCancel, onDelete, deleteQuestion }) {
     >
       <p className="type-body font-semibold">{playerName(player)}</p>
       <ShirtInput value={shirtNumber} onChange={setShirtNumber} autoFocus />
+      <label className="flex min-h-11 items-center gap-3 type-body">
+        <input
+          type="checkbox"
+          checked={isCaptain}
+          onChange={(e) => setIsCaptain(e.target.checked)}
+          className="size-5 accent-accent"
+        />
+        Capitán
+      </label>
     </AdminForm>
   )
 }
