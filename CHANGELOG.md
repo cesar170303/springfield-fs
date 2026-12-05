@@ -14,7 +14,7 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 ## [0.19.0] - 2026-12-04
 
-Pantalla **«Partidos»**: calendario y resultados (`docs/SPEC.md` §8). **Migración nueva:** `20261204120000_match_venue` (`venue` e `is_home` en `matches`), probada en local con pgTAP; **sin aplicar en la nube**.
+Pantalla **«Partidos»**: calendario y resultados (`docs/SPEC.md` §8). **Migración nueva:** `20261204120000_match_venue` (`venue` e `is_home` en `matches`), probada en local con pgTAP y aplicada en la nube el 2026-12-04 con el MCP de Supabase (sin avisos de seguridad nuevos).
 
 ### Añadido
 - **Partidos** (`/partidos`), en la barra entre Plantilla y Rankings: todos los partidos de la temporada en tarjetas, con pestañas Todos, Jugados y Próximos y su recuento.
