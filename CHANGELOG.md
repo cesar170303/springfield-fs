@@ -14,7 +14,7 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 ## [0.20.0] - 2026-12-04
 
-**Migración nueva:** `20261204120000_captain` (columna `player_seasons.is_captain` y `get_squad_stats` devuelve `is_captain`). Probada en local con pgTAP (`15_captain`); **pendiente de aplicar en la nube**, y hay que aplicarla antes de publicar este frontend.
+**Migración nueva:** `20261204130000_captain` (columna `player_seasons.is_captain` y `get_squad_stats` devuelve `is_captain`). Probada en local con pgTAP (`15_captain`) y aplicada en la nube el 2026-12-05 con el MCP de Supabase.
 
 ### Añadido
 - **Capitán:** en el panel, «Plantilla y dorsales» → «Editar» tiene la casilla «Capitán» (puede haber más de uno) y la lista lo indica. En las tarjetas de jugador de la Plantilla, el capitán lleva una «C». Al copiar la plantilla de la temporada anterior, el capitán no se copia.
