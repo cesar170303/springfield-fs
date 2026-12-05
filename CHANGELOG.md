@@ -16,7 +16,7 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 Pentest local antes de publicar en Vercel (`docs/security/2026-12-pentest.md`): 62 ataques contra la API con cada rol, un fallo corregido.
 
-**Migración nueva:** `20261205120000_push_endpoint_hosts`. Probada en local con pgTAP (`17_push_endpoint`); **pendiente de aplicar en la nube**.
+**Migración nueva:** `20261205120000_push_endpoint_hosts`. Probada en local con pgTAP (`17_push_endpoint`) y aplicada en la nube con el MCP de Supabase (2026-12-05).
 
 ### Corregido
 - **Avisos push hacia cualquier dirección (SSRF):** cualquier registrado podía guardar una suscripción con una URL cualquiera (también `http` o una IP privada, insertando directamente en la tabla), y la función `send-push` le habría hecho peticiones. Ahora solo se aceptan los servicios push de Chrome, Firefox, Safari y Edge, y solo a través de `save_push_subscription`.
