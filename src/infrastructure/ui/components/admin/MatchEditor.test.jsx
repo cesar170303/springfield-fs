@@ -104,6 +104,19 @@ describe('MatchEditor', () => {
     expect(await screen.findByText('Lista en /admin/partidos: Datos guardados.')).toBeInTheDocument()
   })
 
+  it('un partido fuera de casa conserva «Visitante» y su pabellón al editarlo', async () => {
+    const away = { ...J6, isHome: false, venue: 'P.M. La Maso' }
+    const useCases = renderEditor(undefined, {
+      listMatches: vi.fn().mockResolvedValue({ competitions: COMPETITIONS, matches: [away, J5] }),
+    })
+
+    expect(await screen.findByLabelText('Local o visitante')).toHaveValue('away')
+    expect(screen.getByLabelText('Pabellón (opcional)')).toHaveValue('P.M. La Maso')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    expect(useCases.saveMatch).toHaveBeenCalledWith(expect.objectContaining({ isHome: false, venue: 'P.M. La Maso' }))
+  })
+
   it('debajo de los datos, la convocatoria del partido', async () => {
     const useCases = renderEditor()
 

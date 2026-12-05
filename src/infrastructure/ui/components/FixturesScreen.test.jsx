@@ -131,6 +131,13 @@ describe('FixturesScreen', () => {
     expect(await cards()).toHaveLength(1)
   })
 
+  it('las pestañas están desde el principio, sin recuento mientras cargan (el titular no salta)', async () => {
+    renderScreen({ getFixtures: vi.fn(() => new Promise(() => {})) })
+
+    expect(await screen.findByRole('button', { name: 'Todos' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Jugados' })).toBeInTheDocument()
+  })
+
   it('una pestaña vacía lo dice', async () => {
     renderScreen({ getFixtures: vi.fn().mockResolvedValue({ all: [NEXT], played: [], upcoming: [NEXT] }) })
     await cards()

@@ -71,21 +71,23 @@ export default function FixturesScreen() {
       <SeasonChips {...season} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <PageTitle>Calendario y resultados</PageTitle>
-        {data && (
-          <div role="group" aria-label="Ver" className="flex gap-1 rounded-full border border-line p-1">
-            {TABS.map((t) => (
-              <button
-                key={t.list}
-                type="button"
-                aria-pressed={t === tab}
-                onClick={() => chooseTab(t.param)}
-                className={`min-h-10 rounded-full px-4 type-small font-semibold ${t === tab ? 'bg-text text-bg' : 'text-text-muted hover:text-text'}`}
-              >
-                {t.label} <span className="tabular-nums">{data[t.list].length}</span>
-              </button>
-            ))}
-          </div>
-        )}
+        {/* Siempre a la vista, para que el titular no salte al cambiar de temporada; el recuento, cuando llega. */}
+        <div role="group" aria-label="Ver" className="flex gap-1 rounded-full border border-line p-1">
+          {TABS.map((t) => (
+            <button
+              key={t.list}
+              type="button"
+              aria-pressed={t === tab}
+              onClick={() => chooseTab(t.param)}
+              className={`min-h-11 rounded-full px-4 type-small font-semibold ${t === tab ? 'bg-text text-bg' : 'text-text-muted hover:text-text'}`}
+            >
+              {t.label}
+              {/* El espacio, fuera del span: el nombre accesible recorta el de dentro («Todos3»). */}
+              {data && ' '}
+              {data && <span className="tabular-nums">{data[t.list].length}</span>}
+            </button>
+          ))}
+        </div>
       </div>
       {content()}
     </main>

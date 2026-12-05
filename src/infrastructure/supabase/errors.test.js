@@ -22,6 +22,11 @@ describe('readableError', () => {
     expect(message({ code: '23514', message: badRange })).toBe('La fecha de fin tiene que ser posterior a la de inicio.')
   })
 
+  it('un pabellón demasiado largo o vacío se explica', () => {
+    const tooLong = 'new row for relation "matches" violates check constraint "matches_venue_check"'
+    expect(message({ code: '23514', message: tooLong })).toBe('El pabellón tiene que tener entre 1 y 120 caracteres.')
+  })
+
   it.each(['42501', 'PGRST116'])('sin permiso, o sobre algo que ya no existe (%s), lo dice', (code) => {
     expect(message({ code, message: 'x' })).toBe('No tienes permiso para hacer esto, o ya no existe.')
   })
