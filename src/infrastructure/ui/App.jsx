@@ -3,6 +3,7 @@ import { Outlet, Route, Routes, useLocation } from 'react-router'
 import { isStaff } from '../../domain/user'
 import { useAuth } from './auth/auth-context'
 import BottomNav from './components/BottomNav'
+import FixturesScreen from './components/FixturesScreen'
 import Icon from './components/Icon'
 import Login from './components/Login'
 import NotFound from './components/NotFound'
@@ -75,6 +76,7 @@ function App() {
       <Route element={<AppShell onSignOut={signOut} staff={staff} />}>
         <Route index element={<SquadScreen />} />
         <Route path="jugador/:playerId" element={<PlayerScreen />} />
+        <Route path="partidos" element={<FixturesScreen />} />
         <Route path="rankings" element={<RankingsScreen />} />
         <Route path="votar" element={<VoteScreen />} />
         {staff && (

@@ -32,6 +32,8 @@ const ROW = {
   round: 6,
   match_date: '2026-11-22T17:30:00+00:00',
   opponent: 'CD Ejemplo',
+  venue: 'Pabellón Las Peñuelas',
+  is_home: false,
   goals_for: 4,
   goals_against: 2,
   is_finished: false,
@@ -43,6 +45,8 @@ const DATA = {
   round: 7,
   date: new Date('2026-11-29T17:30:00Z'),
   opponent: 'CD Ejemplo',
+  venue: null,
+  isHome: true,
   goalsFor: null,
   goalsAgainst: null,
 }
@@ -51,6 +55,8 @@ const SAVED_ROW = {
   round: 7,
   match_date: '2026-11-29T17:30:00.000Z',
   opponent: 'CD Ejemplo',
+  venue: null,
+  is_home: true,
   goals_for: null,
   goals_against: null,
 }
@@ -67,6 +73,8 @@ describe('repositorio de partidos del panel', () => {
         round: 6,
         date: new Date('2026-11-22T17:30:00Z'),
         opponent: 'CD Ejemplo',
+        venue: 'Pabellón Las Peñuelas',
+        isHome: false,
         goalsFor: 4,
         goalsAgainst: 2,
         isFinished: false,
@@ -81,7 +89,8 @@ describe('repositorio de partidos del panel', () => {
         // PostgREST no sabe si ir por ella o a través de `votes` (PGRST201) y no devuelve nada.
         [
           'select',
-          'id, competition_id, round, match_date, opponent, goals_for, goals_against, is_finished, mvp_override_player_id, ' +
+          'id, competition_id, round, match_date, opponent, venue, is_home, goals_for, goals_against, is_finished, ' +
+            'mvp_override_player_id, ' +
             'match_squad!match_squad_match_id_fkey(count)',
         ],
         ['eq', 'season_id', 2],

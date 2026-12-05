@@ -22,6 +22,8 @@ const DATA = {
   round: '7',
   date: new Date('2026-11-29T17:30:00Z'),
   opponent: '  CD Ejemplo ',
+  venue: '  Pabellón Las Peñuelas ',
+  isHome: false,
   goalsFor: '',
   goalsAgainst: '',
 }
@@ -102,9 +104,18 @@ describe('casos de uso de los partidos', () => {
       round: 7,
       date: DATA.date,
       opponent: 'CD Ejemplo',
+      venue: 'Pabellón Las Peñuelas',
+      isHome: false,
       goalsFor: null,
       goalsAgainst: null,
     })
+  })
+
+  it('sin pabellón lo guarda vacío (null)', async () => {
+    const { matchAdminRepository, useCases } = setup()
+
+    await useCases.saveMatch({ ...DATA, venue: '   ' })
+    expect(matchAdminRepository.createMatch).toHaveBeenCalledWith(2, expect.objectContaining({ venue: null }))
   })
 
   it('con id, edita el partido (también el resultado)', async () => {

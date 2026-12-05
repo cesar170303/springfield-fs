@@ -12,6 +12,29 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
 
+## [0.19.1] - 2026-12-05
+
+Ajustes de la revisión del PR de «Partidos».
+
+### Corregido
+- Las pestañas Todos/Jugados/Próximos están siempre a la vista (el recuento aparece al cargar): el titular ya no salta al cambiar de temporada. Y miden 44 px de alto, como el resto de botones.
+- Un pabellón de más de 120 caracteres se explica con su frase, en vez del error genérico.
+- Test nuevo: al editar un partido fuera de casa se conservan «Visitante» y su pabellón.
+
+## [0.19.0] - 2026-12-04
+
+Pantalla **«Partidos»**: calendario y resultados (`docs/SPEC.md` §8). **Migración nueva:** `20261204120000_match_venue` (`venue` e `is_home` en `matches`), probada en local con pgTAP y aplicada en la nube el 2026-12-04 con el MCP de Supabase (sin avisos de seguridad nuevos).
+
+### Añadido
+- **Partidos** (`/partidos`), en la barra entre Plantilla y Rankings: todos los partidos de la temporada en tarjetas, con pestañas Todos, Jugados y Próximos y su recuento.
+  - Cada tarjeta: jornada, estado, los dos equipos (el local primero), el marcador o «VS», fecha, hora y pabellón.
+  - Marcador en verde si ganamos, rojo si perdemos y blanco si empatamos; el lector de pantalla lo dice con palabras.
+- **Panel de admin:** el partido tiene «Local o visitante» y «Pabellón (opcional)».
+- Color nuevo `win` (solo para las victorias) e iconos de reloj y ubicación.
+
+### Corregido
+- Los titulares solo saltan de línea entre palabras: antes, uno largo podía partirse a mitad de palabra.
+
 ## [0.18.1] - 2026-12-04
 
 ### Corregido
