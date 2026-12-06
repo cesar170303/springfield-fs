@@ -128,3 +128,57 @@ La app contra el Supabase local: registro, plantilla, votar, crear y editar comp
 3. En la preview, con la consola abierta: login con correo y con Google, Turnstile, subir una foto, ficha y gráficas, votar, instalar la PWA y modo sin red (y avisos push si `send-push` está desplegado). Anotar cada aviso `[Report Only]` de la CSP.
 4. Cabeceras reales: `curl.exe -I https://<dominio>`. #19 HTTPS: `curl.exe -I http://<dominio>` → `308` a `https`.
 5. Con la consola limpia: `Content-Security-Policy-Report-Only` → `Content-Security-Policy` en `vercel.json`, y repetir el punto 3.
+
+## Cierre (2026-12-06)
+
+### Tabla final
+
+| # | Punto | Estado | Cómo queda |
+|---|---|---|---|
+| 1 | Ocultar API keys | ✅ | Solo `VITE_*` públicas en el bundle; build escaneado sin secretos |
+| 2 | Secretos fuera de Git | ✅ | Historial limpio (gitleaks), job `secrets` en el CI, push protection en GitHub |
+| 3 | Clave pública para la BD | ✅ / ⏳ | Frontend con `sb_publishable_…`; falta ponerla en Vercel y desactivar las legacy |
+| 4 | RLS | ✅ | 12 tablas con RLS; 8 × 0029 justificados; triggers fuera del API |
+| 5 | Datos sensibles | ✅ | Correos solo dueño y staff; secretos en Vault y en los secrets de funciones |
+| 6 | Auth en el servidor | ✅ | `auth.uid()` y rol de `profiles` en políticas y RPC |
+| 7 | Acceso a registros | ✅ | `anon` sin permisos; lo nuevo nace cerrado; matriz por tabla |
+| 8 | Campos no manipulables | ✅ | Permisos por columna en `votes`, `profiles` y `season_voters` |
+| 9 | Sesión | ✅ / ⏳ | PKCE; falta reutilización de refresh tokens y URLs exactas (Dashboard) |
+| 10 | Contraseñas | ✅ / ⏳ | «Confirm email» activo; faltan mínimo 8 con letras y números en el Dashboard |
+| 11 | Rate limiting | ✅ / ⏳ | Errores genéricos; faltan SMTP propio y límites (Dashboard) |
+| 12 | Bots | ✅ / ⏳ | Turnstile en el código; falta activarlo (Cloudflare, Supabase y Vercel el mismo día) |
+| 13 | Queries parametrizadas | ✅ | Sin SQL armado con texto del usuario |
+| 14 | Validar entradas | ✅ | CHECK de longitud, `maxLength` y zod en el panel |
+| 15 | Sanitizar contenido | ✅ | Sin HTML de usuario; test XSS del apodo |
+| 16 | Archivos subidos | ✅ | 2 MB, webp/jpeg/png, solo staff, recomprimidas |
+| 17 | Datos necesarios | ✅ | Sin `select *` ni logs; errores sin detalles técnicos |
+| 18 | Cabeceras | ✅ / ⏳ | Todas puestas; CSP en Report-Only hasta revisar la preview |
+| 19 | HTTPS | ⏳ | Vercel redirige con 308; comprobar con `curl.exe` en la preview |
+| 20 | Dependencias | ✅ | `npm audit` 0 (590 paquetes); paso en el CI; Dependabot y CodeQL |
+
+⏳ = depende del Dashboard o de la preview de Vercel.
+
+### Comprobación final
+- Lint sin avisos, 755 tests con cobertura (97 % de líneas) y build correctos. pgTAP 296/296 con las migraciones de la Fase 4 (la última vez que cambió la base de datos).
+- `npm audit`: 0 vulnerabilidades, con y sin `--omit=dev`.
+- Advisors de seguridad en la nube: solo los 8 × 0029 justificados y la protección de contraseñas filtradas (plan Pro). Los de rendimiento son informativos (claves ajenas sin índice e índices sin usar con pocos datos); no son de seguridad.
+
+### Revisión de seguridad del diff (fases 1–5)
+- Sin fallos bloqueantes. Comprobado: el aviso del login no puede borrar el `?code=` antes de que Supabase lo canjee (`App` no monta `Login` hasta que `getSession` termina, y eso espera al canje); el token de Turnstile es de un solo uso; zod va solo en el chunk del panel; ningún secreto en el diff.
+- Menores, sin arreglar: los formularios validan con `trim` pero guardan el texto tal cual (espacios al principio o al final se guardan); si un login con Google falla en el mismo navegador con `?code=`, el aviso dice «Correo confirmado», que no encaja del todo.
+
+### Lo que falta en los Dashboards (lo hace el propietario)
+1. **Supabase → Authentication:** «Secure email change», contraseña mínima 8 con letras y números, SMTP propio, rate limits, detección de refresh tokens reutilizados y URLs exactas (pasos de la Fase 3).
+2. **Cloudflare + Supabase + Vercel, el mismo día:** widget Turnstile, captcha en Supabase y `VITE_TURNSTILE_SITE_KEY` en Vercel.
+3. **Supabase → API Keys:** cuando nada use las legacy, desactivarlas.
+4. **Vercel:** variables y preview, con los pasos de la Fase 5; después, CSP de vuelta a `Content-Security-Policy`.
+5. **Google Cloud:** redirect autorizado y pantalla de consentimiento publicada.
+
+### Riesgos residuales
+1. Hasta activar el captcha, un bot puede registrarse en masa y gastar el cupo de correos.
+2. Con el SMTP de Supabase, la confirmación no llega si el equipo se registra a la vez.
+3. La CSP no bloquea nada hasta volver a enforcing tras la preview.
+4. La sesión vive en `localStorage`: un XSS podría leerla; lo mitigan la CSP y que no haya HTML de usuario.
+5. Plan gratuito: sin copias descargables y se pausa tras 7 días sin uso.
+6. Sin protección de contraseñas filtradas (solo en el plan Pro).
+7. Sin «He olvidado mi contraseña»: quien la olvide solo entra con Google.
