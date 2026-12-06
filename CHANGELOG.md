@@ -15,7 +15,7 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 ## [0.22.0] - 2026-12-06
 
 ### Añadido
-- **Test end-to-end** con Playwright (`npm run test:e2e`, carpeta `e2e/`): un navegador real recorre la app entera contra el Supabase local. El staff entra (y un login con contraseña mala se rechaza), consulta Plantilla, ficha, Partidos y Rankings, crea un partido, hace la convocatoria, apunta los goles y lo termina; después un jugador entra, ve el aviso de «Votar», vota a sus dos compañeros y se queda sin pendientes. Usa el Chrome instalado (no descarga navegadores) y las claves de `supabase status`; las cuentas de prueba las prepara `e2e/global-setup.js` y solo existen en el Docker local. No corre en el CI.
+- **Test end-to-end** con Playwright (`npm run test:e2e`, carpeta `e2e/`): un navegador real recorre la app entera contra el Supabase local. El staff entra (y un login con contraseña mala se rechaza), consulta Plantilla, ficha, Partidos y Rankings, crea un partido, hace la convocatoria, apunta los goles y lo termina; después un jugador entra, ve el aviso de «Votar», vota a sus dos compañeros y se queda sin pendientes. Usa el Chrome instalado (no descarga navegadores) y las claves de `supabase status`; las cuentas de prueba las prepara `e2e/global-setup.js` y solo existen en el Docker local. En el CI corre en un job propio (`e2e`), con un Supabase local recién levantado; si falla, deja el informe y la traza como artefacto.
 
 ### Corregido
 - `supabase/seed.sql`: las cuentas de prueba tenían fechas y tokens en `NULL`, y Auth no podía leerlas («Database error finding users» al listarlas o cambiarles la contraseña, también en Studio).
