@@ -12,6 +12,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
 
+## [0.21.3] - 2026-12-06
+
+### Cambiado
+- **Escudo nuevo sin personajes** (`public/escudo-hd.png`): el anterior tenía un personaje de una serie con derechos de autor. El nuevo mantiene el mismo escudo con un dónut en el centro, encajado en 1024×1024 sobre fondo negro. Iconos de la PWA y favicon regenerados con `npm run icons`.
+
 ## [0.21.2] - 2026-12-06
 
 ### Seguridad
