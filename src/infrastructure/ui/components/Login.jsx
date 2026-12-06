@@ -1,9 +1,13 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useUseCases } from '../use-cases-context'
+import { authRedirectNotice } from '../auth-redirect'
 import StripeField from './StripeField'
+import Turnstile from './Turnstile'
 
 // El mínimo de Auth en la nube (y de supabase/config.toml). Solo al registrarse: hay cuentas de antes con 6 o 7.
 const NEW_PASSWORD_MIN_LENGTH = 8
+const CAPTCHA_PENDING = 'Comprobando que no eres un robot. Espera un momento y vuelve a pulsar.'
+const CAPTCHA_FAILED = 'No se pudo cargar la comprobación anti-robots. Recarga la página.'
 
 export default function Login() {
   const { signInWithPassword, signUp, signInWithGoogle } = useUseCases()
@@ -12,16 +16,34 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [notice] = useState(() => authRedirectNotice(window.location))
+  // Clave pública del widget de Cloudflare. Sin ella (local y tests) no hay captcha.
+  const captchaSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
+  const [captchaToken, setCaptchaToken] = useState(null)
+  const [captchaRound, setCaptchaRound] = useState(0)
+  const handleCaptchaError = useCallback(() => setMessage(CAPTCHA_FAILED), [])
+
+  // El código o el error del enlace ya no sirven: fuera de la URL (y del historial) para que no se reutilicen.
+  useEffect(() => {
+    if (notice) window.history.replaceState(null, '', window.location.pathname)
+  }, [notice])
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (captchaSiteKey && !captchaToken) {
+      setMessage(CAPTCHA_PENDING)
+      return
+    }
     setBusy(true)
     setMessage('')
+    const credentials = captchaSiteKey ? { email, password, captchaToken } : { email, password }
     // Los dos casos de uso devuelven ya el texto a mostrar (o null si todo fue bien).
-    const text =
-      mode === 'signin'
-        ? (await signInWithPassword({ email, password })).error
-        : (await signUp({ email, password })).message
+    const text = mode === 'signin' ? (await signInWithPassword(credentials)).error : (await signUp(credentials)).message
+    if (captchaSiteKey) {
+      // El token ya está gastado: otro widget, otro token.
+      setCaptchaToken(null)
+      setCaptchaRound((round) => round + 1)
+    }
     setBusy(false)
     setMessage(text ?? '')
   }
@@ -67,6 +89,22 @@ export default function Login() {
             onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-xl bg-text/10 px-5 py-3 text-sm placeholder:text-text-muted"
           />
+          {captchaSiteKey && (
+            <Turnstile
+              key={captchaRound}
+              siteKey={captchaSiteKey}
+              onToken={setCaptchaToken}
+              onError={handleCaptchaError}
+            />
+          )}
+          {notice && !message && (
+            <p
+              role={notice.tone === 'error' ? 'alert' : 'status'}
+              className={`type-small ${notice.tone === 'error' ? 'text-danger' : 'text-text-muted'}`}
+            >
+              {notice.text}
+            </p>
+          )}
           {message && (
             <p role="alert" className="type-small text-danger">
               {message}

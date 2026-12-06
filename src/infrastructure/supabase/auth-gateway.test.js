@@ -48,12 +48,47 @@ describe('gateway de auth de Supabase', () => {
     expect(signInWithPassword).toHaveBeenCalledWith(credentials)
   })
 
-  it('signInWithPassword: con error devuelve solo su mensaje', async () => {
+  // Códigos de https://supabase.com/docs/guides/auth/debugging/error-codes. Nunca se enseña el texto de Supabase.
+  it.each([
+    ['invalid_credentials', 'Correo o contraseña incorrectos.'],
+    ['email_not_confirmed', 'Confirma tu correo antes de entrar: busca el enlace que te enviamos.'],
+    ['over_request_rate_limit', 'Demasiados intentos. Espera unos minutos y vuelve a probar.'],
+    ['over_email_send_rate_limit', 'Demasiados intentos. Espera unos minutos y vuelve a probar.'],
+    ['captcha_failed', 'No se pudo comprobar que no eres un robot. Vuelve a intentarlo.'],
+    ['unexpected_failure', 'No se pudo completar. Inténtalo de nuevo.'],
+  ])('signInWithPassword traduce %s a un aviso en español', async (code, text) => {
     const { gateway } = setup({
-      signInWithPassword: vi.fn().mockResolvedValue({ data: {}, error: { message: 'Invalid login credentials' } }),
+      signInWithPassword: vi.fn().mockResolvedValue({ data: {}, error: { code, message: 'English text' } }),
     })
 
-    expect(await gateway.signInWithPassword(credentials)).toEqual({ error: 'Invalid login credentials' })
+    expect(await gateway.signInWithPassword(credentials)).toEqual({ error: text })
+  })
+
+  it('sin conexión lo dice, en vez del error de red de Supabase', async () => {
+    // AuthRetryableFetchError (auth-js): sin `code`, status 0.
+    const error = { name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' }
+    const { gateway } = setup({ signInWithPassword: vi.fn().mockResolvedValue({ data: {}, error }) })
+
+    expect(await gateway.signInWithPassword(credentials)).toEqual({
+      error: 'Sin conexión. Revisa la red e inténtalo de nuevo.',
+    })
+  })
+
+  it('un error sin código conocido da una frase genérica, nunca el texto técnico', async () => {
+    const { gateway } = setup({
+      signInWithPassword: vi.fn().mockResolvedValue({ data: {}, error: { message: 'Database error querying schema' } }),
+    })
+
+    expect(await gateway.signInWithPassword(credentials)).toEqual({ error: 'No se pudo completar. Inténtalo de nuevo.' })
+  })
+
+  it('signInWithPassword manda el token del captcha cuando lo hay', async () => {
+    const signInWithPassword = vi.fn().mockResolvedValue({ data: { session }, error: null })
+    const { gateway } = setup({ signInWithPassword })
+
+    await gateway.signInWithPassword({ ...credentials, captchaToken: 'tok' })
+
+    expect(signInWithPassword).toHaveBeenCalledWith({ ...credentials, options: { captchaToken: 'tok' } })
   })
 
   it('signUp indica si el registro abrió sesión', async () => {
@@ -70,12 +105,27 @@ describe('gateway de auth de Supabase', () => {
     expect(await gateway.signUp(credentials)).toEqual({ hasSession: true, error: null })
   })
 
-  it('signUp con error devuelve su mensaje', async () => {
-    const { gateway } = setup({
-      signUp: vi.fn().mockResolvedValue({ data: {}, error: { message: 'User already registered' } }),
-    })
+  it.each(['user_already_exists', 'email_exists'])(
+    'signUp con %s no confirma que el correo existe',
+    async (code) => {
+      const { gateway } = setup({
+        signUp: vi.fn().mockResolvedValue({ data: {}, error: { code, message: 'User already registered' } }),
+      })
 
-    expect(await gateway.signUp(credentials)).toEqual({ hasSession: false, error: 'User already registered' })
+      expect(await gateway.signUp(credentials)).toEqual({
+        hasSession: false,
+        error: 'No se pudo crear la cuenta. Si ya tienes una, entra con tu contraseña.',
+      })
+    },
+  )
+
+  it('signUp manda el token del captcha cuando lo hay', async () => {
+    const signUp = vi.fn().mockResolvedValue({ data: { session: null }, error: null })
+    const { gateway } = setup({ signUp })
+
+    await gateway.signUp({ ...credentials, captchaToken: 'tok' })
+
+    expect(signUp).toHaveBeenCalledWith({ ...credentials, options: { captchaToken: 'tok' } })
   })
 
   it('signUp con contraseña débil devuelve el aviso en español, no el de Supabase', async () => {
@@ -85,7 +135,7 @@ describe('gateway de auth de Supabase', () => {
 
     expect(await gateway.signUp(credentials)).toEqual({
       hasSession: false,
-      error: 'La contraseña no es lo bastante segura: prueba con una más larga.',
+      error: 'La contraseña no es lo bastante segura: usa al menos 8 caracteres, con letras y números.',
     })
   })
 

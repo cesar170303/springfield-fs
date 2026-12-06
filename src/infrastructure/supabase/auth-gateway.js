@@ -1,9 +1,32 @@
 import { toSessionUser } from './mappers'
 
-// Auth en la nube solo exige longitud: si algún día pide más (tipos de caracteres, filtradas), distinguir por `error.reasons`.
-const WEAK_PASSWORD = 'La contraseña no es lo bastante segura: prueba con una más larga.'
+// Frases por `error.code` (https://supabase.com/docs/guides/auth/debugging/error-codes). El texto de Supabase
+// nunca llega a la pantalla: va en inglés y puede dar pistas a un atacante.
+const TOO_MANY = 'Demasiados intentos. Espera unos minutos y vuelve a probar.'
+const MESSAGES = {
+  invalid_credentials: 'Correo o contraseña incorrectos.',
+  email_not_confirmed: 'Confirma tu correo antes de entrar: busca el enlace que te enviamos.',
+  // Vale para los dos requisitos del Dashboard (longitud y letras con números), sin mirar `error.reasons`.
+  weak_password: 'La contraseña no es lo bastante segura: usa al menos 8 caracteres, con letras y números.',
+  // Sin decir si el correo ya existe.
+  user_already_exists: 'No se pudo crear la cuenta. Si ya tienes una, entra con tu contraseña.',
+  email_exists: 'No se pudo crear la cuenta. Si ya tienes una, entra con tu contraseña.',
+  over_request_rate_limit: TOO_MANY,
+  over_email_send_rate_limit: TOO_MANY,
+  captcha_failed: 'No se pudo comprobar que no eres un robot. Vuelve a intentarlo.',
+}
+const OFFLINE = 'Sin conexión. Revisa la red e inténtalo de nuevo.'
+const GENERIC = 'No se pudo completar. Inténtalo de nuevo.'
 
-const message = (error) => (error?.code === 'weak_password' ? WEAK_PASSWORD : (error?.message ?? null))
+function message(error) {
+  if (!error) return null
+  if (error.name === 'AuthRetryableFetchError') return OFFLINE
+  return MESSAGES[error.code] ?? GENERIC
+}
+
+// El token de Turnstile va en `options.captchaToken`; sin token, la llamada queda como antes.
+const withCaptcha = ({ captchaToken, ...credentials }) =>
+  captchaToken ? { ...credentials, options: { captchaToken } } : credentials
 
 /** @returns {import('../../application/ports/auth').AuthGateway} */
 export function createSupabaseAuthGateway(client) {
@@ -20,12 +43,12 @@ export function createSupabaseAuthGateway(client) {
     },
 
     async signInWithPassword(credentials) {
-      const { error } = await client.auth.signInWithPassword(credentials)
+      const { error } = await client.auth.signInWithPassword(withCaptcha(credentials))
       return { error: message(error) }
     },
 
     async signUp(credentials) {
-      const { data, error } = await client.auth.signUp(credentials)
+      const { data, error } = await client.auth.signUp(withCaptcha(credentials))
       return { hasSession: Boolean(data?.session), error: message(error) }
     },
 

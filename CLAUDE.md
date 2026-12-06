@@ -53,6 +53,7 @@ Tres capas; las dependencias solo apuntan hacia dentro (`infrastructure → appl
 - `src/infrastructure/composition.js` monta los casos de uso reales; `main.jsx` los pasa a la UI con `UseCasesContext`. Los componentes los leen con `useUseCases()` (`ui/use-cases-context.js`).
 - **Sesión y rol**: `ui/auth/AuthProvider.jsx` guarda el usuario y pide aparte su perfil (de ahí sale `role`). Los componentes lo leen con `useAuth()` → `{ user, profile, role, loading, signOut }` (`profile.fullName`, camelCase). `loading` es `true` hasta tener sesión **y** perfil, así que `App.jsx` no pinta nada con rol hasta entonces.
 - El contexto (`auth-context.js`) y el provider (`AuthProvider.jsx`) están en archivos separados a propósito: la regla `react/only-export-components` de oxlint avisa si un archivo mezcla componentes con otros exports.
+- **Endurecimiento del acceso** (0.22.0): el cliente usa PKCE (`flowType: 'pkce'`). `auth-gateway.js` traduce los errores por `error.code` y nunca enseña el texto de Supabase. `ui/auth-redirect.js` avisa en el login al volver de un enlace que no abre sesión (correo confirmado en otro navegador, enlace caducado) y lo borra de la URL. Cloudflare Turnstile (`browser/turnstile.js` + `Turnstile.jsx`) manda `captchaToken` al registrarse y al entrar con contraseña, solo si hay `VITE_TURNSTILE_SITE_KEY`; cada token, un intento. Pasos de Dashboard en `docs/security/2026-12-hardening.md`.
 - El perfil se pide fuera del aviso de cambio de sesión (`onAuthStateChange` en el gateway) para no bloquear el auth de Supabase; mantén esa separación si tocas el provider o el gateway.
 
 ### Qué hay ya en cada capa (plantilla)
@@ -153,6 +154,7 @@ No usar en este proyecto (instrucción para Claude, no un bloqueo técnico): `da
 - Configuración `dev-sin-supabase` (`.claude/launch.json`, puerto 5174): arranca la app sin `.env`, con los valores falsos de los tests. Sirve para revisar pantallas en un worktree; no conecta con ningún Supabase real.
 - Configuración `pwa-supabase-local` (puerto 5176, `dev-local.mjs --pwa`): build + `vite preview` contra el Supabase local, con service worker; la clave VAPID pública sale de `supabase/functions/.env`.
 - Configuración `dev-supabase-local` (puerto 5175, `scripts/dev-local.mjs`): la app contra el Supabase **local** (`npm run db:start` y `npm run db:reset` antes), con los datos del seed. Lee la URL y la clave de `supabase status`, sin guardarlas. Las cuentas del seed no tienen contraseña: para entrar, crea una cuenta de prueba desde el propio formulario (en local no pide confirmar el correo).
+- Configuración `turnstile-prueba` (puerto 5177): como `dev-supabase-local`, con la clave de prueba pública de Cloudflare (`1x00000000000000000000AA`, siempre aprueba) para ver el captcha en el login. El Supabase local no lo exige.
 - `npm run build` — build de producción (genera también el service worker de la PWA)
 - `npm run preview` — sirve el build para probar la PWA
 - `npm run lint` — oxlint (config en `.oxlintrc.json`)

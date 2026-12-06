@@ -58,3 +58,32 @@ La app contra el Supabase local: registro, plantilla, votar, crear y editar comp
 ### En la nube (2026-12-06)
 - Migración aplicada con el MCP de Supabase. Comprobado con consultas de catálogo: `anon` sin permisos en ningún objeto de `public`; las columnas de `profiles`, `votes` y `season_voters` como en la tabla; ninguna función de trigger de `public` ejecutable; los defaults de funciones de `postgres` ya no dan `EXECUTE` a `PUBLIC` ni a `anon`.
 - Advisors de seguridad: los mismos de antes y ninguno nuevo. Son los 8 × 0029 justificados arriba y la protección de contraseñas filtradas (solo en el plan Pro).
+
+## Fase 3 — Sesión, contraseñas y abuso (#9–#12)
+
+### #9 Sesión
+- La sesión vive en `localStorage` (sin cookies propias). Lo compensan la CSP estricta, que no haya HTML de usuario (`dangerouslySetInnerHTML`: 0) y el cierre de sesión que también quita los avisos.
+- **PKCE** (`client.js`, `flowType: 'pkce'`, [doc](https://supabase.com/docs/guides/auth/sessions/pkce-flow)): Google y los enlaces de correo vuelven con `?code=`, de un solo uso y 5 minutos, que solo canjea el navegador que empezó. Antes (`implicit`) los tokens venían en la URL. Test: `client.test.js`.
+- Confirmar el correo en otro navegador deja el correo confirmado pero sin sesión allí: el login dice «Correo confirmado. Entra con tu contraseña». Un enlace caducado (`otp_expired`) u otro error también se explican, y el código o el error se borran de la URL (`ui/auth-redirect.js`; tests en `auth-redirect.test.js` y `Login.test.jsx`). Probado en el navegador con un `?code=` falso.
+
+### #10 y #11 Contraseñas y errores
+- Sin contraseñas propias: las guarda Supabase Auth (bcrypt). Mínimo de 8 al registrarse (`Login.jsx` y Dashboard).
+- `auth-gateway.js` traduce por `error.code` ([códigos](https://supabase.com/docs/guides/auth/debugging/error-codes)): credenciales, correo sin confirmar, contraseña débil, demasiados intentos, captcha y sin conexión. El resto, frase genérica: nunca el texto de Supabase. El registro con un correo que ya existe no lo confirma. Tests en `auth-gateway.test.js`.
+
+### #12 Bots: Cloudflare Turnstile
+- Registro y entrar con contraseña mandan `options.captchaToken` ([doc](https://supabase.com/docs/guides/auth/auth-captcha)). Google no lo necesita.
+- Script oficial con render explícito, cargado solo en el login (`browser/turnstile.js`), sin paquete npm. Widget `appearance: 'interaction-only'`: solo se ve si Cloudflare necesita que la persona pulse. Cada token vale para un intento; después se pide otro.
+- `VITE_TURNSTILE_SITE_KEY` (pública). Sin ella no hay captcha (local y tests). CSP: `challenges.cloudflare.com` en `script-src` y `frame-src` ([doc](https://developers.cloudflare.com/turnstile/reference/content-security-policy/)).
+- Probado en el navegador con la clave de prueba de Cloudflare (`turnstile-prueba` en `.claude/launch.json`, puerto 5177) contra el Supabase local, que no exige captcha.
+
+### Pasos de Dashboard (los hace el propietario)
+**Orden importante:** activa el captcha en Supabase el mismo día que la app desplegada tenga `VITE_TURNSTILE_SITE_KEY`. Si Supabase lo exige y la app no manda token, nadie puede entrar con contraseña ni registrarse.
+
+1. **Cloudflare** (cuenta gratuita) → Turnstile → *Add widget*: modo *Managed*, hostnames = el dominio de Vercel. Guarda la *site key* y la *secret key*.
+2. **Supabase → Authentication → Attack Protection** (en la doc, «Bot and Abuse Protection»; ruta `/dashboard/project/_/auth/protection`) → *Enable CAPTCHA protection* → proveedor *Turnstile* → pega la *secret key*.
+3. **Authentication → Sign In / Providers → Email:** «Confirm email» activado, «Secure email change» activado, *Minimum password length* 8, *Password requirements* «Letters and digits».
+4. **Authentication → Emails → SMTP Settings:** SMTP propio (Resend o Brevo con dominio; sin dominio, una cuenta Gmail del equipo con contraseña de aplicación). Con el SMTP de Supabase solo salen unos pocos correos por hora.
+5. **Authentication → Rate Limits** (con SMTP propio): correos 30 por hora; inicios de sesión y registros, el valor por defecto (30 cada 5 min por IP); refrescos de token, el valor por defecto.
+6. **Authentication → Sessions:** «Detect and revoke potentially compromised refresh tokens» activado (intervalo de reutilización 10 s).
+7. **Authentication → URL Configuration** (al tener dominio): *Site URL* `https://<dominio>`; *Redirect URLs* exactas, sin comodines: `https://<dominio>` y `http://localhost:5173`.
+8. **Vercel** (Production y Preview): `VITE_TURNSTILE_SITE_KEY` con la *site key*.
