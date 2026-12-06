@@ -50,6 +50,26 @@ describe('SeasonsAdmin', () => {
     expect(within(await row('2025/26')).queryByText('Actual')).not.toBeInTheDocument()
   })
 
+  it('el nombre no pasa del límite de la base de datos', async () => {
+    renderScreen()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Nueva temporada' }))
+    expect(screen.getByLabelText('Nombre')).toHaveAttribute('maxlength', '20')
+  })
+
+  it('un nombre solo con espacios no se envía y se explica', async () => {
+    const useCases = renderScreen()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Nueva temporada' }))
+    await fillForm({ name: '   ', startDate: '2027-09-01', endDate: '2028-06-30' })
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'El nombre de la temporada tiene que tener entre 1 y 20 caracteres.',
+    )
+    expect(useCases.saveSeason).not.toHaveBeenCalled()
+  })
+
   it('crea una temporada, lo confirma y vuelve a cargar la lista', async () => {
     const useCases = renderScreen()
 

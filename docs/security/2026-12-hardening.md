@@ -87,3 +87,27 @@ La app contra el Supabase local: registro, plantilla, votar, crear y editar comp
 6. **Authentication → Sessions:** «Detect and revoke potentially compromised refresh tokens» activado (intervalo de reutilización 10 s).
 7. **Authentication → URL Configuration** (al tener dominio): *Site URL* `https://<dominio>`; *Redirect URLs* exactas, sin comodines: `https://<dominio>` y `http://localhost:5173`.
 8. **Vercel** (Production y Preview): `VITE_TURNSTILE_SITE_KEY` con la *site key*.
+## Fase 4 — Datos que entran y salen (#13–#17)
+
+### #13 Consultas parametrizadas
+- Sin SQL armado con texto del usuario: el cliente usa el constructor de supabase-js (`.eq`, `.in`) y `.rpc`, sin `.or()`, `.filter()` ni `.ilike()` con texto libre; en plpgsql, el SQL dinámico solo usa `%I` con nombres fijos.
+
+### #14 Validar las entradas
+- Migración `20261206130000_text_limits` (0.22.1): CHECK con nombre en `players` (nombre y apellidos 1–60, apodo 1–30 o sin apodo, correo ≤ 254), `matches.opponent` (1–80), `competitions.name` (1–60), `seasons.name` (1–20) y `profiles.full_name` (1–100 o vacío). Con `btrim`: un texto solo de espacios cuenta como vacío. Antes se comprobó en la nube (solo `max(char_length(…))`) que ningún dato pasaba de los límites.
+- `handle_new_user` recorta a 100 el nombre que manda cualquiera al registrarse y lo deja vacío si viene en blanco: el alta nunca falla por el límite.
+- Test `19_text_limits.test.sql`: 16 de 18 en rojo antes de la migración.
+- Cliente: los límites viven en `src/domain/text-limits.js`; `maxLength` en los campos del panel y una frase en español por cada CHECK en `errors.js`. Esquemas zod 4 (`src/domain/form-schemas.js`, [doc](https://zod.dev/error-customization)) en ficha, partido, competición y temporada: el formulario explica el primer error antes de enviar. zod solo entra en el chunk diferido del panel.
+- Parámetros de la URL: la ficha ya trataba un id que no es un entero positivo como «no encontrado», y los filtros ya cambiaban una temporada o competición inexistente por la de por defecto.
+
+### #15 Contenido del usuario
+- Sin HTML de usuario (`dangerouslySetInnerHTML` e `innerHTML`: 0); React escapa. Test en `PlayerScreen.test.jsx`: un apodo `<img src=x onerror=…>` con la animación letra a letra (`SplitText`) se enseña como texto y no crea ninguna imagen. Sin DOMPurify: no hace falta.
+
+### #16 Archivos subidos y #17 datos necesarios
+- Sin cambios: bucket de fotos con 2 MB, webp/jpeg/png y solo el staff sube (Fase 0); los errores de Auth ya no enseñan el texto de Supabase (Fase 3).
+
+### Comprobado en el navegador (Supabase local)
+- Un nombre de solo espacios en una ficha: el panel lo explica y no guarda. Un apodo con espacios se guarda y la ficha lo anima bien, letra a letra.
+
+### En la nube (2026-12-06)
+- Migración aplicada con el MCP de Supabase. Comprobado con consultas de catálogo: los 8 CHECK `*_length` existen y `handle_new_user` recorta el nombre, sin permiso de ejecución para `anon` ni `authenticated`.
+- Advisors de seguridad: los mismos de antes (8 × 0029 justificados en la Fase 2 y la protección de contraseñas filtradas), ninguno nuevo.

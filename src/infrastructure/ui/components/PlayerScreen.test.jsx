@@ -254,6 +254,20 @@ describe('PlayerScreen', () => {
     await waitFor(() => expect(gsap.getTweensOf(document.querySelector('[data-count="312"]'))).not.toHaveLength(0))
   })
 
+  // XSS (hardening #15): el apodo lo escribe el staff y SplitText reparte el título en letras; tiene que seguir siendo texto.
+  it('un apodo con HTML se enseña como texto, también al animarlo letra a letra', async () => {
+    const evil = '<img src=x onerror=alert(1)>'
+    motion(false)
+    renderSheet({ sheet: { player: { ...chino, name: evil }, timeline, matches } })
+
+    const name = await screen.findByRole('heading', { level: 1 })
+    // Una pieza por letra; los espacios quedan fuera (y en jsdom SplitText los recoloca: se comparan sin ellos).
+    const letters = evil.replaceAll(' ', '')
+    await waitFor(() => expect(name.children.length).toBe(letters.length))
+    expect(name.textContent.replaceAll(' ', '')).toBe(letters)
+    expect(document.querySelector('img[src="x"]')).toBeNull()
+  })
+
   it('con «reducir movimiento», todo aparece quieto y con su valor', async () => {
     motion(true)
     renderSheet()

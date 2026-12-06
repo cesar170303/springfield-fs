@@ -11,6 +11,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Sin red, la app abre con la letra de reserva y sin el icono de Google: el service worker no precarga las fuentes (`woff2`) ni los `svg` (Workbox solo incluye `js`, `css` y `html` por defecto).
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 
+## [0.22.1] - 2026-12-06
+
+### Seguridad
+- **Hardening, fase 4 (datos que entran)** (`docs/security/2026-12-hardening.md`, migración `20261206130000_text_limits`): la base de datos rechaza textos vacíos o demasiado largos en fichas (nombre y apellidos 60, apodo 30, correo 254), rival (80), competición (60) y temporada (20), aunque se llame a la API sin pasar por el panel. El nombre que llega al registrarse se recorta a 100. Los formularios del panel tienen esos mismos límites y, con zod, avisan en español antes de enviar (un texto solo de espacios ya no se guarda). Test de que un apodo con HTML se enseña como texto.
+
 ## [0.22.0] - 2026-12-06
 
 ### Seguridad

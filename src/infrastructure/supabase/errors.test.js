@@ -27,6 +27,20 @@ describe('readableError', () => {
     expect(message({ code: '23514', message: tooLong })).toBe('El pabellón tiene que tener entre 1 y 120 caracteres.')
   })
 
+  // Límites de texto de la migración 20261206130000_text_limits.
+  it.each([
+    ['players_first_name_length', 'El nombre tiene que tener entre 1 y 60 caracteres.'],
+    ['players_last_name_length', 'Los apellidos tienen que tener entre 1 y 60 caracteres.'],
+    ['players_nickname_length', 'El apodo tiene que tener entre 1 y 30 caracteres.'],
+    ['players_email_length', 'El correo no puede pasar de 254 caracteres.'],
+    ['matches_opponent_length', 'El rival tiene que tener entre 1 y 80 caracteres.'],
+    ['competitions_name_length', 'El nombre de la competición tiene que tener entre 1 y 60 caracteres.'],
+    ['seasons_name_length', 'El nombre de la temporada tiene que tener entre 1 y 20 caracteres.'],
+  ])('un texto vacío o demasiado largo (%s) se explica', (constraint, text) => {
+    const error = { code: '23514', message: `new row violates check constraint "${constraint}"` }
+    expect(message(error)).toBe(text)
+  })
+
   it.each(['42501', 'PGRST116'])('sin permiso, o sobre algo que ya no existe (%s), lo dice', (code) => {
     expect(message({ code, message: 'x' })).toBe('No tienes permiso para hacer esto, o ya no existe.')
   })

@@ -55,6 +55,24 @@ function renderNew(overrides = {}) {
 }
 
 describe('MatchNew', () => {
+  it('el rival y el pabellón no pasan del límite de la base de datos', async () => {
+    renderNew()
+
+    expect(await screen.findByLabelText('Rival')).toHaveAttribute('maxlength', '80')
+    expect(screen.getByLabelText('Pabellón (opcional)')).toHaveAttribute('maxlength', '120')
+  })
+
+  it('un rival solo con espacios no se envía y se explica', async () => {
+    const useCases = renderNew()
+
+    await userEvent.type(await screen.findByLabelText('Rival'), '   ')
+    await userEvent.type(screen.getByLabelText('Fecha'), '2026-11-29')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('El rival tiene que tener entre 1 y 80 caracteres.')
+    expect(useCases.saveMatch).not.toHaveBeenCalled()
+  })
+
   it('propone la jornada siguiente de la competición elegida', async () => {
     renderNew()
 
