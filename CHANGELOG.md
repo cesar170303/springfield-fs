@@ -12,6 +12,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.22.3] - 2026-12-06
+
+### Corregido
+- Al registrarse, el campo de contraseña no deja pasar de 72 caracteres, el máximo de Supabase Auth. Con más, Supabase rechazaba el registro y la app solo decía «No se pudo completar».
+
 ## [0.22.2] - 2026-12-06
 
 ### Seguridad

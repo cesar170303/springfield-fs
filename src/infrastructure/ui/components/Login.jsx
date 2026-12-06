@@ -6,6 +6,8 @@ import Turnstile from './Turnstile'
 
 // El mínimo de Auth en la nube (y de supabase/config.toml). Solo al registrarse: hay cuentas de antes con 6 o 7.
 const NEW_PASSWORD_MIN_LENGTH = 8
+// El máximo de Auth (bcrypt): con más, Supabase responde un error genérico.
+const PASSWORD_MAX_LENGTH = 72
 const CAPTCHA_PENDING = 'Comprobando que no eres un robot. Espera un momento y vuelve a pulsar.'
 const CAPTCHA_FAILED = 'No se pudo cargar la comprobación anti-robots. Recarga la página.'
 
@@ -83,6 +85,7 @@ export default function Login() {
             type="password"
             required
             minLength={mode === 'signup' ? NEW_PASSWORD_MIN_LENGTH : undefined}
+            maxLength={mode === 'signup' ? PASSWORD_MAX_LENGTH : undefined}
             autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
             placeholder="Contraseña"
             value={password}

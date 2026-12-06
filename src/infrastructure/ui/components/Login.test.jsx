@@ -100,6 +100,15 @@ describe('Login', () => {
     expect(screen.getByPlaceholderText('Contraseña')).toHaveAttribute('minlength', '8')
   })
 
+  // Supabase Auth rechaza las de más de 72 (límite de bcrypt) con un error genérico: el campo no deja escribir más.
+  it('al registrarse no deja escribir una contraseña de más de 72 caracteres, el máximo de Auth', async () => {
+    renderLogin()
+
+    await userEvent.click(screen.getByRole('button', { name: '¿No tienes cuenta? Regístrate' }))
+
+    expect(screen.getByPlaceholderText('Contraseña')).toHaveAttribute('maxlength', '72')
+  })
+
   it('al entrar no limita la longitud: hay cuentas de antes con contraseñas de 6 o 7 caracteres', () => {
     renderLogin()
 
@@ -181,12 +190,16 @@ describe('Login con Turnstile', () => {
     await fillForm('nuevo@example.com', 'secreto123')
     await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
-    expect(useCases.signUp).toHaveBeenCalledWith(expect.objectContaining({ captchaToken: expect.stringMatching(/^token-/) }))
+    expect(useCases.signUp).toHaveBeenCalledWith(
+      expect.objectContaining({ captchaToken: expect.stringMatching(/^token-/) }),
+    )
   })
 
   it('cada token se usa una vez: tras enviar, pide otro', async () => {
     const turnstile = fakeTurnstile()
-    const useCases = renderLogin({ signInWithPassword: vi.fn().mockResolvedValue({ error: 'Correo o contraseña incorrectos.' }) })
+    const useCases = renderLogin({
+      signInWithPassword: vi.fn().mockResolvedValue({ error: 'Correo o contraseña incorrectos.' }),
+    })
 
     await fillForm()
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
