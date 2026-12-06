@@ -12,6 +12,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
 
+## [0.21.4] - 2026-12-06
+
+### Seguridad
+- **Hardening, fase 2 (permisos de la base de datos)** (`docs/security/2026-12-hardening.md`, migración `20261206120000_least_privilege`): sin sesión (`anon`) no hay ningún permiso en `public`, y las tablas y funciones que se creen después nacen cerradas. Las cuentas solo tienen las operaciones que usa alguna política: nadie crea ni borra perfiles desde la API ni edita votantes. Permisos por columna: al votar solo se mandan partido, compañero y nota (`voter_id` lo pone la base de datos), el superadmin solo cambia el rol de un perfil y `added_by` no se puede falsear. Las funciones de trigger de `public` ya no se pueden llamar como RPC. Las competiciones del panel mandan solo nombre y tipo. Revisión adversarial contra el Supabase local: ningún ataque funcionó.
+
 ## [0.21.3] - 2026-12-06
 
 ### Seguridad

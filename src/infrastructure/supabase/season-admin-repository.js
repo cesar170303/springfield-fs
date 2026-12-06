@@ -2,6 +2,7 @@ import { HAS_MATCHES, readableError } from './errors'
 import { toAdminSeason } from './mappers'
 
 const toRow = ({ name, startDate, endDate }) => ({ name, start_date: startDate, end_date: endDate })
+const toCompetitionRow = ({ name, type }) => ({ name, type })
 
 /** @returns {import('../../application/ports/admin').SeasonAdminRepository} */
 export function createSupabaseSeasonAdminRepository(client) {
@@ -53,12 +54,12 @@ export function createSupabaseSeasonAdminRepository(client) {
     },
 
     async createCompetition(competition) {
-      const { error } = await client.from('competitions').insert(competition)
+      const { error } = await client.from('competitions').insert(toCompetitionRow(competition))
       if (error) throw readableError(error, COMPETITION_NOT_SAVED)
     },
 
     async updateCompetition(id, competition) {
-      const { error } = await update('competitions', id, competition)
+      const { error } = await update('competitions', id, toCompetitionRow(competition))
       if (error) throw readableError(error, COMPETITION_NOT_SAVED)
     },
 
