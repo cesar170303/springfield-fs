@@ -12,6 +12,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
 
+## [0.21.2] - 2026-12-06
+
+### Seguridad
+- **Cabeceras de seguridad en Vercel** (`vercel.json`): CSP estricta (scripts, estilos y fuentes solo de la propia app; datos e imágenes solo de nuestro Supabase; sin `iframe` de otras webs), HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` (sin cámara, micrófono, ubicación, pagos ni USB) y `Cross-Origin-Opener-Policy`. Probadas en local con el build y el Supabase local: todas las pantallas, el panel de admin y la subida de fotos, sin ninguna violación de la CSP. Falta comprobarlas en la preview de Vercel (login con Google y avisos push).
+
 ## [0.21.1] - 2026-12-05
 
 Pentest local antes de publicar en Vercel (`docs/security/2026-12-pentest.md`): 62 ataques contra la API con cada rol, un fallo corregido.
