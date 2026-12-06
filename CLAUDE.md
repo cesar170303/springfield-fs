@@ -120,7 +120,8 @@ Tres capas; las dependencias solo apuntan hacia dentro (`infrastructure → appl
 - Los tests viven junto al código (`Login.jsx` → `Login.test.jsx`). Config en `vitest.config.js`; arranque común en `src/test/setup.js`.
 - Los tests usan variables de Supabase **falsas** y nunca tocan el proyecto real: dominio y casos de uso se prueban con fakes de los ports; la UI, con casos de uso falsos en `UseCasesContext`; los adaptadores de Supabase, con un cliente falso pasado por parámetro. No hace falta `vi.mock`.
 - Cobertura mínima en `vitest.config.js` (`thresholds`): sube, no baja. No la reduzcas para que pase.
-- CI (`.github/workflows/ci.yml`) ejecuta lint, tests con cobertura y build en cada PR y en `main`.
+- CI (`.github/workflows/ci.yml`) ejecuta lint, tests con cobertura y build, los tests pgTAP (job `database`) y el E2E (job `e2e`, con un Supabase local recién levantado; si falla, sube `playwright-report` y la traza como artefacto) en cada PR y en `main`.
+- **E2E** (Playwright, `e2e/`, `playwright.config.js`): `e2e/recorrido.spec.js` recorre la app entera en Chrome real contra el Supabase **local** (alta de partido → convocatoria → goles → terminar → un jugador vota). `e2e/global-setup.js` se niega a correr contra otra URL que no sea local, hace superadmin a `e2e-admin@example.test` y pone contraseña a la cuenta del seed de Navi (`e2e/accounts.js`). Selectores por rol y texto, como en RTL. Si cambias un texto o un `aria-label` de ese recorrido, actualiza el spec. En el CI lo ejecuta el job `e2e`.
 - Cambios de BD (migraciones, RLS, RPC, triggers): test pgTAP en `supabase/tests/database/NN_area.test.sql` escrito antes de la migración, en rojo, y en verde con ella (`npm run db:test`). Auxiliares en `supabase/tests/helpers.psql` (`pg_temp.create_user`, `pg_temp.act_as`, `pg_temp.act_as_anon`). El CI los ejecuta en el job `database`.
 
 ## Versionado y changelog
@@ -160,6 +161,7 @@ No usar en este proyecto (instrucción para Claude, no un bloqueo técnico): `da
 - `npm run preview` — sirve el build para probar la PWA
 - `npm run lint` — oxlint (config en `.oxlintrc.json`)
 - Prettier (`.prettierrc.json`): lo ejecuta un hook tras cada Edit/Write (`.claude/hooks/format.mjs`). Otro hook Stop (`.claude/hooks/check.mjs`) bloquea el cierre de la tarea si fallan `npm run lint`, `npm test` o `npm run build`. Permisos en `.claude/settings.json`: `.env*` denegado; `git push/commit`, red, Supabase y Vercel piden confirmación.
+- `npm run test:e2e` — test end-to-end (Playwright, puerto 5177). Antes: Docker abierto, `npm run db:start` y `npm run db:reset`. Traza y captura de un fallo en `test-results/` (`npx playwright show-trace …`).
 - `npm test` — suite de tests (Vitest, una pasada) · `npm run test:watch` — modo vigilancia · `npm run test:coverage` — con informe de cobertura (carpeta `coverage/`).
 - `dist/` y `coverage/` son salida generada (ignoradas por git).
 - `npm run icons` — regenera los iconos de la PWA (`pwa-*`, `maskable-icon-512x512.png`, `apple-touch-icon-180x180.png`, `favicon.ico`) desde `public/escudo-hd.png` (`pwa-assets.config.js`). Si cambia el escudo, sustituye ese archivo y ejecútalo.

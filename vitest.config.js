@@ -8,7 +8,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.js'],
     // .claude/worktrees guarda copias del repo de otras sesiones: sus tests no son los de esta rama.
-    exclude: [...configDefaults.exclude, '.claude/**'],
+    exclude: [...configDefaults.exclude, '.claude/**', 'e2e/**'],
     // Valores falsos: src/infrastructure/supabase/client.js lanza error si faltan, y los tests NUNCA deben tocar el proyecto real.
     env: {
       VITE_SUPABASE_URL: 'http://localhost:54321',

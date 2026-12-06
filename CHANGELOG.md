@@ -14,6 +14,8 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 ## [0.22.3] - 2026-12-06
 
+> Las versiones 0.21.3 y 0.22.0 aparecen dos veces: salieron a la vez en dos ramas (hardening por un lado; escudo y test end-to-end por otro) y se juntaron aquí.
+
 ### Corregido
 - Al registrarse, el campo de contraseña no deja pasar de 72 caracteres, el máximo de Supabase Auth. Con más, Supabase rechazaba el registro y la app solo decía «No se pudo completar».
 
@@ -46,6 +48,19 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 ### Seguridad
 - **Hardening, fase 1 (claves y secretos)** (`docs/security/2026-12-hardening.md`): el CI pasa gitleaks a los commits de cada PR y de cada push a `main` (job `secrets`, acción fijada por SHA). Todo el historial revisado con gitleaks: sin fugas. El build no lleva ninguna clave secreta. `.env.example` pide la clave publishable (`sb_publishable_…`): las legacy dejan de funcionar a final de 2026.
+
+## [0.22.0] - 2026-12-06
+
+### Añadido
+- **Test end-to-end** con Playwright (`npm run test:e2e`, carpeta `e2e/`): un navegador real recorre la app entera contra el Supabase local. El staff entra (y un login con contraseña mala se rechaza), consulta Plantilla, ficha, Partidos y Rankings, crea un partido, hace la convocatoria, apunta los goles y lo termina; después un jugador entra, ve el aviso de «Votar», vota a sus dos compañeros y se queda sin pendientes. Usa el Chrome instalado (no descarga navegadores) y las claves de `supabase status`; las cuentas de prueba las prepara `e2e/global-setup.js` y solo existen en el Docker local. En el CI corre en un job propio (`e2e`), con un Supabase local recién levantado; si falla, deja el informe y la traza como artefacto.
+
+### Corregido
+- `supabase/seed.sql`: las cuentas de prueba tenían fechas y tokens en `NULL`, y Auth no podía leerlas («Database error finding users» al listarlas o cambiarles la contraseña, también en Studio).
+
+## [0.21.3] - 2026-12-06
+
+### Cambiado
+- **Escudo nuevo sin personajes** (`public/escudo-hd.png`): el anterior tenía un personaje de una serie con derechos de autor. El nuevo mantiene el mismo escudo con un dónut en el centro, encajado en 1024×1024 sobre fondo negro. Iconos de la PWA y favicon regenerados con `npm run icons`.
 
 ## [0.21.2] - 2026-12-06
 
