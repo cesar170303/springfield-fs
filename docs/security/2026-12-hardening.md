@@ -111,3 +111,20 @@ La app contra el Supabase local: registro, plantilla, votar, crear y editar comp
 ### En la nube (2026-12-06)
 - Migración aplicada con el MCP de Supabase. Comprobado con consultas de catálogo: los 8 CHECK `*_length` existen y `handle_new_user` recorta el nombre, sin permiso de ejecución para `anon` ni `authenticated`.
 - Advisors de seguridad: los mismos de antes (8 × 0029 justificados en la Fase 2 y la protección de contraseñas filtradas), ninguno nuevo.
+
+## Fase 5 — Transporte, cabeceras y dependencias (#18–#20)
+
+### #20 Dependencias
+- `npm audit` (2026-12-06): 0 vulnerabilidades de ninguna gravedad en 590 paquetes, también con `--omit=dev`. `package-lock.json` en git, CI con `npm ci`, Dependabot (npm y actions), actions fijadas por SHA y CodeQL.
+- CI: paso `npm audit --audit-level=high --omit=dev` tras `npm ci` (job `check`). Sin rojo posible sin instalar algo vulnerable (no se hace): comprobado que corre y sale 0.
+
+### #18 Cabeceras
+- Las de la 0.21.2 siguen igual (HSTS 2 años con `includeSubDomains` y **sin `preload`**, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, COOP).
+- CSP en **Report-Only** (0.22.2) para la primera preview ([MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy-Report-Only)): el navegador avisa en la consola de cada violación sin bloquearla. Mientras tanto `frame-ancestors` no protege, pero `X-Frame-Options: DENY` sí. Pendiente: volver a `Content-Security-Policy` (enforcing) tras revisar la preview y antes de la 1.0.0 (está en «Fallos conocidos»).
+
+### Pasos en la preview de Vercel (con el propietario; antes de tocar Vercel, parar y avisar)
+1. Variables (Production y Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (la `sb_publishable_…`), `VITE_VAPID_PUBLIC_KEY` y `VITE_TURNSTILE_SITE_KEY`.
+2. Supabase → Authentication → URL Configuration: *Site URL* y *Redirect URLs* exactas del dominio (solo `https`, más `http://localhost:5173`). Google Cloud: redirect autorizado = callback de Supabase y pantalla de consentimiento publicada.
+3. En la preview, con la consola abierta: login con correo y con Google, Turnstile, subir una foto, ficha y gráficas, votar, instalar la PWA y modo sin red (y avisos push si `send-push` está desplegado). Anotar cada aviso `[Report Only]` de la CSP.
+4. Cabeceras reales: `curl.exe -I https://<dominio>`. #19 HTTPS: `curl.exe -I http://<dominio>` → `308` a `https`.
+5. Con la consola limpia: `Content-Security-Policy-Report-Only` → `Content-Security-Policy` en `vercel.json`, y repetir el punto 3.

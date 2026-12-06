@@ -25,6 +25,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Dependencias que llegan al navegador con una vulnerabilidad conocida alta o crítica: el CI falla.
+      - run: npm audit --audit-level=high --omit=dev
       - run: npm run lint
       # Falla si algún test falla o si la cobertura baja de los umbrales de vitest.config.js
       - run: npm run test:coverage

@@ -10,6 +10,12 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Sin red, la app abre con la letra de reserva y sin el icono de Google: el service worker no precarga las fuentes (`woff2`) ni los `svg` (Workbox solo incluye `js`, `css` y `html` por defecto).
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
+- Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
+
+## [0.22.2] - 2026-12-06
+
+### Seguridad
+- **Hardening, fase 5 (cabeceras y dependencias)** (`docs/security/2026-12-hardening.md`): el CI falla si una dependencia que llega al navegador tiene una vulnerabilidad conocida alta o crítica (`npm audit --audit-level=high --omit=dev`). La CSP pasa a modo prueba (Report-Only) para la primera preview de Vercel: así se ve en la consola qué bloquearía sin romper el login, el captcha ni los avisos; `X-Frame-Options: DENY` sigue impidiendo que metan la app en un iframe.
 
 ## [0.22.1] - 2026-12-06
 
