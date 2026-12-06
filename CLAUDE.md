@@ -26,7 +26,7 @@ PWA para que el equipo de fútbol sala **Springfield FS** (Torrejón de Ardoz) r
 - **Anonimato de los votos.** Ningún código del frontend debe intentar leer los votos de otros jugadores. Las medias solo se muestran cuando la votación del partido está cerrada (7 días desde la fecha del partido).
 - **Cambios de esquema:** crea siempre un archivo nuevo en `supabase/migrations/`. Nunca edites una migración que ya se haya aplicado.
 - La seguridad la garantiza RLS en la base de datos, no el frontend. Ocultar un botón en React no basta.
-- Nunca subas `.env` a git. Variables: `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+- Nunca subas `.env` a git. Variables: `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (lleva la clave **publishable** `sb_publishable_…`; las legacy dejan de funcionar a final de 2026). El CI pasa gitleaks a los commits nuevos (job `secrets`).
 - Nunca ejecutes `seed.sql` en el proyecto de producción.
 - No pongas correos personales en archivos del repositorio.
 

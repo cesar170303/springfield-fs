@@ -12,6 +12,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
 
+## [0.21.3] - 2026-12-06
+
+### Seguridad
+- **Hardening, fase 1 (claves y secretos)** (`docs/security/2026-12-hardening.md`): el CI pasa gitleaks a los commits de cada PR y de cada push a `main` (job `secrets`, acción fijada por SHA). Todo el historial revisado con gitleaks: sin fugas. El build no lleva ninguna clave secreta. `.env.example` pide la clave publishable (`sb_publishable_…`): las legacy dejan de funcionar a final de 2026.
+
 ## [0.21.2] - 2026-12-06
 
 ### Seguridad
