@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/cesar170303/springfield-fs/actions/workflows/ci.yml"><img src="https://github.com/cesar170303/springfield-fs/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/versi%C3%B3n-0.4.1-blue" alt="Versión 0.4.1">
+  <img src="https://img.shields.io/badge/versi%C3%B3n-0.21.3-blue" alt="Versión 0.21.3">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-green" alt="Licencia MIT"></a>
   <img src="https://img.shields.io/badge/React-Vite-61dafb" alt="React + Vite">
   <img src="https://img.shields.io/badge/Tailwind-CSS-38bdf8" alt="Tailwind CSS">
@@ -23,7 +23,7 @@
 
 Springfield FS juega en la Primera División de la Liga Local. Esta app sustituye a las hojas de cálculo: el admin registra cada partido y los jugadores consultan sus números y votan la actuación de sus compañeros.
 
-> **Estado:** en desarrollo (v0.4.1). Todavía no hay versión desplegada ni capturas; el diseño visual se decide cuando el flujo funcione.
+> **Estado:** en desarrollo (v0.21.3). Todavía no hay versión desplegada.
 
 ## Funcionalidades
 
@@ -154,7 +154,8 @@ Orden de trabajo definido en [`docs/SPEC.md`](docs/SPEC.md) §10:
 - [x] 5. Panel de admin
 - [x] 6. Pantalla de votación
 - [x] 7. Rankings
-- [ ] 8. Notificaciones push
+- [x] 8. Notificaciones push
+- [x] Partidos: calendario y resultados (fuera del orden de la spec)
 - [ ] 9. Despliegue en Vercel
 
 
