@@ -26,8 +26,12 @@ overriding system value values
 -- Cuentas de prueba para cada ficha, SIN contraseña (no se puede iniciar sesión con ellas).
 -- Hacen falta porque el votante es una cuenta; el trigger on_auth_user_created las vincula a su ficha.
 -- Con el correo ya confirmado: solo las cuentas confirmadas se vinculan a una ficha.
-insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, email_confirmed_at)
-select gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', email, '{}', now()
+-- Fechas y tokens sin NULL: con NULL, Auth no puede leer la cuenta ("Database error finding users").
+insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, email_confirmed_at, created_at, updated_at,
+                        confirmation_token, recovery_token, email_change_token_new, email_change_token_current,
+                        email_change, phone_change, phone_change_token, reauthentication_token)
+select gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', email, '{}', now(),  now(), now(),
+       '', '', '', '', '', '', '', ''
 from public.players;
 
 insert into public.player_seasons (season_id, player_id, shirt_number) values

@@ -31,3 +31,7 @@ dist-ssr
 
 # Preferencias personales de Claude (no se suben)
 CLAUDE.local.md
+
+# Salida de Playwright (E2E)
+test-results/
+playwright-report/
