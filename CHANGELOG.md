@@ -12,6 +12,14 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
 
+## [0.22.0] - 2026-12-06
+
+### Añadido
+- **Test end-to-end** con Playwright (`npm run test:e2e`, carpeta `e2e/`): un navegador real recorre la app entera contra el Supabase local. El staff entra (y un login con contraseña mala se rechaza), consulta Plantilla, ficha, Partidos y Rankings, crea un partido, hace la convocatoria, apunta los goles y lo termina; después un jugador entra, ve el aviso de «Votar», vota a sus dos compañeros y se queda sin pendientes. Usa el Chrome instalado (no descarga navegadores) y las claves de `supabase status`; las cuentas de prueba las prepara `e2e/global-setup.js` y solo existen en el Docker local. No corre en el CI.
+
+### Corregido
+- `supabase/seed.sql`: las cuentas de prueba tenían fechas y tokens en `NULL`, y Auth no podía leerlas («Database error finding users» al listarlas o cambiarles la contraseña, también en Studio).
+
 ## [0.21.3] - 2026-12-06
 
 ### Cambiado
