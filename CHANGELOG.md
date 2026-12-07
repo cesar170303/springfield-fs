@@ -12,6 +12,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
 
+## [0.23.0] - 2026-12-07
+
+### Añadido
+- **Monitorización de errores con Sentry** (`@sentry/react`, `src/infrastructure/observability/sentry.js`): errores de JavaScript y de render de React 19 (`reactErrorHandler` en `createRoot`), rendimiento (20 % de las visitas en producción) y la grabación de la sesión solo cuando hay un error, con todo el texto enmascarado y los medios bloqueados (la votación es anónima). Sin IP ni cookies (`sendDefaultPii: false`). Se activa con `VITE_SENTRY_DSN` en `.env`; vacío, Sentry no arranca (tests, CI). En `vite dev` envía por `/tunnel`, un proxy de Vite (`scripts/sentry-tunnel.mjs`) que esquiva los bloqueadores de anuncios, con `debug` en la consola. La CSP de `vercel.json` admite el host de ingesta de Sentry y el worker `blob:` del replay.
+
 ## [0.22.0] - 2026-12-06
 
 ### Añadido
