@@ -1,11 +1,14 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import { requireAppShell } from './scripts/require-app-shell.mjs'
+import { sentryTunnelProxy } from './scripts/sentry-tunnel.mjs'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // Túnel de Sentry solo en `vite dev`: los bloqueadores cortan sentry.io (src/infrastructure/observability/sentry.js).
+  server: { proxy: sentryTunnelProxy(loadEnv(mode, process.cwd()).VITE_SENTRY_DSN) },
   plugins: [
     react(),
     tailwindcss(),
@@ -36,4 +39,4 @@ export default defineConfig({
       },
     }),
   ],
-})
+}))
