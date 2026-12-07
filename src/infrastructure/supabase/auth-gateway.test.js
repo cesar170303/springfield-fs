@@ -74,6 +74,16 @@ describe('gateway de auth de Supabase', () => {
     })
   })
 
+  it('un fallo del servidor (5xx) no dice «sin conexión»: la red va bien', async () => {
+    // auth-js también usa AuthRetryableFetchError para un 500 (p. ej., el SMTP rechaza el envío), con su status.
+    const error = { name: 'AuthRetryableFetchError', status: 500, message: 'Error sending confirmation email' }
+    const { gateway } = setup({ signUp: vi.fn().mockResolvedValue({ data: {}, error }) })
+
+    expect((await gateway.signUp(credentials)).error).toBe(
+      'El servidor no ha podido completarlo. Inténtalo dentro de unos minutos.',
+    )
+  })
+
   it('un error sin código conocido da una frase genérica, nunca el texto técnico', async () => {
     const { gateway } = setup({
       signInWithPassword: vi.fn().mockResolvedValue({ data: {}, error: { message: 'Database error querying schema' } }),

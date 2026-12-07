@@ -12,6 +12,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.22.5] - 2026-12-07
+
+### Corregido
+- Login: un fallo del servidor de Supabase (por ejemplo, que el correo de confirmación no se pueda enviar) ya no dice «Sin conexión», sino «El servidor no ha podido completarlo». «Sin conexión» queda solo para cuando de verdad no hay red.
+
 ## [0.22.4] - 2026-12-07
 
 ### Cambiado

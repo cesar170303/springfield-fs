@@ -16,11 +16,13 @@ const MESSAGES = {
   captcha_failed: 'No se pudo comprobar que no eres un robot. Vuelve a intentarlo.',
 }
 const OFFLINE = 'Sin conexión. Revisa la red e inténtalo de nuevo.'
+const SERVER_ERROR = 'El servidor no ha podido completarlo. Inténtalo dentro de unos minutos.'
 const GENERIC = 'No se pudo completar. Inténtalo de nuevo.'
 
 function message(error) {
   if (!error) return null
-  if (error.name === 'AuthRetryableFetchError') return OFFLINE
+  // auth-js usa este error para la red caída (status 0) y para un 5xx del servidor: solo lo primero es «sin conexión».
+  if (error.name === 'AuthRetryableFetchError') return error.status ? SERVER_ERROR : OFFLINE
   return MESSAGES[error.code] ?? GENERIC
 }
 
