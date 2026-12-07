@@ -8,9 +8,13 @@ Registro de lo que se hace en cada feature y de los fallos detectados. Formato b
 
 Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a «Corregido» de la versión correspondiente.
 
-- Sin red, la app abre con la letra de reserva y sin el icono de Google: el service worker no precarga las fuentes (`woff2`) ni los `svg` (Workbox solo incluye `js`, `css` y `html` por defecto).
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
+
+## [0.24.1] - 2026-12-07
+
+### Corregido
+- Sin red, la app ya abre con su letra (Archivo) y el icono de Google: el service worker precarga también las fuentes `woff2` y los `svg` (la fuente vietnamita no, porque ningún texto la usa).
 
 ## [0.24.0] - 2026-12-07
 

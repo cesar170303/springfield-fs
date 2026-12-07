@@ -17,8 +17,10 @@ export default defineConfig(({ mode }) => ({
       // Iconos generados desde public/escudo-hd.png con `npm run icons` (pwa-assets.config.js).
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png'],
       workbox: {
-        // El panel de admin solo lo usa el staff: no se precarga en los demás dispositivos (docs/SPEC.md §12).
-        globIgnores: ['**/AdminRoutes-*.js'],
+        // Fuentes (woff2) y svg también: sin red, la app sale con Archivo y el icono de Google.
+        globPatterns: ['**/*.{js,css,html,woff2,svg}'],
+        // El panel de admin solo lo usa el staff (docs/SPEC.md §12); la fuente vietnamita no la usa ningún texto.
+        globIgnores: ['**/AdminRoutes-*.js', '**/*vietnamese*.woff2'],
         manifestTransforms: [requireAppShell],
         // Avisos push: muestra la notificación y abre la pantalla al pulsarla (public/push-sw.js).
         importScripts: ['push-sw.js'],
