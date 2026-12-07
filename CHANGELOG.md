@@ -10,6 +10,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.26.1] - 2026-12-07
+
+### Cambiado
+- **Primera carga más ligera:** Sentry va en su propio archivo y se descarga cuando la página ya ha cargado (`lazy-sentry.js`); los errores de React de antes se guardan en cola y se envían al llegar. El JS inicial baja de unos 380 KB a 228 KB comprimidos, y el LCP en 4G lenta con CPU ×4, de 3,9 s a 3,0 s. Sin `VITE_SENTRY_DSN`, Sentry no se descarga nunca.
+
 ## [0.26.0] - 2026-12-07
 
 Lista de lanzamiento antes de Vercel.

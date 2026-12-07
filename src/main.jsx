@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/react'
 import { inject } from '@vercel/analytics'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -6,19 +5,33 @@ import { BrowserRouter } from 'react-router'
 import './index.css'
 import { useCases } from './infrastructure/composition'
 import { initAnalytics } from './infrastructure/observability/analytics'
-import { initSentry } from './infrastructure/observability/sentry'
+import { createLazySentry } from './infrastructure/observability/lazy-sentry'
 import App from './infrastructure/ui/App'
 import { AuthProvider } from './infrastructure/ui/auth/AuthProvider'
 import { UseCasesContext } from './infrastructure/ui/use-cases-context'
 
-initSentry({ Sentry, dsn: import.meta.env.VITE_SENTRY_DSN, dev: import.meta.env.DEV })
+const dsn = import.meta.env.VITE_SENTRY_DSN
+const pageLoaded = new Promise((resolve) =>
+  document.readyState === 'complete' ? resolve() : window.addEventListener('load', resolve, { once: true }),
+)
+// Sentry va en su propio archivo y se descarga al terminar de cargar la página; sin DSN, nunca.
+const sentry = createLazySentry(async () => {
+  if (!dsn) throw new Error('Sentry apagado: sin VITE_SENTRY_DSN')
+  await pageLoaded
+  const [Sentry, { initSentry }] = await Promise.all([
+    import('@sentry/react'),
+    import('./infrastructure/observability/sentry'),
+  ])
+  initSentry({ Sentry, dsn, dev: import.meta.env.DEV })
+  return Sentry
+})
 initAnalytics({ inject, enabled: import.meta.env.VITE_VERCEL_ANALYTICS })
 
-// Errores de render de React 19: llegan a Sentry sin envolver App en un ErrorBoundary.
+// Errores de render de React 19: llegan a Sentry sin envolver App en un ErrorBoundary (en cola hasta que cargue).
 createRoot(document.getElementById('root'), {
-  onUncaughtError: Sentry.reactErrorHandler(),
-  onCaughtError: Sentry.reactErrorHandler(),
-  onRecoverableError: Sentry.reactErrorHandler(),
+  onUncaughtError: sentry.reactErrorHandler(),
+  onCaughtError: sentry.reactErrorHandler(),
+  onRecoverableError: sentry.reactErrorHandler(),
 }).render(
   <StrictMode>
     <UseCasesContext.Provider value={useCases}>
