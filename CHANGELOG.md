@@ -12,6 +12,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.22.4] - 2026-12-07
+
+### Cambiado
+- Login: al registrarse con correo, el «revisa tu correo» ya no sale en rojo como un error. La tarjeta cambia por un aviso con un sobre azul, el correo al que se envió el enlace, una pista para mirar en spam y el botón «Ir a entrar». Los errores de verdad siguen en rojo.
+
 ## [0.22.3] - 2026-12-06
 
 > Las versiones 0.21.3 y 0.22.0 aparecen dos veces: salieron a la vez en dos ramas (hardening por un lado; escudo y test end-to-end por otro) y se juntaron aquí.

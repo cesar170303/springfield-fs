@@ -75,7 +75,7 @@ describe('Login', () => {
     expect(useCases.signInWithPassword).not.toHaveBeenCalled()
   })
 
-  it('muestra el mensaje que devuelve el registro (confirmar correo o error)', async () => {
+  it('si hay que confirmar el correo, lo dice como aviso (no como error) y deja volver a entrar', async () => {
     renderLogin({
       signUp: vi.fn().mockResolvedValue({
         status: 'confirmation-required',
@@ -84,10 +84,29 @@ describe('Login', () => {
     })
 
     await userEvent.click(screen.getByRole('button', { name: '¿No tienes cuenta? Regístrate' }))
+    await fillForm('nuevo@example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+
+    const notice = await screen.findByRole('status')
+    expect(notice).toHaveTextContent('Revisa tu correo')
+    expect(notice).toHaveTextContent('nuevo@example.com')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ir a entrar' }))
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('un error del registro sigue saliendo como alerta', async () => {
+    renderLogin({
+      signUp: vi.fn().mockResolvedValue({ status: 'error', message: 'No se pudo crear la cuenta.' }),
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: '¿No tienes cuenta? Regístrate' }))
     await fillForm()
     await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Revisa tu correo para confirmar la cuenta.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo crear la cuenta.')
   })
 
   // jsdom nunca marca un campo como demasiado corto (no distingue a una persona de un script), así que se
