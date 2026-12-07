@@ -57,6 +57,24 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
   })
 
+  it('la página de privacidad se ve sin sesión, con el correo del equipo', () => {
+    renderApp({}, '/privacidad')
+
+    expect(screen.getByRole('heading', { name: 'Privacidad', level: 1 })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'springfieldfs.app@gmail.com' })[0]).toHaveAttribute(
+      'href',
+      'mailto:springfieldfs.app@gmail.com',
+    )
+    expect(screen.queryByRole('button', { name: 'Entrar' })).not.toBeInTheDocument()
+  })
+
+  it('la página de privacidad también se ve con sesión', () => {
+    renderApp({ user: { id: 'u1' }, role: 'player' }, '/privacidad')
+
+    expect(screen.getByRole('heading', { name: 'Privacidad', level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Volver/ })).toHaveAttribute('href', '/')
+  })
+
   it('con sesión, enseña la plantilla', async () => {
     renderApp({ user: { email: 'jugador@example.com' }, role: 'player' })
 

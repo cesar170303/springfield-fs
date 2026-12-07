@@ -251,4 +251,10 @@ describe('Login con Turnstile', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo cargar la comprobación anti-robots')
   })
+
+  it('enlaza la página de privacidad', () => {
+    renderLogin()
+
+    expect(screen.getByRole('link', { name: 'Privacidad' })).toHaveAttribute('href', '/privacidad')
+  })
 })

@@ -10,6 +10,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.25.0] - 2026-12-07
+
+### Añadido
+- **Página de privacidad** (`/privacidad`, RGPD), enlazada desde el login y visible con o sin sesión: responsable y correo del equipo, qué datos se guardan y para qué, servicios que los tratan (Supabase en Fráncfort, Vercel, Sentry en la UE, Cloudflare Turnstile, Google), sin cookies propias, cuánto tiempo y derechos (con la AEPD).
+
 ## [0.24.2] - 2026-12-07
 
 ### Corregido

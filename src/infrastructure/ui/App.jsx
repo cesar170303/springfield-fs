@@ -6,6 +6,7 @@ import BottomNav from './components/BottomNav'
 import FixturesScreen from './components/FixturesScreen'
 import Icon from './components/Icon'
 import Login from './components/Login'
+import PrivacyScreen from './components/PrivacyScreen'
 import NotFound from './components/NotFound'
 import PlayerScreen from './components/PlayerScreen'
 import PushToggle from './components/PushToggle'
@@ -64,7 +65,11 @@ function AppShell({ onSignOut, staff }) {
 
 function App() {
   const { user, role, loading, signOut } = useAuth()
+  const { pathname } = useLocation()
   const staff = isStaff(role)
+
+  // Pública (RGPD): se lee antes de entrar, sin esperar a la sesión.
+  if (pathname === '/privacidad') return <PrivacyScreen />
 
   if (loading) {
     return <main className="grid min-h-dvh place-items-center text-text-muted">Cargando…</main>

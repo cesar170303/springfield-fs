@@ -173,6 +173,10 @@ export default function Login() {
             >
               {mode === 'signin' ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Entra'}
             </button>
+            {/* <a> y no <Link>: el login se pinta fuera del router en los tests, y es una página aparte. */}
+            <a href="/privacidad" className="type-small text-center text-text-muted underline hover:text-text">
+              Privacidad
+            </a>
           </div>
         </form>
       )}
