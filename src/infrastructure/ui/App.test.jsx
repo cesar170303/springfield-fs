@@ -57,10 +57,10 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
   })
 
-  it('la página de privacidad se ve sin sesión, con el correo del equipo', () => {
+  it('la página de privacidad se ve sin sesión, con el correo del equipo', async () => {
     renderApp({}, '/privacidad')
 
-    expect(screen.getByRole('heading', { name: 'Privacidad', level: 1 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Privacidad', level: 1 })).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'springfieldfs.app@gmail.com' })[0]).toHaveAttribute(
       'href',
       'mailto:springfieldfs.app@gmail.com',
@@ -68,18 +68,18 @@ describe('App', () => {
     expect(screen.queryByRole('button', { name: 'Entrar' })).not.toBeInTheDocument()
   })
 
-  it('los términos se ven sin sesión y enlazan la privacidad', () => {
+  it('los términos se ven sin sesión y enlazan la privacidad', async () => {
     renderApp({}, '/terminos')
 
-    expect(screen.getByRole('heading', { name: 'Términos', level: 1 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Términos', level: 1 })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'política de privacidad' })).toHaveAttribute('href', '/privacidad')
     expect(screen.queryByRole('button', { name: 'Entrar' })).not.toBeInTheDocument()
   })
 
-  it('la página de privacidad también se ve con sesión', () => {
+  it('la página de privacidad también se ve con sesión', async () => {
     renderApp({ user: { id: 'u1' }, role: 'player' }, '/privacidad')
 
-    expect(screen.getByRole('heading', { name: 'Privacidad', level: 1 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Privacidad', level: 1 })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Volver/ })).toHaveAttribute('href', '/')
   })
 

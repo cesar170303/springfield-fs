@@ -10,6 +10,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.26.2] - 2026-12-07
+
+### Cambiado
+- **El login carga antes:** cada pantalla con sesión (plantilla, ficha, partidos, rankings, votación), la privacidad, los términos y el fondo animado del login van en su propio archivo (`React.lazy`), y GSAP con ellos. El JS inicial baja de 235 a 153 KB comprimidos, y el LCP en 4G lenta con CPU ×4, de 3,0 s a 2,45 s.
+
 ## [0.26.1] - 2026-12-07
 
 ### Cambiado

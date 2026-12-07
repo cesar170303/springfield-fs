@@ -3,19 +3,23 @@ import { Outlet, Route, Routes, useLocation } from 'react-router'
 import { isStaff } from '../../domain/user'
 import { useAuth } from './auth/auth-context'
 import BottomNav from './components/BottomNav'
-import FixturesScreen from './components/FixturesScreen'
 import Icon from './components/Icon'
 import Login from './components/Login'
-import PrivacyScreen from './components/PrivacyScreen'
-import TermsScreen from './components/TermsScreen'
 import NotFound from './components/NotFound'
-import PlayerScreen from './components/PlayerScreen'
 import PushToggle from './components/PushToggle'
-import RankingsScreen from './components/RankingsScreen'
-import SquadScreen from './components/SquadScreen'
-import VoteScreen from './components/VoteScreen'
 import { useAsync } from './use-async'
 import { useUseCases } from './use-cases-context'
+
+// Cada pantalla va en su archivo: el login (la primera visita) no descarga las pantallas con sesión ni GSAP.
+const SquadScreen = lazy(() => import('./components/SquadScreen'))
+const PlayerScreen = lazy(() => import('./components/PlayerScreen'))
+const FixturesScreen = lazy(() => import('./components/FixturesScreen'))
+const RankingsScreen = lazy(() => import('./components/RankingsScreen'))
+const VoteScreen = lazy(() => import('./components/VoteScreen'))
+const PrivacyScreen = lazy(() => import('./components/PrivacyScreen'))
+const TermsScreen = lazy(() => import('./components/TermsScreen'))
+
+const loadingScreen = <p className="px-4 py-6 text-center text-text-muted">Cargando…</p>
 
 // El panel se descarga solo al entrar en él. Sin red (o tras un despliegue nuevo) la descarga falla: se dice.
 const AdminRoutes = lazy(() => import('./components/admin/AdminRoutes').catch(() => ({ default: AdminUnavailable })))
@@ -58,7 +62,9 @@ function AppShell({ onSignOut, staff }) {
           Salir
         </button>
       </div>
-      <Outlet context={{ pendingVotes, refreshPendingVotes }} />
+      <Suspense fallback={loadingScreen}>
+        <Outlet context={{ pendingVotes, refreshPendingVotes }} />
+      </Suspense>
       <BottomNav staff={staff} pendingVotes={pendingVotes} />
     </div>
   )
@@ -70,8 +76,15 @@ function App() {
   const staff = isStaff(role)
 
   // Páginas legales públicas: se leen antes de entrar, sin esperar a la sesión.
-  if (pathname === '/privacidad') return <PrivacyScreen />
-  if (pathname === '/terminos') return <TermsScreen />
+  const legal = { '/privacidad': PrivacyScreen, '/terminos': TermsScreen }[pathname]
+  if (legal) {
+    const Legal = legal
+    return (
+      <Suspense fallback={loadingScreen}>
+        <Legal />
+      </Suspense>
+    )
+  }
 
   if (loading) {
     return <main className="grid min-h-dvh place-items-center text-text-muted">Cargando…</main>
@@ -90,7 +103,7 @@ function App() {
           <Route
             path="admin/*"
             element={
-              <Suspense fallback={<p className="px-4 py-6 text-center text-text-muted">Cargando…</p>}>
+              <Suspense fallback={loadingScreen}>
                 <AdminRoutes role={role} userId={user.id} />
               </Suspense>
             }

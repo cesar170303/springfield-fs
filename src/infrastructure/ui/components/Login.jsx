@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useUseCases } from '../use-cases-context'
 import { authRedirectNotice } from '../auth-redirect'
 import Icon from './Icon'
-import StripeField from './StripeField'
 import Turnstile from './Turnstile'
+
+// El fondo animado (y GSAP con él) llega después del formulario, que es lo que se pinta primero.
+const StripeField = lazy(() => import('./StripeField'))
 
 // El mínimo de Auth en la nube (y de supabase/config.toml). Solo al registrarse: hay cuentas de antes con 6 o 7.
 const NEW_PASSWORD_MIN_LENGTH = 8
@@ -66,7 +68,9 @@ export default function Login() {
 
   return (
     <main className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden px-4 py-8">
-      <StripeField />
+      <Suspense fallback={null}>
+        <StripeField />
+      </Suspense>
       {sentTo ? (
         <section
           role="status"
