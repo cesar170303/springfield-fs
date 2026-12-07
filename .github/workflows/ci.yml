@@ -25,10 +25,32 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Dependencias que llegan al navegador con una vulnerabilidad conocida alta o crítica: el CI falla.
+      - run: npm audit --audit-level=high --omit=dev
       - run: npm run lint
       # Falla si algún test falla o si la cobertura baja de los umbrales de vitest.config.js
       - run: npm run test:coverage
       - run: npm run build
+
+  # Secretos en los commits nuevos (en un PR, los suyos; en main, los del push). El historial
+  # completo se revisó con gitleaks 8.30.1 el 2026-12-06 (docs/security/2026-12-hardening.md).
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read # la acción lista los commits del PR
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.30.1
+          # Sin comentarios en el PR: así no necesita permiso de escritura.
+          GITLEAKS_ENABLE_COMMENTS: false
 
   database:
     runs-on: ubuntu-latest

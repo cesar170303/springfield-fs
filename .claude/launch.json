@@ -23,6 +23,15 @@
       "port": 5175
     },
     {
+      "name": "turnstile-prueba",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA&& set PORT=5177&& node scripts/dev-local.mjs"
+      ],
+      "port": 5177
+    },
+    {
       "name": "pwa-supabase-local",
       "runtimeExecutable": "node",
       "runtimeArgs": ["scripts/dev-local.mjs", "--pwa"],

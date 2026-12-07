@@ -31,6 +31,26 @@ describe('CompetitionsAdmin', () => {
     expect(screen.getByText('Copa local').closest('li')).toHaveTextContent('Copa')
   })
 
+  it('el nombre no pasa del límite de la base de datos', async () => {
+    renderSection()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Nueva competición' }))
+    expect(screen.getByLabelText('Nombre')).toHaveAttribute('maxlength', '60')
+  })
+
+  it('un nombre solo con espacios no se envía y se explica', async () => {
+    const useCases = renderSection()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Nueva competición' }))
+    await userEvent.type(screen.getByLabelText('Nombre'), '   ')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'El nombre de la competición tiene que tener entre 1 y 60 caracteres.',
+    )
+    expect(useCases.saveCompetition).not.toHaveBeenCalled()
+  })
+
   it('crea una competición, lo confirma y vuelve a cargar la lista', async () => {
     const useCases = renderSection()
 

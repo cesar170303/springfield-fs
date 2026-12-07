@@ -46,20 +46,20 @@ reset role;
 
 -- Jugador de la plantilla
 select pg_temp.act_as(pg_temp.uid('a_user'));
-select lives_ok(format($$ insert into public.votes (match_id, voter_id, rated_id, score) values (%s, %L, %s, 7) $$,
-                       current_setting('t.open'), current_setting('t.a_user'), current_setting('t.b')),
+select lives_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 7) $$,
+                       current_setting('t.open'), current_setting('t.b')),
                 'un jugador vota a un compañero que jugó');
-select throws_ok(format($$ insert into public.votes (match_id, voter_id, rated_id, score) values (%s, %L, %s, 7) $$,
-                        current_setting('t.open'), current_setting('t.a_user'), current_setting('t.a')),
+select throws_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 7) $$,
+                        current_setting('t.open'), current_setting('t.a')),
                  '42501', null, 'nadie se vota a sí mismo');
-select throws_ok(format($$ insert into public.votes (match_id, voter_id, rated_id, score) values (%s, %L, %s, 7) $$,
-                        current_setting('t.open'), current_setting('t.a_user'), current_setting('t.c')),
+select throws_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 7) $$,
+                        current_setting('t.open'), current_setting('t.c')),
                  '42501', null, 'no se vota a quien no jugó ningún minuto');
-select throws_ok(format($$ insert into public.votes (match_id, voter_id, rated_id, score) values (%s, %L, %s, 7) $$,
-                        current_setting('t.closed'), current_setting('t.a_user'), current_setting('t.b')),
+select throws_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 7) $$,
+                        current_setting('t.closed'), current_setting('t.b')),
                  '42501', null, 'no se vota con la votación cerrada (7 días)');
-select throws_ok(format($$ insert into public.votes (match_id, voter_id, rated_id, score) values (%s, %L, %s, 7) $$,
-                        current_setting('t.unplayed'), current_setting('t.a_user'), current_setting('t.b')),
+select throws_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 7) $$,
+                        current_setting('t.unplayed'), current_setting('t.b')),
                  '42501', null, 'no se vota un partido que no está terminado');
 select throws_ok(format($$ insert into public.votes (match_id, voter_id, rated_id, score) values (%s, %L, %s, 7) $$,
                         current_setting('t.open'), current_setting('t.guest'), current_setting('t.d')),
@@ -74,8 +74,8 @@ select throws_ok(format($$ insert into public.votes (match_id, voter_id, rated_i
                            on conflict (match_id, voter_id, rated_id) do update set score = excluded.score $$,
                         current_setting('t.open'), current_setting('t.a_user'), current_setting('t.b')),
                  '42501', null, 'un voto no se cambia con upsert');
-select throws_ok(format($$ insert into public.votes (match_id, voter_id, rated_id, score) values (%s, %L, %s, 9) $$,
-                        current_setting('t.open'), current_setting('t.a_user'), current_setting('t.b')),
+select throws_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 9) $$,
+                        current_setting('t.open'), current_setting('t.b')),
                  '23505', null, 'no se puede votar dos veces al mismo compañero');
 reset role;
 select results_eq(format('select score from public.votes where match_id = %s and rated_id = %s', current_setting('t.open'), current_setting('t.b')),
@@ -83,30 +83,30 @@ select results_eq(format('select score from public.votes where match_id = %s and
 
 -- Quién no vota
 select pg_temp.act_as(pg_temp.uid('viewer'));
-select throws_ok(format($$ insert into public.votes (match_id, voter_id, rated_id, score) values (%s, %L, %s, 7) $$,
-                        current_setting('t.open'), current_setting('t.viewer'), current_setting('t.b')),
+select throws_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 7) $$,
+                        current_setting('t.open'), current_setting('t.b')),
                  '42501', null, 'un viewer no elegido no vota');
 reset role;
 select pg_temp.act_as(pg_temp.uid('guest_other'));
-select throws_ok(format($$ insert into public.votes (match_id, voter_id, rated_id, score) values (%s, %L, %s, 7) $$,
-                        current_setting('t.open'), current_setting('t.guest_other'), current_setting('t.b')),
+select throws_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 7) $$,
+                        current_setting('t.open'), current_setting('t.b')),
                  '42501', null, 'un viewer elegido en otra temporada no vota en esta');
 reset role;
 select pg_temp.act_as(pg_temp.uid('admin'));
-select throws_ok(format($$ insert into public.votes (match_id, voter_id, rated_id, score) values (%s, %L, %s, 7) $$,
-                        current_setting('t.open'), current_setting('t.admin'), current_setting('t.b')),
+select throws_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 7) $$,
+                        current_setting('t.open'), current_setting('t.b')),
                  '42501', null, 'un admin sin ficha ni permiso de votante no vota');
 reset role;
 select pg_temp.act_as(pg_temp.uid('d_user'));
-select throws_ok(format($$ insert into public.votes (match_id, voter_id, rated_id, score) values (%s, %L, %s, 7) $$,
-                        current_setting('t.open'), current_setting('t.d_user'), current_setting('t.b')),
+select throws_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 7) $$,
+                        current_setting('t.open'), current_setting('t.b')),
                  '42501', null, 'un jugador archivado no vota');
 reset role;
 
 -- Viewer elegido: vota como un jugador más.
 select pg_temp.act_as(pg_temp.uid('guest'));
-select lives_ok(format($$ insert into public.votes (match_id, voter_id, rated_id, score) values (%s, %L, %s, 9) $$,
-                       current_setting('t.open'), current_setting('t.guest'), current_setting('t.b')),
+select lives_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 9) $$,
+                       current_setting('t.open'), current_setting('t.b')),
                 'un viewer elegido vota');
 select lives_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 6) $$,
                        current_setting('t.open'), current_setting('t.a')),

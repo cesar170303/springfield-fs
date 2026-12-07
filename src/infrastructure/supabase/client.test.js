@@ -18,6 +18,12 @@ describe('cliente de Supabase', () => {
     expect(typeof supabase.rpc).toBe('function')
   })
 
+  it('usa el flujo PKCE: tras el login con Google vuelve un código de un solo uso, no los tokens en la URL', async () => {
+    const { supabase } = await import('./client')
+
+    expect(supabase.auth.flowType).toBe('pkce')
+  })
+
   it('lanza un error claro si falta la URL', async () => {
     vi.stubEnv('VITE_SUPABASE_URL', '')
 

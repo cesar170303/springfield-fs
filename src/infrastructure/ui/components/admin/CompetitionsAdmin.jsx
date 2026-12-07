@@ -6,6 +6,8 @@ import { useUseCases } from '../../use-cases-context'
 import AdminForm from './AdminForm'
 import EditableSection from './EditableSection'
 import { field, input, textButton } from './styles'
+import { TEXT_LIMITS } from '../../../../domain/text-limits'
+import { checkForm, competitionForm } from '../../../../domain/form-schemas'
 
 /** Competiciones (docs/SPEC.md §12): crear, editar y borrar (sin partidos). */
 export default function CompetitionsAdmin() {
@@ -76,14 +78,17 @@ function CompetitionForm({ competition, onSave, onCancel, onDelete }) {
 
   return (
     <AdminForm
-      onSubmit={() => onSave(values)}
+      onSubmit={() => {
+        checkForm(competitionForm, values)
+        return onSave(values)
+      }}
       onCancel={onCancel}
       onDelete={onDelete}
       deleteQuestion={`¿Borrar ${competition.name}? No se puede deshacer.`}
     >
       <label className={field}>
         Nombre
-        <input type="text" required autoFocus {...bind('name')} />
+        <input type="text" required maxLength={TEXT_LIMITS.competitionName} autoFocus {...bind('name')} />
       </label>
       <label className={field}>
         Tipo

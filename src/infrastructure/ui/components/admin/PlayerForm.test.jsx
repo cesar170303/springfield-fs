@@ -55,6 +55,27 @@ function renderForm(url, overrides = {}) {
 }
 
 describe('PlayerForm', () => {
+  it('ningún texto pasa del límite de la base de datos', () => {
+    renderForm('/admin/jugadores/nuevo')
+
+    expect(screen.getByLabelText('Apodo (opcional)')).toHaveAttribute('maxlength', '30')
+    expect(screen.getByLabelText('Nombre')).toHaveAttribute('maxlength', '60')
+    expect(screen.getByLabelText('Apellidos')).toHaveAttribute('maxlength', '60')
+    expect(screen.getByLabelText('Correo (opcional)')).toHaveAttribute('maxlength', '254')
+  })
+
+  it('un nombre solo con espacios no se envía y se explica', async () => {
+    const useCases = renderForm('/admin/jugadores/nuevo')
+
+    await userEvent.type(screen.getByLabelText('Nombre'), '   ')
+    await userEvent.type(screen.getByLabelText('Apellidos'), 'Pérez')
+    await userEvent.selectOptions(screen.getByLabelText('Posición'), 'Pívot')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('El nombre tiene que tener entre 1 y 60 caracteres.')
+    expect(useCases.savePlayer).not.toHaveBeenCalled()
+  })
+
   it('crea una ficha con correo y vuelve a la lista, que lo anuncia', async () => {
     const useCases = renderForm('/admin/jugadores/nuevo?temporada=2')
 
