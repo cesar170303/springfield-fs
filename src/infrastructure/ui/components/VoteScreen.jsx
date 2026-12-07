@@ -59,7 +59,7 @@ export default function VoteScreen() {
       })
       .catch((e) => {
         say(e.message)
-        setQueue((q) => [...q, item.vote])
+        if (!e.final) setQueue((q) => [...q, item.vote]) // ya votado o cerrada: repetirlo no serviría
       })
       .finally(() => setSending((n) => n - 1))
   }

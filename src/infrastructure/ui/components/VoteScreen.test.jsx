@@ -134,8 +134,24 @@ describe('VoteScreen', () => {
     expect(castVote).not.toHaveBeenCalled()
   })
 
-  it('si falla el envío, lo avisa y el compañero vuelve a la fila', async () => {
-    const castVote = vi.fn().mockRejectedValue(new Error('La votación de este partido ya está cerrada.'))
+  it('si falla el envío por la red, lo avisa y el compañero vuelve a la fila', async () => {
+    const castVote = vi.fn().mockRejectedValue(new Error('No se pudo guardar tu nota. Vuelve a intentarlo.'))
+    const { user } = setup([J5], castVote)
+    await start(user)
+
+    setScore(8)
+    await user.click(screen.getByRole('button', { name: 'Aceptar nota' }))
+    await act(() => vi.advanceTimersByTime(5000))
+
+    expect(await screen.findByText('No se pudo guardar tu nota. Vuelve a intentarlo.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Nano' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Saltar por ahora' }))
+    expect(screen.getByRole('heading', { name: 'Tito' })).toBeInTheDocument()
+  })
+
+  it('si el voto ya existía o la votación cerró, lo avisa y no vuelve a pedirlo', async () => {
+    const closed = Object.assign(new Error('La votación de este partido ya está cerrada.'), { final: true })
+    const castVote = vi.fn().mockRejectedValue(closed)
     const { user } = setup([J5], castVote)
     await start(user)
 
@@ -146,7 +162,8 @@ describe('VoteScreen', () => {
     expect(await screen.findByText('La votación de este partido ya está cerrada.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Nano' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Saltar por ahora' }))
-    expect(screen.getByRole('heading', { name: 'Tito' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Es el último que te falta')
+    expect(screen.queryByRole('heading', { name: 'Tito' })).not.toBeInTheDocument()
   })
 
   it('«Saltar por ahora» lo pasa al final; al último no se le puede saltar', async () => {

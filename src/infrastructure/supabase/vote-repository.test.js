@@ -84,11 +84,20 @@ describe('repositorio de votos de Supabase', () => {
 
   it('castVote explica un voto repetido o una votación ya cerrada', async () => {
     const repeated = setup({ insertResult: { error: { code: '23505', message: 'duplicate key value violates unique constraint "votes_pkey"' } } })
-    await expect(repeated.repository.castVote({ matchId: 3, playerId: 7, score: 8 })).rejects.toThrow('Ya le habías votado')
+    await expect(repeated.repository.castVote({ matchId: 3, playerId: 7, score: 8 })).rejects.toMatchObject({
+      message: expect.stringContaining('Ya le habías votado'),
+      final: true,
+    })
 
     const closed = setup({ insertResult: { error: { code: '42501', message: 'new row violates row-level security policy' } } })
     await expect(closed.repository.castVote({ matchId: 3, playerId: 7, score: 8 })).rejects.toThrow(
       'La votación de este partido ya está cerrada',
     )
+  })
+
+  it('castVote: un fallo que se puede reintentar no es definitivo', async () => {
+    const { repository } = setup({ insertResult: { error: { code: '08006', message: 'connection failure' } } })
+    const error = await repository.castVote({ matchId: 3, playerId: 7, score: 8 }).catch((e) => e)
+    expect(error.final).toBeFalsy()
   })
 })
