@@ -138,7 +138,7 @@ src/
 
 Reglas del proyecto:
 
-- **Los totales nunca se guardan.** Se guardan los datos por partido y se calculan con las RPC `get_squad_stats`, `get_player_rating_timeline` y `get_season_mvps`.
+- **Los totales nunca se guardan.** Se guardan los datos por partido y se calculan con las RPC `get_squad_stats`, `get_player_rating_timeline`, `get_season_mvps`, `get_player_match_log` y `get_rankings`.
 - **La seguridad la garantiza RLS** en la base de datos, no el frontend.
 - **Cambios de esquema:** siempre con una migración nueva en `supabase/migrations/`; nunca se edita una ya aplicada.
 - **TDD:** toda feature, cambio de comportamiento o arreglo empieza con un test que falla.
