@@ -18,8 +18,11 @@ export function createSupabaseVoteRepository(client) {
       const { error } = await client.from('votes').insert({ match_id: matchId, rated_id: playerId, score })
       if (!error) return
       // 42501: RLS lo rechaza; con la pantalla al día, casi siempre porque la votación acaba de cerrarse.
-      if (error.code === '42501') throw new Error('La votación de este partido ya está cerrada.')
-      throw readableError(error, 'No se pudo guardar tu nota. Vuelve a intentarlo.')
+      if (error.code === '42501') throw Object.assign(new Error('La votación de este partido ya está cerrada.'), { final: true })
+      // final: reintentar nunca valdrá (ya votado o cerrada); la pantalla no vuelve a pedir ese voto.
+      throw Object.assign(readableError(error, 'No se pudo guardar tu nota. Vuelve a intentarlo.'), {
+        final: error.code === '23505',
+      })
     },
   }
 }

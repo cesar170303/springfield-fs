@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useUseCases } from '../use-cases-context'
 import { authRedirectNotice } from '../auth-redirect'
 import Icon from './Icon'
-import StripeField from './StripeField'
 import Turnstile from './Turnstile'
+
+// El fondo animado (y GSAP con él) llega después del formulario, que es lo que se pinta primero.
+const StripeField = lazy(() => import('./StripeField'))
 
 // El mínimo de Auth en la nube (y de supabase/config.toml). Solo al registrarse: hay cuentas de antes con 6 o 7.
 const NEW_PASSWORD_MIN_LENGTH = 8
@@ -66,7 +68,9 @@ export default function Login() {
 
   return (
     <main className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden px-4 py-8">
-      <StripeField />
+      <Suspense fallback={null}>
+        <StripeField />
+      </Suspense>
       {sentTo ? (
         <section
           role="status"
@@ -100,7 +104,7 @@ export default function Login() {
           className="flex w-full max-w-sm flex-col items-center gap-4 rounded-3xl bg-linear-to-r from-text/10 to-surface p-8 shadow-2xl backdrop-blur-sm"
         >
           <img
-            src="/pwa-512x512.png"
+            src="/pwa-192x192.png"
             alt="Escudo Springfield FS"
             width="48"
             height="48"
@@ -173,6 +177,15 @@ export default function Login() {
             >
               {mode === 'signin' ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Entra'}
             </button>
+            {/* <a> y no <Link>: el login se pinta fuera del router en los tests, y es una página aparte. */}
+            <p className="type-small flex justify-center gap-4 text-text-muted">
+              <a href="/privacidad" className="underline hover:text-text">
+                Privacidad
+              </a>
+              <a href="/terminos" className="underline hover:text-text">
+                Términos
+              </a>
+            </p>
           </div>
         </form>
       )}

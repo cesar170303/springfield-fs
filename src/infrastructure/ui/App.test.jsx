@@ -57,6 +57,32 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
   })
 
+  it('la página de privacidad se ve sin sesión, con el correo del equipo', async () => {
+    renderApp({}, '/privacidad')
+
+    expect(await screen.findByRole('heading', { name: 'Privacidad', level: 1 })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'springfieldfs.app@gmail.com' })[0]).toHaveAttribute(
+      'href',
+      'mailto:springfieldfs.app@gmail.com',
+    )
+    expect(screen.queryByRole('button', { name: 'Entrar' })).not.toBeInTheDocument()
+  })
+
+  it('los términos se ven sin sesión y enlazan la privacidad', async () => {
+    renderApp({}, '/terminos')
+
+    expect(await screen.findByRole('heading', { name: 'Términos', level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'política de privacidad' })).toHaveAttribute('href', '/privacidad')
+    expect(screen.queryByRole('button', { name: 'Entrar' })).not.toBeInTheDocument()
+  })
+
+  it('la página de privacidad también se ve con sesión', async () => {
+    renderApp({ user: { id: 'u1' }, role: 'player' }, '/privacidad')
+
+    expect(await screen.findByRole('heading', { name: 'Privacidad', level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Volver/ })).toHaveAttribute('href', '/')
+  })
+
   it('con sesión, enseña la plantilla', async () => {
     renderApp({ user: { email: 'jugador@example.com' }, role: 'player' })
 
@@ -117,11 +143,13 @@ describe('App', () => {
     expect(await screen.findByText('Aún no hay ninguna temporada.')).toBeInTheDocument()
   })
 
-  it('una dirección que no existe lo dice y enlaza a la plantilla', async () => {
+  it('una dirección que no existe enseña el 404 y lleva al inicio o a los partidos', async () => {
     renderApp({ user: { email: 'jugador@example.com' }, role: 'player' }, '/no-existe')
 
-    expect(await screen.findByRole('heading', { name: 'Esta página no existe' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Ir a la plantilla' })).toHaveAttribute('href', '/')
+    expect(await screen.findByRole('heading', { name: 'Esta página no existe' })).toHaveTextContent('404')
+    expect(screen.getByText(/se ha movido o no existe/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Ver partidos' })).toHaveAttribute('href', '/partidos')
   })
 
   it.each(['admin', 'superadmin'])('un %s ve «Admin» en la barra y entra en el panel', async (role) => {

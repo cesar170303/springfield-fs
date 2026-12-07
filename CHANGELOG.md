@@ -8,9 +8,46 @@ Registro de lo que se hace en cada feature y de los fallos detectados. Formato b
 
 Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a «Corregido» de la versión correspondiente.
 
-- Sin red, la app abre con la letra de reserva y sin el icono de Google: el service worker no precarga las fuentes (`woff2`) ni los `svg` (Workbox solo incluye `js`, `css` y `html` por defecto).
-- Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
+
+## [0.26.2] - 2026-12-07
+
+### Cambiado
+- **El login carga antes:** cada pantalla con sesión (plantilla, ficha, partidos, rankings, votación), la privacidad, los términos y el fondo animado del login van en su propio archivo (`React.lazy`), y GSAP con ellos. El JS inicial baja de 235 a 153 KB comprimidos, y el LCP en 4G lenta con CPU ×4, de 3,0 s a 2,45 s.
+
+## [0.26.1] - 2026-12-07
+
+### Cambiado
+- **Primera carga más ligera:** Sentry va en su propio archivo y se descarga cuando la página ya ha cargado (`lazy-sentry.js`); los errores de React de antes se guardan en cola y se envían al llegar. El JS inicial baja de unos 380 KB a 228 KB comprimidos, y el LCP en 4G lenta con CPU ×4, de 3,9 s a 3,0 s. Sin `VITE_SENTRY_DSN`, Sentry no se descarga nunca.
+
+## [0.26.0] - 2026-12-07
+
+Lista de lanzamiento antes de Vercel.
+
+### Añadido
+- **Términos** (`/terminos`), públicos como la privacidad y enlazados desde el login. Las dos páginas comparten marco (`LegalPage`).
+- **Página 404 nueva** (diseño de referencia «not-found-2», rehecho en JS con los tokens): «404» enorme que se desvanece, texto y dos botones, «Ir al inicio» y «Ver partidos».
+- **Metas y previsualización:** título y descripción para buscadores, Open Graph y tarjeta de X con `og-image.jpg` (1200×630). La URL de la imagen sale del dominio de producción de Vercel (`VERCEL_PROJECT_PRODUCTION_URL`) o de `VITE_SITE_URL`.
+- **robots.txt y sitemap.xml** generados en el build (`scripts/seo-files.mjs`): Google solo ve el inicio, la privacidad y los términos; lo que pide sesión queda fuera.
+- **Vercel Web Analytics** (`@vercel/analytics`), solo en Vercel: cuenta visitas sin cookies ni IP, así que sigue sin hacer falta banner. La privacidad lo dice.
+
+### Cambiado
+- El escudo del login usa el icono de 192 px (14 KB) en lugar del de 512 (70 KB).
+
+## [0.25.0] - 2026-12-07
+
+### Añadido
+- **Página de privacidad** (`/privacidad`, RGPD), enlazada desde el login y visible con o sin sesión: responsable y correo del equipo, qué datos se guardan y para qué, servicios que los tratan (Supabase en Fráncfort, Vercel, Sentry en la UE, Cloudflare Turnstile, Google), sin cookies propias, cuánto tiempo y derechos (con la AEPD).
+
+## [0.24.7] - 2026-12-07
+
+### Corregido
+- Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, lo avisa y la tarjeta ya no vuelve a la fila. Si falla por otra cosa (sin conexión), vuelve como antes para reintentarlo.
+
+## [0.24.6] - 2026-12-07
+
+### Corregido
+- Sin red, la app ya abre con su letra (Archivo) y el icono de Google: el service worker precarga también las fuentes `woff2` y los `svg` (la fuente vietnamita no, porque ningún texto la usa).
 
 ## [0.24.5] - 2026-12-07
 
