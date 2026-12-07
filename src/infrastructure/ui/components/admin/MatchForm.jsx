@@ -3,6 +3,8 @@ import { canHaveResult, nextRound } from '../../../../domain/match'
 import { fromLocalParts, nextSunday, timeOptions, toLocalDay, toLocalTime } from '../../match-format'
 import AdminForm from './AdminForm'
 import { field, input } from './styles'
+import { TEXT_LIMITS } from '../../../../domain/text-limits'
+import { checkForm, matchForm } from '../../../../domain/form-schemas'
 
 const asText = (value) => (value === null || value === undefined ? '' : String(value))
 const chip = 'min-h-11 rounded-full border border-border px-4 type-small'
@@ -47,6 +49,7 @@ export default function MatchForm({ match, competitions, matches, defaultTime = 
   return (
     <AdminForm
       onSubmit={() => {
+        checkForm(matchForm, values)
         const { day, time, ...rest } = values
         return onSave({ ...rest, date: fromLocalParts(day, time) })
       }}
@@ -70,7 +73,7 @@ export default function MatchForm({ match, competitions, matches, defaultTime = 
       </div>
       <label className={field}>
         Rival
-        <input type="text" required autoComplete="off" {...bind('opponent')} />
+        <input type="text" required maxLength={TEXT_LIMITS.opponent} autoComplete="off" {...bind('opponent')} />
       </label>
       <div className="grid grid-cols-[8rem_1fr] gap-3">
         <label className={field}>
@@ -86,7 +89,7 @@ export default function MatchForm({ match, competitions, matches, defaultTime = 
         </label>
         <label className={field}>
           Pabellón (opcional)
-          <input type="text" maxLength={120} autoComplete="off" {...bind('venue')} />
+          <input type="text" maxLength={TEXT_LIMITS.venue} autoComplete="off" {...bind('venue')} />
         </label>
       </div>
       <div className="grid grid-cols-[1fr_7rem] gap-3">

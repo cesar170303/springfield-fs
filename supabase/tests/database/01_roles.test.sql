@@ -11,8 +11,8 @@ select set_config('t.super', pg_temp.create_user('super01@example.com', 'superad
 
 -- Visitante sin sesión: no ve nada ni puede llamar a las RPC.
 select pg_temp.act_as_anon();
-select is_empty($$ select 1 from public.seasons $$, 'anónimo no ve temporadas');
-select is_empty($$ select 1 from public.profiles $$, 'anónimo no ve perfiles');
+select throws_ok($$ select 1 from public.seasons $$, '42501', null, 'anónimo no ve temporadas');
+select throws_ok($$ select 1 from public.profiles $$, '42501', null, 'anónimo no ve perfiles');
 select throws_ok($$ select * from public.get_squad_stats(1, null) $$, '42501', null, 'anónimo no puede llamar a get_squad_stats');
 reset role;
 

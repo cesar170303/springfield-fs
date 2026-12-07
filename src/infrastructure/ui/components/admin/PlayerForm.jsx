@@ -10,6 +10,8 @@ import ConfirmButton from './ConfirmButton'
 import LoadError from './LoadError'
 import PhotoField from './PhotoField'
 import { field, input, secondaryButton } from './styles'
+import { TEXT_LIMITS } from '../../../../domain/text-limits'
+import { checkForm, playerForm } from '../../../../domain/form-schemas'
 
 const PLAYERS = { to: '/admin/jugadores', label: 'Jugadores', name: 'Volver a jugadores' }
 const EMPTY = { firstName: '', lastName: '', nickname: '', email: '', position: '', status: 'available' }
@@ -106,22 +108,28 @@ function PlayerFields({ player, onSave, onCancel }) {
   })
 
   return (
-    <AdminForm onSubmit={() => onSave(values)} onCancel={onCancel}>
+    <AdminForm
+      onSubmit={() => {
+        checkForm(playerForm, values)
+        return onSave(values)
+      }}
+      onCancel={onCancel}
+    >
       <label className={field}>
         Apodo (opcional)
-        <input type="text" autoComplete="off" {...bind('nickname')} />
+        <input type="text" maxLength={TEXT_LIMITS.nickname} autoComplete="off" {...bind('nickname')} />
       </label>
       <label className={field}>
         Nombre
-        <input type="text" required autoComplete="off" {...bind('firstName')} />
+        <input type="text" required maxLength={TEXT_LIMITS.firstName} autoComplete="off" {...bind('firstName')} />
       </label>
       <label className={field}>
         Apellidos
-        <input type="text" required autoComplete="off" {...bind('lastName')} />
+        <input type="text" required maxLength={TEXT_LIMITS.lastName} autoComplete="off" {...bind('lastName')} />
       </label>
       <label className={field}>
         Correo (opcional)
-        <input type="email" autoComplete="off" {...bind('email')} />
+        <input type="email" maxLength={TEXT_LIMITS.email} autoComplete="off" {...bind('email')} />
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className={field}>

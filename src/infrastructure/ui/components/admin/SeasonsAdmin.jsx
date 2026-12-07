@@ -6,6 +6,8 @@ import { useUseCases } from '../../use-cases-context'
 import AdminForm from './AdminForm'
 import EditableSection from './EditableSection'
 import { field, input, textButton } from './styles'
+import { TEXT_LIMITS } from '../../../../domain/text-limits'
+import { checkForm, seasonForm } from '../../../../domain/form-schemas'
 
 /** Temporadas (docs/SPEC.md §12): crear, editar, borrar (sin partidos) y marcar la actual. */
 export default function SeasonsAdmin() {
@@ -85,14 +87,17 @@ function SeasonForm({ season, onSave, onCancel, onDelete }) {
 
   return (
     <AdminForm
-      onSubmit={() => onSave(id ? { id, ...values } : values)}
+      onSubmit={() => {
+        checkForm(seasonForm, values)
+        return onSave(id ? { id, ...values } : values)
+      }}
       onCancel={onCancel}
       onDelete={onDelete}
       deleteQuestion={`¿Borrar ${season.name}? Se borran también su plantilla y sus votantes. No se puede deshacer.`}
     >
       <label className={field}>
         Nombre
-        <input type="text" placeholder="2026/27" autoFocus {...bind('name')} />
+        <input type="text" placeholder="2026/27" maxLength={TEXT_LIMITS.seasonName} autoFocus {...bind('name')} />
       </label>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <label className={field}>

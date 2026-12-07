@@ -10,7 +10,54 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Sin red, la app abre con la letra de reserva y sin el icono de Google: el service worker no precarga las fuentes (`woff2`) ni los `svg` (Workbox solo incluye `js`, `css` y `html` por defecto).
 - Votación: si un voto no se puede guardar porque ya existía (votaste a ese compañero desde otro dispositivo) o porque la votación acaba de cerrarse, la tarjeta vuelve a la fila y se puede repetir sin fin. No se pierde ni se duplica ningún voto; se sale yendo a otra pantalla.
-- Acceso: el resto de errores de Auth (credenciales incorrectas, cuenta ya registrada, sin conexión) se muestran en inglés, tal como los devuelve Supabase.
+- Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
+
+## [0.24.5] - 2026-12-07
+
+> Del 0.23.1 al 0.24.5 es el hardening de seguridad: se hizo a la vez que Sentry (0.23.0) y en su rama se llamaba 0.21.3–0.22.5 (los commits llevan esos números). Se renumeró al juntarlas.
+
+### Corregido
+- Login: un fallo del servidor de Supabase (por ejemplo, que el correo de confirmación no se pueda enviar) ya no dice «Sin conexión», sino «El servidor no ha podido completarlo». «Sin conexión» queda solo para cuando de verdad no hay red.
+
+## [0.24.4] - 2026-12-07
+
+### Cambiado
+- Login: al registrarse con correo, el «revisa tu correo» ya no sale en rojo como un error. La tarjeta cambia por un aviso con un sobre azul, el correo al que se envió el enlace, una pista para mirar en spam y el botón «Ir a entrar». Los errores de verdad siguen en rojo.
+
+## [0.24.3] - 2026-12-06
+
+### Corregido
+- Al registrarse, el campo de contraseña no deja pasar de 72 caracteres, el máximo de Supabase Auth. Con más, Supabase rechazaba el registro y la app solo decía «No se pudo completar».
+
+## [0.24.2] - 2026-12-06
+
+### Seguridad
+- **Hardening, fase 5 (cabeceras y dependencias)** (`docs/security/2026-12-hardening.md`): el CI falla si una dependencia que llega al navegador tiene una vulnerabilidad conocida alta o crítica (`npm audit --audit-level=high --omit=dev`). La CSP pasa a modo prueba (Report-Only) para la primera preview de Vercel: así se ve en la consola qué bloquearía sin romper el login, el captcha ni los avisos; `X-Frame-Options: DENY` sigue impidiendo que metan la app en un iframe.
+
+## [0.24.1] - 2026-12-06
+
+### Seguridad
+- **Hardening, fase 4 (datos que entran)** (`docs/security/2026-12-hardening.md`, migración `20261206130000_text_limits`): la base de datos rechaza textos vacíos o demasiado largos en fichas (nombre y apellidos 60, apodo 30, correo 254), rival (80), competición (60) y temporada (20), aunque se llame a la API sin pasar por el panel. El nombre que llega al registrarse se recorta a 100. Los formularios del panel tienen esos mismos límites y, con zod, avisan en español antes de enviar (un texto solo de espacios ya no se guarda). Test de que un apodo con HTML se enseña como texto.
+
+## [0.24.0] - 2026-12-06
+
+### Seguridad
+- **Hardening, fase 3 (sesión y abuso)** (`docs/security/2026-12-hardening.md`):
+  - **PKCE:** el login con Google y los enlaces de correo vuelven con un código de un solo uso, no con los tokens en la URL. Si alguien confirma el correo en otro navegador, el login le dice «Correo confirmado. Entra con tu contraseña»; un enlace caducado también se explica. El código o el error se borran de la URL.
+  - **Cloudflare Turnstile** en registro y entrar con contraseña (no afecta a Google): casi siempre invisible; cada token sirve para un intento. Se activa con `VITE_TURNSTILE_SITE_KEY`; sin ella (local y tests) no hay captcha. CSP con `challenges.cloudflare.com` en `script-src` y `frame-src`.
+
+### Corregido
+- Acceso: los errores de Auth ya no salen en inglés. Cada uno tiene su frase (credenciales, correo sin confirmar, demasiados intentos, captcha, sin conexión) y el resto, una genérica; el registro no confirma si un correo ya existe.
+
+## [0.23.2] - 2026-12-06
+
+### Seguridad
+- **Hardening, fase 2 (permisos de la base de datos)** (`docs/security/2026-12-hardening.md`, migración `20261206120000_least_privilege`): sin sesión (`anon`) no hay ningún permiso en `public`, y las tablas y funciones que se creen después nacen cerradas. Las cuentas solo tienen las operaciones que usa alguna política: nadie crea ni borra perfiles desde la API ni edita votantes. Permisos por columna: al votar solo se mandan partido, compañero y nota (`voter_id` lo pone la base de datos), el superadmin solo cambia el rol de un perfil y `added_by` no se puede falsear. Las funciones de trigger de `public` ya no se pueden llamar como RPC. Las competiciones del panel mandan solo nombre y tipo. Revisión adversarial contra el Supabase local: ningún ataque funcionó.
+
+## [0.23.1] - 2026-12-06
+
+### Seguridad
+- **Hardening, fase 1 (claves y secretos)** (`docs/security/2026-12-hardening.md`): el CI pasa gitleaks a los commits de cada PR y de cada push a `main` (job `secrets`, acción fijada por SHA). Todo el historial revisado con gitleaks: sin fugas. El build no lleva ninguna clave secreta. `.env.example` pide la clave publishable (`sb_publishable_…`): las legacy dejan de funcionar a final de 2026.
 
 ## [0.23.0] - 2026-12-07
 

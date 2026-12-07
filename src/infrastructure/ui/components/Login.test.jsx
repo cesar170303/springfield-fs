@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Login from './Login'
@@ -26,6 +26,15 @@ async function fillForm(email = 'jugador@example.com', password = 'secreto123') 
 }
 
 describe('Login', () => {
+  it('al volver de confirmar el correo en otro navegador, avisa y limpia la URL', () => {
+    window.history.replaceState(null, '', '/?code=abc')
+
+    renderLogin()
+
+    expect(screen.getByRole('status')).toHaveTextContent('Correo confirmado. Entra con tu contraseña.')
+    expect(window.location.search).toBe('')
+  })
+
   it('inicia sesión con el correo y la contraseña escritos', async () => {
     const useCases = renderLogin()
 
@@ -66,7 +75,7 @@ describe('Login', () => {
     expect(useCases.signInWithPassword).not.toHaveBeenCalled()
   })
 
-  it('muestra el mensaje que devuelve el registro (confirmar correo o error)', async () => {
+  it('si hay que confirmar el correo, lo dice como aviso (no como error) y deja volver a entrar', async () => {
     renderLogin({
       signUp: vi.fn().mockResolvedValue({
         status: 'confirmation-required',
@@ -75,10 +84,29 @@ describe('Login', () => {
     })
 
     await userEvent.click(screen.getByRole('button', { name: '¿No tienes cuenta? Regístrate' }))
+    await fillForm('nuevo@example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+
+    const notice = await screen.findByRole('status')
+    expect(notice).toHaveTextContent('Revisa tu correo')
+    expect(notice).toHaveTextContent('nuevo@example.com')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ir a entrar' }))
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('un error del registro sigue saliendo como alerta', async () => {
+    renderLogin({
+      signUp: vi.fn().mockResolvedValue({ status: 'error', message: 'No se pudo crear la cuenta.' }),
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: '¿No tienes cuenta? Regístrate' }))
     await fillForm()
     await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Revisa tu correo para confirmar la cuenta.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo crear la cuenta.')
   })
 
   // jsdom nunca marca un campo como demasiado corto (no distingue a una persona de un script), así que se
@@ -89,6 +117,15 @@ describe('Login', () => {
     await userEvent.click(screen.getByRole('button', { name: '¿No tienes cuenta? Regístrate' }))
 
     expect(screen.getByPlaceholderText('Contraseña')).toHaveAttribute('minlength', '8')
+  })
+
+  // Supabase Auth rechaza las de más de 72 (límite de bcrypt) con un error genérico: el campo no deja escribir más.
+  it('al registrarse no deja escribir una contraseña de más de 72 caracteres, el máximo de Auth', async () => {
+    renderLogin()
+
+    await userEvent.click(screen.getByRole('button', { name: '¿No tienes cuenta? Regístrate' }))
+
+    expect(screen.getByPlaceholderText('Contraseña')).toHaveAttribute('maxlength', '72')
   })
 
   it('al entrar no limita la longitud: hay cuentas de antes con contraseñas de 6 o 7 caracteres', () => {
@@ -111,5 +148,107 @@ describe('Login', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Continuar con Google' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('provider is not enabled')
+  })
+})
+
+// Turnstile falso: `render` da un token al momento, como cuando Cloudflare no necesita preguntar nada.
+function fakeTurnstile() {
+  let n = 0
+  const turnstile = {
+    render: vi.fn((_el, options) => {
+      n += 1
+      options.callback(`token-${n}`)
+      return `widget-${n}`
+    }),
+    remove: vi.fn(),
+  }
+  vi.stubGlobal('turnstile', turnstile)
+  vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'site-key')
+  return turnstile
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
+
+describe('Login con Turnstile', () => {
+  it('sin clave de Turnstile (local y tests) no pinta el widget ni manda token', async () => {
+    const useCases = renderLogin()
+
+    await fillForm()
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    expect(screen.queryByTestId('turnstile')).not.toBeInTheDocument()
+    expect(useCases.signInWithPassword).toHaveBeenCalledWith({ email: 'jugador@example.com', password: 'secreto123' })
+  })
+
+  it('al entrar manda el token del captcha', async () => {
+    const turnstile = fakeTurnstile()
+    const useCases = renderLogin()
+
+    await fillForm()
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    expect(turnstile.render).toHaveBeenCalledWith(
+      screen.getByTestId('turnstile'),
+      expect.objectContaining({ sitekey: 'site-key' }),
+    )
+    expect(useCases.signInWithPassword).toHaveBeenCalledWith({
+      email: 'jugador@example.com',
+      password: 'secreto123',
+      captchaToken: 'token-1',
+    })
+  })
+
+  it('al registrarse manda el token del captcha', async () => {
+    fakeTurnstile()
+    const useCases = renderLogin()
+
+    await userEvent.click(screen.getByRole('button', { name: '¿No tienes cuenta? Regístrate' }))
+    await fillForm('nuevo@example.com', 'secreto123')
+    await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+
+    expect(useCases.signUp).toHaveBeenCalledWith(
+      expect.objectContaining({ captchaToken: expect.stringMatching(/^token-/) }),
+    )
+  })
+
+  it('cada token se usa una vez: tras enviar, pide otro', async () => {
+    const turnstile = fakeTurnstile()
+    const useCases = renderLogin({
+      signInWithPassword: vi.fn().mockResolvedValue({ error: 'Correo o contraseña incorrectos.' }),
+    })
+
+    await fillForm()
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    await screen.findByRole('alert')
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    expect(turnstile.remove).toHaveBeenCalledWith('widget-1')
+    expect(useCases.signInWithPassword).toHaveBeenLastCalledWith(expect.objectContaining({ captchaToken: 'token-2' }))
+  })
+
+  it('sin token todavía no envía y lo explica', async () => {
+    const turnstile = fakeTurnstile()
+    turnstile.render.mockImplementation(() => 'widget-1') // Cloudflare aún no ha respondido
+    const useCases = renderLogin()
+
+    await fillForm()
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    expect(useCases.signInWithPassword).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert')).toHaveTextContent('Comprobando que no eres un robot')
+  })
+
+  it('si Cloudflare da error, lo dice y no deja el botón esperando', async () => {
+    const turnstile = fakeTurnstile()
+    turnstile.render.mockImplementation((_el, options) => {
+      options['error-callback']('110200')
+      return 'widget-1'
+    })
+    renderLogin()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo cargar la comprobación anti-robots')
   })
 })

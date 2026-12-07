@@ -99,12 +99,14 @@ describe('repositorio de temporadas del panel', () => {
     ])
   })
 
-  it('crea y edita competiciones', async () => {
+  it('crea y edita competiciones, mandando solo nombre y tipo', async () => {
     const { calls, repository } = setup()
     const data = { name: 'Amistosos', type: 'friendly' }
+    // Un campo de más (p. ej. el id del formulario) no llega a la base de datos.
+    const form = { ...data, id: 99 }
 
-    await repository.createCompetition(data)
-    await repository.updateCompetition(3, data)
+    await repository.createCompetition(form)
+    await repository.updateCompetition(3, form)
 
     expect(calls).toEqual([
       [
