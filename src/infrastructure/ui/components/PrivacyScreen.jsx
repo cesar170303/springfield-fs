@@ -1,35 +1,12 @@
-import { Link } from 'react-router'
-import PageTitle from './PageTitle'
-
-const CONTACT = 'springfieldfs.app@gmail.com'
-
-const Mail = () => (
-  <a href={`mailto:${CONTACT}`} className="text-accent-text underline">
-    {CONTACT}
-  </a>
-)
-
-function Section({ title, children }) {
-  return (
-    <section className="flex flex-col gap-2">
-      <h2 className="type-title">{title}</h2>
-      <div className="type-body flex flex-col gap-2 text-text-muted">{children}</div>
-    </section>
-  )
-}
+import LegalPage, { ContactEmail, Section } from './LegalPage'
 
 /** Política de privacidad (RGPD). Pública: se ve con y sin sesión, y la enlaza el login. */
 export default function PrivacyScreen() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6">
-      <div className="flex flex-col gap-1">
-        <PageTitle>Privacidad</PageTitle>
-        <p className="type-small text-text-muted">Última actualización: 7 de diciembre de 2026</p>
-      </div>
-
+    <LegalPage title="Privacidad">
       <Section title="Quién es el responsable">
         <p>
-          Springfield FS, equipo de fútbol sala de Torrejón de Ardoz. Contacto: <Mail />
+          Springfield FS, equipo de fútbol sala de Torrejón de Ardoz. Contacto: <ContactEmail />
         </p>
       </Section>
 
@@ -58,7 +35,7 @@ export default function PrivacyScreen() {
         <p>Estos servicios tratan los datos por encargo nuestro:</p>
         <ul className="flex list-disc flex-col gap-1 pl-5">
           <li>Supabase: base de datos, cuentas y fotos (servidores en Fráncfort, UE).</li>
-          <li>Vercel: aloja la web.</li>
+          <li>Vercel: aloja la web y cuenta las visitas de forma anónima, sin cookies (Web Analytics).</li>
           <li>Sentry: informes de errores (servidores en la UE).</li>
           <li>Cloudflare Turnstile: comprueba que no eres un bot al entrar o registrarte.</li>
           <li>Google: solo si eliges «Continuar con Google».</li>
@@ -67,8 +44,8 @@ export default function PrivacyScreen() {
 
       <Section title="Cookies">
         <p>
-          No usamos cookies propias ni analítica. La sesión se guarda en tu navegador (almacenamiento local) y es
-          necesaria para entrar.
+          No usamos cookies. Las visitas se cuentan sin cookies y sin guardar tu IP, así que no hace falta pedirte
+          permiso. La sesión se guarda en tu navegador (almacenamiento local) y es necesaria para entrar.
         </p>
       </Section>
 
@@ -82,14 +59,10 @@ export default function PrivacyScreen() {
       <Section title="Tus derechos">
         <p>
           Puedes pedir acceso, rectificación, supresión, oposición, limitación o portabilidad de tus datos escribiendo a{' '}
-          <Mail />. Si crees que no te atendemos bien, puedes reclamar ante la Agencia Española de Protección de Datos
-          (aepd.es).
+          <ContactEmail />. Si crees que no te atendemos bien, puedes reclamar ante la Agencia Española de Protección de
+          Datos (aepd.es).
         </p>
       </Section>
-
-      <Link to="/" className="type-small self-start text-accent-text underline">
-        ← Volver
-      </Link>
-    </main>
+    </LegalPage>
   )
 }

@@ -10,6 +10,20 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.26.0] - 2026-12-07
+
+Lista de lanzamiento antes de Vercel.
+
+### Añadido
+- **Términos** (`/terminos`), públicos como la privacidad y enlazados desde el login. Las dos páginas comparten marco (`LegalPage`).
+- **Página 404 nueva** (diseño de referencia «not-found-2», rehecho en JS con los tokens): «404» enorme que se desvanece, texto y dos botones, «Ir al inicio» y «Ver partidos».
+- **Metas y previsualización:** título y descripción para buscadores, Open Graph y tarjeta de X con `og-image.jpg` (1200×630). La URL de la imagen sale del dominio de producción de Vercel (`VERCEL_PROJECT_PRODUCTION_URL`) o de `VITE_SITE_URL`.
+- **robots.txt y sitemap.xml** generados en el build (`scripts/seo-files.mjs`): Google solo ve el inicio, la privacidad y los términos; lo que pide sesión queda fuera.
+- **Vercel Web Analytics** (`@vercel/analytics`), solo en Vercel: cuenta visitas sin cookies ni IP, así que sigue sin hacer falta banner. La privacidad lo dice.
+
+### Cambiado
+- El escudo del login usa el icono de 192 px (14 KB) en lugar del de 512 (70 KB).
+
 ## [0.25.0] - 2026-12-07
 
 ### Añadido
