@@ -10,6 +10,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.27.0] - 2026-12-08
+
+### Añadido
+- **Partidos cargados tarde con votación:** la temporada ya empezó, así que los partidos jugados se cargarán después de desplegar. Si un partido se termina cuando ya pasaron 7 días desde su fecha, la votación dura 7 días desde que se termina (antes no había votación). La fecha de cierre la guarda la base de datos (`matches.voting_closes_at`, migración `20261208120000_late_voting`, test `20_late_voting`) y la usan la votación, las medias, los avisos push y la ficha. «Terminar partido» siempre abre la votación.
+
 ## [0.26.2] - 2026-12-07
 
 ### Cambiado

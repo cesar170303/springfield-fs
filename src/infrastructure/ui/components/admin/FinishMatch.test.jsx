@@ -55,13 +55,13 @@ describe('FinishMatch', () => {
     expect(onDone).toHaveBeenCalledWith('Partido terminado. La votación está abierta hasta el 2 dic 18:30.')
   })
 
-  it('si ya pasaron 7 días, dice que no habrá votación', async () => {
+  it('cargado tarde (pasaron más de 7 días): la votación dura 7 días desde ahora', async () => {
     const { onDone } = renderFinish({ match: { ...PLAYED, date: new Date(2026, 10, 15, 18, 30) } })
 
-    expect(await screen.findByText('Ya no habrá votación: pasaron más de 7 días desde el partido.')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Terminar partido' }))
+    expect(await screen.findByText('La votación estará abierta hasta el 3 dic 12:00.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Terminar y abrir la votación' }))
     await userEvent.click(screen.getByRole('button', { name: 'Sí, terminar' }))
-    expect(onDone).toHaveBeenCalledWith('Partido terminado.')
+    expect(onDone).toHaveBeenCalledWith('Partido terminado. La votación está abierta hasta el 3 dic 12:00.')
   })
 
   it('explica lo que falta y no deja terminar', async () => {

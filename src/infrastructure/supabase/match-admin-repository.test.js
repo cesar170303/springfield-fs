@@ -38,6 +38,7 @@ const ROW = {
   goals_against: 2,
   is_finished: false,
   mvp_override_player_id: null,
+  voting_closes_at: null,
   match_squad: [{ count: 8 }],
 }
 const DATA = {
@@ -64,7 +65,8 @@ const FAILED = { data: null, error: { code: '', message: 'TypeError: Failed to f
 
 describe('repositorio de partidos del panel', () => {
   it('da los partidos de una temporada, con la fecha como Date', async () => {
-    const { calls, repository } = setup({ data: [ROW], error: null })
+    const closedRow = { ...ROW, id: 4, is_finished: true, voting_closes_at: '2026-11-29T17:30:00+00:00' }
+    const { calls, repository } = setup({ data: [ROW, closedRow], error: null })
 
     expect(await repository.getMatches(2)).toEqual([
       {
@@ -80,7 +82,9 @@ describe('repositorio de partidos del panel', () => {
         isFinished: false,
         calledCount: 8,
         mvpPlayerId: null,
+        votingClosesAt: null,
       },
+      expect.objectContaining({ id: 4, isFinished: true, votingClosesAt: new Date('2026-11-29T17:30:00Z') }),
     ])
     expect(calls).toEqual([
       [
@@ -90,7 +94,7 @@ describe('repositorio de partidos del panel', () => {
         [
           'select',
           'id, competition_id, round, match_date, opponent, venue, is_home, goals_for, goals_against, is_finished, ' +
-            'mvp_override_player_id, ' +
+            'mvp_override_player_id, voting_closes_at, ' +
             'match_squad!match_squad_match_id_fkey(count)',
         ],
         ['eq', 'season_id', 2],

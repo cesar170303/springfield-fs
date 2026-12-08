@@ -40,10 +40,7 @@ export default function FinishMatch({ match, seasonId, onDone, version = 0 }) {
   }
 
   const blockers = data ? finishBlockers({ ...match, playersWithMinutes: data.players.length }) : []
-  const voting = votingAfterFinish(match.date)
-  const votingText = voting.open
-    ? `La votación estará abierta hasta el ${formatDateTime(voting.closesAt)}.`
-    : 'Ya no habrá votación: pasaron más de 7 días desde el partido.'
+  const closesAt = formatDateTime(votingAfterFinish(match.date))
   const missing = data ? missingGoals(match.goalsFor, data.goals.length) : 0
 
   return (
@@ -66,18 +63,14 @@ export default function FinishMatch({ match, seasonId, onDone, version = 0 }) {
       {data && blockers.length === 0 && (
         <>
           {missing > 0 && <p className="type-small text-accent-text">{missingGoalsText(missing)}</p>}
-          <p className="type-small text-text-muted">{votingText}</p>
+          <p className="type-small text-text-muted">La votación estará abierta hasta el {closesAt}.</p>
           <ConfirmButton
-            label={voting.open ? 'Terminar y abrir la votación' : 'Terminar partido'}
+            label="Terminar y abrir la votación"
             question="¿Terminar el partido? Sus cifras entran en la plantilla."
             confirmLabel="Sí, terminar"
             onConfirm={async () => {
               await finishMatch(match.id)
-              onDone(
-                voting.open
-                  ? `Partido terminado. La votación está abierta hasta el ${formatDateTime(voting.closesAt)}.`
-                  : 'Partido terminado.',
-              )
+              onDone(`Partido terminado. La votación está abierta hasta el ${closesAt}.`)
             }}
             className={primaryButton}
           />

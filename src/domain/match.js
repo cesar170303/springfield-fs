@@ -16,17 +16,16 @@ export const matchLabel = (competitionType, round) => `${LABEL_PREFIX[competitio
 
 const VOTING_DAYS = 7
 
-/** La votación de un partido se cierra 7 días después de su fecha (§6). */
+/** La votación dura 7 días (§6): desde la fecha del partido o, si se termina tarde, desde que se termina. */
 export const votingClosesAt = (date) => new Date(date.getTime() + VOTING_DAYS * 24 * 60 * 60 * 1000)
 
 /**
  * Estado de un partido en el panel: 'upcoming' (por jugar), 'unfinished' (jugado y sin terminar), 'voting' (terminado,
  * con la votación abierta hasta `closesAt`), 'closed' (votación cerrada) o 'mvpTie' (cerrada, con un empate en la
- * mejor media que el admin aún no ha resuelto).
+ * mejor media que el admin aún no ha resuelto). La fecha de cierre la guarda la base de datos en el partido.
  */
-export function matchState({ date, isFinished, mvpTiePending = false }, now = new Date()) {
+export function matchState({ date, isFinished, votingClosesAt: closesAt, mvpTiePending = false }, now = new Date()) {
   if (!isFinished) return { key: date > now ? 'upcoming' : 'unfinished' }
-  const closesAt = votingClosesAt(date)
   if (closesAt > now) return { key: 'voting', closesAt }
   return { key: mvpTiePending ? 'mvpTie' : 'closed' }
 }
@@ -92,8 +91,11 @@ export function finishBlockers({ date, goalsFor, playersWithMinutes }, now = new
   return blockers
 }
 
-/** Al terminar el partido: hasta cuándo estará abierta la votación (7 días desde el partido) o si ya no habrá. */
+/**
+ * Si se termina ahora, hasta cuándo estará abierta la votación: 7 días desde el partido o, si ya pasaron (partido
+ * cargado tarde), 7 días desde ahora. Misma regla que el trigger `set_voting_closes_at` de la base de datos.
+ */
 export function votingAfterFinish(date, now = new Date()) {
   const closesAt = votingClosesAt(date)
-  return closesAt > now ? { open: true, closesAt } : { open: false }
+  return closesAt > now ? closesAt : votingClosesAt(now)
 }
