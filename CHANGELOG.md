@@ -10,6 +10,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.27.1] - 2026-12-08
+
+### Corregido
+- **Pantalla negra tras un despliegue:** con la app abierta durante un despliegue nuevo, abrir una pantalla que aún no se había cargado (p. ej. «Partidos») pedía su archivo con el nombre antiguo, que ya no existe, y la app se quedaba en negro hasta pulsar F5. Ahora la página se recarga sola una vez (`vite:preloadError`, `browser/stale-chunk-reload.js`); si vuelve a fallar en menos de 10 s, no insiste, para no entrar en bucle. Visto en la primera preview de Vercel.
+
 ## [0.27.0] - 2026-12-08
 
 ### Añadido
