@@ -48,7 +48,11 @@ describe('votingClosesAt', () => {
 
 describe('matchState', () => {
   const now = new Date('2026-11-26T12:00:00Z')
-  const match = (date, isFinished = false) => ({ date: new Date(date), isFinished })
+  const match = (date, isFinished = false) => ({
+    date: new Date(date),
+    isFinished,
+    votingClosesAt: isFinished ? votingClosesAt(new Date(date)) : null,
+  })
 
   it('sin terminar: por jugar si aún no ha llegado su fecha; por terminar si ya pasó', () => {
     expect(matchState(match('2026-11-29T17:30:00Z'), now)).toEqual({ key: 'upcoming' })
@@ -63,12 +67,18 @@ describe('matchState', () => {
     expect(matchState(match('2026-11-15T17:30:00Z', true), now)).toEqual({ key: 'closed' })
   })
 
+  it('la fecha de cierre es la que guarda el partido (uno atrasado vota 7 días desde que se terminó)', () => {
+    const late = { ...match('2026-11-01T17:30:00Z', true), votingClosesAt: new Date('2026-12-01T10:00:00Z') }
+
+    expect(matchState(late, now)).toEqual({ key: 'voting', closesAt: new Date('2026-12-01T10:00:00Z') })
+  })
+
   it('con la votación cerrada y un empate en cabeza sin resolver, «Empate de MVP»', () => {
     const tied = { ...match('2026-11-15T17:30:00Z', true), mvpTiePending: true }
 
     expect(matchState(tied, now)).toEqual({ key: 'mvpTie' })
     // Con la votación abierta no se sabe si hay empate (las medias aún no se ven).
-    expect(matchState({ ...tied, date: new Date('2026-11-22T17:30:00Z') }, now).key).toBe('voting')
+    expect(matchState({ ...tied, votingClosesAt: new Date('2026-11-29T17:30:00Z') }, now).key).toBe('voting')
   })
 })
 
@@ -186,10 +196,10 @@ describe('terminar el partido', () => {
   })
 
   it('al terminar, la votación queda abierta hasta 7 días después del partido', () => {
-    expect(votingAfterFinish(played.date, now)).toEqual({ open: true, closesAt: new Date('2026-12-02T17:30:00Z') })
+    expect(votingAfterFinish(played.date, now)).toEqual(new Date('2026-12-02T17:30:00Z'))
   })
 
-  it('si ya pasaron 7 días, no habrá votación', () => {
-    expect(votingAfterFinish(new Date('2026-11-15T17:30:00Z'), now)).toEqual({ open: false })
+  it('si ya pasaron 7 días (partido cargado tarde), la votación dura 7 días desde ahora', () => {
+    expect(votingAfterFinish(new Date('2026-11-15T17:30:00Z'), now)).toEqual(votingClosesAt(now))
   })
 })

@@ -31,8 +31,18 @@ const LIST = {
     match(8, 'J8', new Date(2026, 11, 6, 18, 30), { calledCount: 3 }),
     match(7, 'J7', new Date(2026, 10, 29, 18, 30)),
     match(6, 'J6', new Date(2026, 10, 22, 18, 30), { goalsFor: 4, goalsAgainst: 2 }),
-    match(5, 'J5', new Date(2026, 10, 20, 18, 30), { goalsFor: 3, goalsAgainst: 2, isFinished: true }),
-    match(4, 'Copa J1', new Date(2026, 10, 8, 18, 30), { goalsFor: 1, goalsAgainst: 4, isFinished: true }),
+    match(5, 'J5', new Date(2026, 10, 20, 18, 30), {
+      goalsFor: 3,
+      goalsAgainst: 2,
+      isFinished: true,
+      votingClosesAt: new Date(2026, 10, 27, 18, 30),
+    }),
+    match(4, 'Copa J1', new Date(2026, 10, 8, 18, 30), {
+      goalsFor: 1,
+      goalsAgainst: 4,
+      isFinished: true,
+      votingClosesAt: new Date(2026, 10, 15, 18, 30),
+    }),
   ],
 }
 

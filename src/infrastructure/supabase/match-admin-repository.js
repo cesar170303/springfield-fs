@@ -5,7 +5,7 @@ import { toAdminMatch } from './mappers'
 // hay otro camino (a través de `votes`) y sin nombre PostgREST no sabe cuál usar (PGRST201).
 const COLUMNS =
   'id, competition_id, round, match_date, opponent, venue, is_home, goals_for, goals_against, is_finished, ' +
-  'mvp_override_player_id, match_squad!match_squad_match_id_fkey(count)'
+  'mvp_override_player_id, voting_closes_at, match_squad!match_squad_match_id_fkey(count)'
 
 const toRow = ({ competitionId, round, date, opponent, venue, isHome, goalsFor, goalsAgainst }) => ({
   competition_id: competitionId,
