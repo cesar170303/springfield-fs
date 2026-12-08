@@ -13,6 +13,8 @@ select pg_temp.keep('x', pg_temp.create_player(pg_temp.id('s1'), 'X13', 11)::tex
 -- En la segunda temporada siguen A y B (con otro dorsal); X ya no.
 insert into public.player_seasons (season_id, player_id, shirt_number)
 values (pg_temp.id('s2'), pg_temp.id('a'), 10), (pg_temp.id('s2'), pg_temp.id('b'), 4);
+-- Un viewer votante que no vota: si no, m4 se cerraría al votar B (cierre anticipado).
+insert into public.season_voters (season_id, user_id) values (pg_temp.id('s2'), pg_temp.create_user('viewer13@example.com'));
 
 -- Temporada A, liga (cerrada): 3-0. A marca 2 (B asiste uno), X ve amarilla. Notas: A 8 y 9 → 8,5 (MVP); B 6; X 7.
 select pg_temp.keep('m1', pg_temp.create_match(pg_temp.id('s1'), pg_temp.id('league'), 1, now() - interval '400 days', 3, 0, true)::text);

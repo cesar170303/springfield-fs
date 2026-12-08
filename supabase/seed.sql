@@ -84,7 +84,8 @@ join public.matches m         on m.id = ms.match_id and m.is_finished
 join public.player_seasons ps on ps.season_id = m.season_id
 join public.players voter     on voter.id = ps.player_id
 where ms.minutes > 0
-  and ps.player_id <> ms.player_id;
+  and ps.player_id <> ms.player_id
+  and not (m.id = 6 and voter.id = 8);  -- a Rubén le falta J5: si votaran todos, se cerraría ya
 
 -- Recolocar las secuencias tras insertar ids a mano
 select setval(pg_get_serial_sequence('public.seasons', 'id'),      (select max(id) from public.seasons));

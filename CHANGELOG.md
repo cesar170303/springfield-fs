@@ -10,6 +10,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.28.0] - 2026-12-08
+
+### Añadido
+- **Cierre anticipado de la votación:** en cuanto todos los votantes de la temporada (plantilla no archivada con cuenta y viewers elegidos) han votado a todos los que jugaron, la votación del partido se cierra en ese momento y salen las medias, el MVP y el aviso «Votación cerrada». Si falta alguno, cierra en su fecha. Trigger `votes_close_when_complete` (migración `20261208130000_early_close`, test `21_early_close`). El seed deja a un votante sin votar J5 para que siga abierta.
+
 ## [0.27.1] - 2026-12-08
 
 ### Corregido
