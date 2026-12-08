@@ -3,6 +3,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import './index.css'
+import { reloadOnStaleChunk } from './infrastructure/browser/stale-chunk-reload'
 import { useCases } from './infrastructure/composition'
 import { initAnalytics } from './infrastructure/observability/analytics'
 import { createLazySentry } from './infrastructure/observability/lazy-sentry'
@@ -26,6 +27,7 @@ const sentry = createLazySentry(async () => {
   return Sentry
 })
 initAnalytics({ inject, enabled: import.meta.env.VITE_VERCEL_ANALYTICS })
+reloadOnStaleChunk({ window, storage: sessionStorage })
 
 // Errores de render de React 19: llegan a Sentry sin envolver App en un ErrorBoundary (en cola hasta que cargue).
 createRoot(document.getElementById('root'), {
