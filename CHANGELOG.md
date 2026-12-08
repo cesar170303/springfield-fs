@@ -15,6 +15,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 ### Añadido
 - **Cierre anticipado de la votación:** en cuanto todos los votantes de la temporada (plantilla no archivada con cuenta y viewers elegidos) han votado a todos los que jugaron, la votación del partido se cierra en ese momento y salen las medias, el MVP y el aviso «Votación cerrada». Si falta alguno, cierra en su fecha. Trigger `votes_close_when_complete` (migración `20261208130000_early_close`, test `21_early_close`). El seed deja a un votante sin votar J5 para que siga abierta.
 
+## [0.27.1] - 2026-12-08
+
+### Corregido
+- **Pantalla negra tras un despliegue:** con la app abierta durante un despliegue nuevo, abrir una pantalla que aún no se había cargado (p. ej. «Partidos») pedía su archivo con el nombre antiguo, que ya no existe, y la app se quedaba en negro hasta pulsar F5. Ahora la página se recarga sola una vez (`vite:preloadError`, `browser/stale-chunk-reload.js`); si vuelve a fallar en menos de 10 s, no insiste, para no entrar en bucle. Visto en la primera preview de Vercel.
+
 ## [0.27.0] - 2026-12-08
 
 ### Añadido
