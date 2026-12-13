@@ -41,7 +41,7 @@ describe('FinishMatch', () => {
     expect(
       within(section).getByText('Falta 1 gol por asignar. Si fue en propia puerta del rival, déjalo así.'),
     ).toBeInTheDocument()
-    expect(within(section).getByText('La votación estará abierta hasta el 2 dic 18:30.')).toBeInTheDocument()
+    expect(within(section).getByText('La votación estará abierta hasta el 29 nov 12:00.')).toBeInTheDocument()
     expect(within(section).getByRole('button', { name: 'Terminar y abrir la votación' })).toBeInTheDocument()
   })
 
@@ -52,16 +52,16 @@ describe('FinishMatch', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sí, terminar' }))
 
     expect(useCases.finishMatch).toHaveBeenCalledWith(6)
-    expect(onDone).toHaveBeenCalledWith('Partido terminado. La votación está abierta hasta el 2 dic 18:30.')
+    expect(onDone).toHaveBeenCalledWith('Partido terminado. La votación está abierta hasta el 29 nov 12:00.')
   })
 
-  it('cargado tarde (pasaron más de 7 días): la votación dura 7 días desde ahora', async () => {
+  it('cargado tarde: la votación también dura 3 días desde ahora', async () => {
     const { onDone } = renderFinish({ match: { ...PLAYED, date: new Date(2026, 10, 15, 18, 30) } })
 
-    expect(await screen.findByText('La votación estará abierta hasta el 3 dic 12:00.')).toBeInTheDocument()
+    expect(await screen.findByText('La votación estará abierta hasta el 29 nov 12:00.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Terminar y abrir la votación' }))
     await userEvent.click(screen.getByRole('button', { name: 'Sí, terminar' }))
-    expect(onDone).toHaveBeenCalledWith('Partido terminado. La votación está abierta hasta el 3 dic 12:00.')
+    expect(onDone).toHaveBeenCalledWith('Partido terminado. La votación está abierta hasta el 29 nov 12:00.')
   })
 
   it('explica lo que falta y no deja terminar', async () => {

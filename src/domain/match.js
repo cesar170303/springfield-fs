@@ -14,9 +14,9 @@ const LABEL_PREFIX = { league: 'J', cup: 'Copa J', friendly: 'Amistoso J' }
 /** Etiqueta del partido, igual que la que calcula la base de datos para la gráfica: J5, Copa J2, Amistoso J1. */
 export const matchLabel = (competitionType, round) => `${LABEL_PREFIX[competitionType]}${round}`
 
-const VOTING_DAYS = 7
+const VOTING_DAYS = 3
 
-/** La votación dura 7 días (§6): desde la fecha del partido o, si se termina tarde, desde que se termina. */
+/** La votación dura 3 días (§6) desde que se termina el partido. */
 export const votingClosesAt = (date) => new Date(date.getTime() + VOTING_DAYS * 24 * 60 * 60 * 1000)
 
 /**
@@ -91,11 +91,5 @@ export function finishBlockers({ date, goalsFor, playersWithMinutes }, now = new
   return blockers
 }
 
-/**
- * Si se termina ahora, hasta cuándo estará abierta la votación: 7 días desde el partido o, si ya pasaron (partido
- * cargado tarde), 7 días desde ahora. Misma regla que el trigger `set_voting_closes_at` de la base de datos.
- */
-export function votingAfterFinish(date, now = new Date()) {
-  const closesAt = votingClosesAt(date)
-  return closesAt > now ? closesAt : votingClosesAt(now)
-}
+/** Si se termina ahora, hasta cuándo estará abierta la votación. Misma regla que el trigger `set_voting_closes_at`. */
+export const votingAfterFinish = (now = new Date()) => votingClosesAt(now)

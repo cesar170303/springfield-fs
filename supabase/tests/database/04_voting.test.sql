@@ -115,7 +115,7 @@ select is((select count(*)::int from public.votes), 2, 'el viewer votante solo v
 reset role;
 
 -- Su voto pesa igual en la media.
-update public.matches set match_date = now() - interval '8 days' where id = pg_temp.id('open');
+update public.matches set voting_closes_at = now() - interval '1 minute' where id = pg_temp.id('open');  -- se cierra
 select pg_temp.act_as(pg_temp.uid('a_user'));
 select is((select r.rating from public.get_player_rating_timeline(current_setting('t.b')::bigint, current_setting('t.season')::bigint) r
            where r.match_id = current_setting('t.open')::bigint), 8.00,

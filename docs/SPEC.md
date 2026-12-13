@@ -93,7 +93,7 @@ Decidida el 2026-11-22 (ADR-0004): React Router con URLs reales (el «atrás» d
 - **Votan los jugadores de la plantilla de esa temporada** (vinculados a una ficha activa y no archivada).
 - **Viewers votantes:** el superadmin y los admins pueden elegir, **por temporada**, qué viewers votan (aficionados que van siempre a los partidos). Su voto **pesa igual** que el de un jugador y es igual de anónimo. Un viewer no elegido no vota.
 - Solo se puede votar a quien **jugó al menos 1 minuto**. **Sin autovoto**.
-- La votación está abierta **7 días desde la fecha del partido** (valor fijo). **Partidos cargados tarde** (decidido el 2026-12-08, para la temporada ya empezada): si un partido se termina cuando ya pasaron esos 7 días, la votación dura 7 días desde que se termina. La fecha de cierre la calcula la base de datos y se guarda en `matches.voting_closes_at`. **Cierre anticipado** (decidido el 2026-12-08): en cuanto todos los votantes de la temporada han votado a todos los que jugaron, la votación se cierra en ese momento.
+- La votación está abierta **3 días desde que el admin termina el partido** (valor fijo; decidido el 2026-12-13, antes eran 7 días desde la fecha del partido). Da igual cuándo se jugara: un partido cargado tarde también vota 3 días desde que se termina, y corregir la fecha del partido no mueve el cierre. Al cambiar la regla, las votaciones abiertas se recortaron a 3 días. La fecha de cierre la calcula la base de datos y se guarda en `matches.voting_closes_at`. **Cierre anticipado** (decidido el 2026-12-08): en cuanto todos los votantes de la temporada han votado a todos los que jugaron, la votación se cierra en ese momento.
 - **Cada voto es definitivo:** una vez emitido no se puede cambiar ni borrar (para evitar amiguismos). Se puede votar a unos compañeros un día y al resto otro, mientras la votación siga abierta.
 - Las **medias solo se muestran cuando la votación está cerrada**. Así nadie puede deducir el voto de otro viendo cómo cambia la media.
 - **MVP** = mejor media del partido. Si hay empate, el admin lo resuelve (`mvp_override_player_id`).
@@ -126,7 +126,7 @@ Decidida el 2026-11-20 con un prototipo interactivo y retocada el 2026-11-27 sob
   - El gesto no empieza sobre la barra ni sobre los botones, para no confundir mover la nota con deslizar la tarjeta.
   - Los botones hacen lo mismo, para quien no use gestos.
 - **Progreso:** «3 de 8» y una marca por cada tarjeta.
-- **Al terminar:** «Has votado a todos», cuándo se publican las medias (al cerrarse la votación, 7 días desde el partido) y tus notas, que solo ves tú.
+- **Al terminar:** «Has votado a todos», cuándo se publican las medias (al cerrarse la votación, 3 días desde que se termina el partido) y tus notas, que solo ves tú.
 - **Si sales a medias,** los que faltan siguen pendientes mientras la votación esté abierta.
 - **Si falla el envío,** se avisa y el compañero vuelve a la fila: nada cuenta como votado sin la confirmación de la base de datos.
 
@@ -344,7 +344,7 @@ Decidido el 2026-11-22. Pensado para el móvil, a pie de pista. El diseño visua
 - **Convocatoria,** de la plantilla: por convocado, minutos, amarilla y roja.
 - **Goles:** goleador con minutos, tipo y asistente opcional (nunca en penaltis). **Penaltis fallados:** jugador y tipo. Un gol mal apuntado se borra y se apunta otra vez.
 - **El marcador manda:** puede haber menos goles apuntados que goles a favor (un gol en propia puerta del rival no se apunta). La app avisa de los que faltan, pero deja terminar.
-- **Terminar** pide resultado, que el partido ya se haya jugado y alguien con minutos. Dice hasta cuándo estará abierta la votación (7 días desde el partido o, si ya pasaron, desde que se termina).
+- **Terminar** pide resultado, que el partido ya se haya jugado y alguien con minutos. Dice hasta cuándo estará abierta la votación (3 días desde que se termina).
 - **Reabrir,** solo si nadie ha votado.
 - **Con votos, se corrige sin tocar votos:** se pueden corregir resultado, minutos, goles, tarjetas, rival, jornada y competición; lo que afecta a los votos lo impide la base de datos (§9). La fecha se puede corregir, salvo que eso reabra una votación cerrada (las medias ya se vieron y se perdería el anonimato).
 - **Desempate de MVP:** con la votación cerrada y empate en la mejor media, el admin elige entre los empatados y puede cambiar su elección.

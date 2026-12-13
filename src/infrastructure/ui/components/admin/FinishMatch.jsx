@@ -40,7 +40,7 @@ export default function FinishMatch({ match, seasonId, onDone, version = 0 }) {
   }
 
   const blockers = data ? finishBlockers({ ...match, playersWithMinutes: data.players.length }) : []
-  const closesAt = formatDateTime(votingAfterFinish(match.date))
+  const closesAt = formatDateTime(votingAfterFinish())
   const missing = data ? missingGoals(match.goalsFor, data.goals.length) : 0
 
   return (

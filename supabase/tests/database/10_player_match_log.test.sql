@@ -66,8 +66,8 @@ select results_eq($$ select rating, is_mvp from a_log order by match_date $$,
                   $$ values (8.50, true), (7.00, false), (null::numeric, false) $$,
                   'nota y MVP solo de las votaciones cerradas: con la votación abierta no se ve el voto que ya hay');
 select is((select voting_closes_at from a_log where label = 'J2'),
-          (select match_date + interval '7 days' from public.matches where id = pg_temp.id('m3')),
-          'la votación cierra 7 días después del partido');
+          (select match_date + interval '3 days' from public.matches where id = pg_temp.id('m3')),
+          'la votación cierra 3 días después (insertado ya terminado)');
 select results_eq($$ select label from a_cup $$, array['Copa J1'], 'filtro por competición');
 select results_eq($$ select goals_conceded from gk_log order by match_date $$, array[1, 0, 2, 1],
                   'al portero, los goles encajados de cada partido');
