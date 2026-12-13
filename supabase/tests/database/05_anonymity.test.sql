@@ -48,8 +48,8 @@ select is_empty(format('select 1 from public.get_season_mvps(%s)', current_setti
                 'con la votación abierta no hay MVP');
 reset role;
 
--- Al cerrarse (7 días desde el partido) aparece la media.
-update public.matches set match_date = now() - interval '8 days' where id = pg_temp.id('match');
+-- Al cerrarse (3 días desde que se termina) aparece la media.
+update public.matches set voting_closes_at = now() - interval '1 minute' where id = pg_temp.id('match');
 select pg_temp.act_as(current_setting('t.a_user')::uuid);
 select is((select avg_rating from public.get_squad_stats(current_setting('t.season')::bigint, null)
            where player_id = current_setting('t.b')::bigint), 7.00, 'con la votación cerrada la lista muestra la media');

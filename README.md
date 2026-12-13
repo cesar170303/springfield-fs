@@ -29,7 +29,7 @@ Springfield FS juega en la Primera División de la Liga Local. Esta app sustituy
 
 - **Estadísticas por jugador y partido:** goles, asistencias, minutos y tarjetas.
 - **Valoración media** votada por los compañeros, con nota de 1 a 10 en medios puntos.
-- **Votación anónima:** nadie puede ver el voto de otro. Las medias solo se muestran cuando la votación del partido está cerrada (7 días después del partido).
+- **Votación anónima:** nadie puede ver el voto de otro. Las medias solo se muestran cuando la votación del partido está cerrada (3 días después de terminar el partido).
 - **MVP de temporada.**
 - **Gráfica de la valoración** del jugador a lo largo de la temporada.
 - **Apodo como nombre principal** (los jugadores se conocen por apodos de Los Simpson).

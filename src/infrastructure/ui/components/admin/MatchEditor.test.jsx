@@ -171,7 +171,7 @@ describe('MatchEditor', () => {
     expect(useCases.finishMatch).toHaveBeenCalledWith(6)
     expect(
       await screen.findByText(
-        'Lista en /admin/partidos: Partido terminado. La votación está abierta hasta el 29 nov 18:30.',
+        'Lista en /admin/partidos: Partido terminado. La votación está abierta hasta el 29 nov 12:00.',
       ),
     ).toBeInTheDocument()
   })

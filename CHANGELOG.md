@@ -10,6 +10,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.29.0] - 2026-12-13
+
+### Cambiado
+- **La votación dura 3 días** (antes 7) y siempre cuenta desde que el admin termina el partido, se jugara cuando se jugara; corregir la fecha del partido ya no mueve el cierre. Migración `20261213120000_three_day_voting`: nuevo trigger `set_voting_closes_at` y recorte a 3 días de las votaciones abiertas (las que ya los habían pasado se cierran al aplicarla). «Terminar partido» avisa de la fecha nueva. El cierre anticipado no cambia.
+
 ## [0.28.0] - 2026-12-08
 
 ### Añadido

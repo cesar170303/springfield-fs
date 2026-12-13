@@ -43,11 +43,10 @@ select throws_ok($$ delete from public.matches where id = pg_temp.id('open') $$,
                  'P0001', 'No se puede borrar un partido que ya tiene votos', 'un partido con votos no se borra');
 select throws_ok($$ update public.matches set is_finished = false where id = pg_temp.id('open') $$,
                  'P0001', 'No se puede reabrir un partido que ya tiene votos', 'un partido con votos no se reabre');
-select throws_ok($$ update public.matches set match_date = now() - interval '1 day' where id = pg_temp.id('closed') $$,
-                 'P0001', 'La votación de este partido ya se cerró: esa fecha la volvería a abrir',
-                 'cambiar la fecha no puede reabrir una votación cerrada');
-select lives_ok($$ update public.matches set match_date = now() - interval '9 days' where id = pg_temp.id('closed') $$,
-                'con la votación cerrada, la fecha se corrige si sigue cerrada');
+select lives_ok($$ update public.matches set match_date = now() - interval '1 day' where id = pg_temp.id('closed') $$,
+                'con la votación cerrada, la fecha se corrige');
+select ok((select now() >= voting_closes_at from public.matches where id = pg_temp.id('closed')),
+          'cambiar la fecha no reabre una votación cerrada');
 select lives_ok($$ update public.matches set match_date = now() - interval '2 days' where id = pg_temp.id('open') $$,
                 'con la votación abierta, la fecha se puede corregir');
 select lives_ok($$ update public.matches set goals_for = 3, goals_against = 2, opponent = 'Corregido', round = 11 where id = pg_temp.id('open') $$,

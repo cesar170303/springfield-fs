@@ -175,7 +175,7 @@ export function createMatchAdminUseCases({ matchAdminRepository, seasonAdminRepo
       await matchAdminRepository.setMvp(matchId, playerId)
     },
 
-    /** Terminar abre la votación (7 días desde el partido). Sin resultado o con fecha futura, la base de datos lo impide. */
+    /** Terminar abre la votación (3 días desde ahora). Sin resultado o con fecha futura, la base de datos lo impide. */
     finishMatch: (id) => matchAdminRepository.setFinished(id, true),
 
     /** Solo si nadie ha votado: con votos, la base de datos lo impide con su frase. */

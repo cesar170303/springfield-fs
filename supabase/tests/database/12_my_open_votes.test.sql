@@ -49,9 +49,9 @@ select results_eq($$ select my_score from b_votes order by nickname $$, $$ value
 select results_eq($$ select minutes, goals, assists, goals_conceded, shirt_number from b_votes order by nickname $$,
                   $$ values (34, 2::bigint, 0::bigint, null::int, 7), (40, 0::bigint, 0::bigint, 2, 1) $$,
                   'datos de ese partido: minutos, goles, asistencias, encajados (solo porteros) y dorsal');
-select results_eq($$ select distinct opponent, goals_for, goals_against, voting_closes_at = match_date + interval '7 days' from b_votes $$,
+select results_eq($$ select distinct opponent, goals_for, goals_against, voting_closes_at = match_date + interval '3 days' from b_votes $$,
                   $$ values ('Rival 5', 4, 2, true) $$,
-                  'rival, resultado y cierre a 7 días');
+                  'rival, resultado y cierre a 3 días');
 
 -- C (0 minutos, pero de la plantilla) vota a los tres que jugaron en J5 y a B en la copa; no ve las notas de otros.
 select pg_temp.act_as(pg_temp.user_of(pg_temp.id('c')));

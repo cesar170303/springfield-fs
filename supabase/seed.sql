@@ -40,7 +40,7 @@ insert into public.player_seasons (season_id, player_id, shirt_number) values
 
 -- Partidos: J1–J4 y Copa J1 con votación cerrada, J5 reciente (votación
 -- abierta) y J6 sin jugar. Las fechas son relativas a hoy para que la
--- ventana de 7 días funcione siempre que cargues el seed.
+-- ventana de 3 días funcione siempre que cargues el seed.
 insert into public.matches (id, season_id, competition_id, round, match_date, opponent, goals_for, goals_against, is_finished)
 overriding system value values
   (1, 1, 1, 1, now() - interval '42 days', 'CD Torrejón',     5, 2, true),

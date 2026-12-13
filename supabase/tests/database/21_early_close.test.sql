@@ -28,7 +28,7 @@ select pg_temp.add_vote(pg_temp.id('m'), pg_temp.uid('c_user'), r, 6) from (valu
 select pg_temp.add_vote(pg_temp.id('m'), pg_temp.uid('v_user'), r, 9) from (values (pg_temp.id('a')), (pg_temp.id('b'))) rr(r);
 
 select is((select voting_closes_at from public.matches where id = pg_temp.id('m')),
-          (select match_date + interval '7 days' from public.matches where id = pg_temp.id('m')),
+          now() + interval '3 days',
           'con un voto pendiente, la votación sigue abierta hasta su fecha');
 select is((select rating from public.get_player_match_log(pg_temp.id('a'), pg_temp.id('season')) where match_id = pg_temp.id('m')),
           null, 'y la media no se ve');

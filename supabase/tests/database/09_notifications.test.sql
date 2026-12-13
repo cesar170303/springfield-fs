@@ -47,7 +47,7 @@ select ok((select bool_and(endpoint is not null and p256dh is not null and auth 
 select is_empty($$ select * from public.claim_pending_notifications() $$, 'el mismo aviso no se envía dos veces');
 
 -- 2. Queda 1 día: solo a quien le falta algún compañero.
-update public.matches set match_date = now() - interval '6 days 12 hours' where id = pg_temp.id('m');
+update public.matches set voting_closes_at = now() + interval '12 hours' where id = pg_temp.id('m');
 select pg_temp.add_vote(pg_temp.id('m'), pg_temp.uid('a_user'), pg_temp.id('b'), 7);   -- A: completo (B y C)
 select pg_temp.add_vote(pg_temp.id('m'), pg_temp.uid('a_user'), pg_temp.id('c'), 7);
 select pg_temp.add_vote(pg_temp.id('m'), pg_temp.uid('b_user'), pg_temp.id('a'), 8);   -- B: le falta C
@@ -62,7 +62,7 @@ select set_eq($$ select distinct user_id from reminder_claim $$,
 select is_empty($$ select * from public.claim_pending_notifications() $$, 'el recordatorio no se repite');
 
 -- 3. Votación cerrada: el MVP a todos los registrados con notificaciones activas.
-update public.matches set match_date = now() - interval '7 days 2 hours' where id = pg_temp.id('m');
+update public.matches set voting_closes_at = now() - interval '2 hours' where id = pg_temp.id('m');
 create temp table closed_claim as select * from public.claim_pending_notifications();
 select results_eq($$ select distinct kind from closed_claim $$, $$ values ('voting_closed') $$, 'aviso de votación cerrada');
 select set_eq($$ select distinct user_id from closed_claim $$,

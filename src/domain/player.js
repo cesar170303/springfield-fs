@@ -89,5 +89,5 @@ export function matchSummary(m) {
   return parts.join(' · ')
 }
 
-/** La votación de un partido sigue abierta hasta la fecha de cierre que calcula la base de datos (7 días). */
+/** La votación de un partido sigue abierta hasta la fecha de cierre que calcula la base de datos (3 días). */
 export const isVotingOpen = ({ votingClosesAt }, now = new Date()) => votingClosesAt > now

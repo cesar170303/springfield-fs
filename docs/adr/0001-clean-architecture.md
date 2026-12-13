@@ -36,7 +36,7 @@ src/
   domain/
     player.js          # displayName(): apodo si existe, si no nombre (SPEC §1)
     rating.js          # 1–10 en medios puntos
-    voting.js          # votación abierta/cerrada: 7 días desde el partido
+    voting.js          # votación abierta/cerrada: 3 días desde que se termina
     role.js            # canManage(role): solo para decidir qué mostrar
   application/
     ports/             # contratos (JSDoc @typedef): SquadRepository, AuthGateway…
