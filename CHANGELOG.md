@@ -10,6 +10,12 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.30.0] - 2026-12-19
+
+### Cambiado
+- **La gráfica «Partido a partido» de la ficha es de barras** (antes, tres líneas que casi se pisaban): una por partido, con la jornada arriba y la nota debajo, del color de su nota (azul desde 8, verde desde 6, amarillo desde 5, naranja desde 4 y rojo por debajo) y con su media en una línea discontinua. Los cortes los eligió el propietario sobre una maqueta; el naranja (`--color-orange`) es un color nuevo, solo para esto. La media del equipo y la acumulada siguen en los datos de cada partido y en la tabla.
+- **Los datos de un partido se quedan a la vista al tocar su barra** en el móvil (antes se iban al levantar el dedo); otro toque en la misma barra, o fuera de la gráfica, los quita.
+
 ## [0.29.0] - 2026-12-13
 
 ### Cambiado

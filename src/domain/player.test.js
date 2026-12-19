@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { STATUS_OPTIONS, isVotingOpen, matchSummary, ratingFraction, ratingRange, statCards, statusLabel } from './player'
+import {
+  STATUS_OPTIONS,
+  isVotingOpen,
+  matchSummary,
+  ratingBand,
+  ratingFraction,
+  statCards,
+  statusLabel,
+} from './player'
 
 // Totales de la temporada tal como llegan de get_squad_stats (ya traducidos).
 const fieldPlayer = {
@@ -89,20 +97,18 @@ describe('ratingFraction', () => {
   })
 })
 
-describe('ratingRange', () => {
-  const point = (rating, cumulativeAvg, teamAvg) => ({ rating, cumulativeAvg, teamAvg })
-
-  it('la escala de la gráfica empieza un punto por debajo de la nota más baja y acaba en 10', () => {
-    expect(ratingRange([point(7, 7, 6.8), point(6.5, 6.75, 7.1)])).toEqual({ min: 5, max: 10 })
+describe('ratingBand', () => {
+  it('reparte las notas en cinco tramos, con cortes en 8, 6, 5 y 4', () => {
+    expect([10, 8].map((r) => ratingBand(r))).toEqual(['excellent', 'excellent'])
+    expect([7.9, 6].map((r) => ratingBand(r))).toEqual(['good', 'good'])
+    expect([5.9, 5].map((r) => ratingBand(r))).toEqual(['fair', 'fair'])
+    expect([4.9, 4].map((r) => ratingBand(r))).toEqual(['poor', 'poor'])
+    expect([3.9, 1].map((r) => ratingBand(r))).toEqual(['bad', 'bad'])
   })
 
-  it('cuenta también las medias, y nunca baja de 1', () => {
-    expect(ratingRange([point(8, 8, 4.2)])).toEqual({ min: 3, max: 10 })
-    expect(ratingRange([point(1.5, 1.5, 1)])).toEqual({ min: 1, max: 10 })
-  })
-
-  it('sin partidos valorados, la escala entera', () => {
-    expect(ratingRange([])).toEqual({ min: 1, max: 10 })
+  it('cuenta el decimal que se lee: un 7,95 se enseña como «8,0» y va con los de 8', () => {
+    expect(ratingBand(7.95)).toBe('excellent')
+    expect(ratingBand(7.94)).toBe('good')
   })
 })
 

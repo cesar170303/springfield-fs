@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { gsap } from 'gsap'
 import { MemoryRouter, Route, Routes } from 'react-router'
@@ -252,6 +252,47 @@ describe('PlayerScreen', () => {
     const name = await title()
     expect(name.children.length).toBe('Chino'.length)
     await waitFor(() => expect(gsap.getTweensOf(document.querySelector('[data-count="312"]'))).not.toHaveLength(0))
+  })
+
+  it('con movimiento, las barras de la gráfica crecen desde la base; con «reducir movimiento», ya están en su sitio', async () => {
+    const tweens = () => gsap.getTweensOf(document.querySelectorAll('[data-bar]'))
+    motion(false)
+    renderSheet()
+    await title()
+    await waitFor(() => expect(tweens()).not.toHaveLength(0))
+    expect(tweens()[0].vars).toMatchObject({ scaleY: 0, transformOrigin: '50% 100%' })
+    cleanup()
+
+    motion(true)
+    renderSheet()
+    await title()
+    expect(document.querySelectorAll('[data-bar]')).toHaveLength(2)
+    expect(tweens()).toHaveLength(0)
+  })
+
+  it('los textos de la gráfica que caben al medir la pantalla entran a la vez que los demás', async () => {
+    let resize
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback) {
+          resize = callback
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    motion(false)
+    const long = Array.from({ length: 25 }, (_, i) => ({ ...timeline[0], matchId: i, label: `J${i + 1}` }))
+    renderSheet({ sheet: { player: chino, timeline: long, matches } })
+    await title()
+    const bars = () => document.querySelectorAll('[data-bar]')
+    await waitFor(() => expect(gsap.getTweensOf(bars())).not.toHaveLength(0))
+
+    act(() => resize([{ contentRect: { width: 651 } }]))
+
+    const label = screen.getByText('J2') // a 328 px no cabía
+    expect(gsap.getTweensOf(label.closest('[data-fade]'))).not.toHaveLength(0)
   })
 
   // XSS (hardening #15): el apodo lo escribe el staff y SplitText reparte el título en letras; tiene que seguir siendo texto.

@@ -67,15 +67,17 @@ export function ratingFraction(rating) {
   return Math.min(1, Math.max(0, (rating - RATING_MIN) / (RATING_MAX - RATING_MIN)))
 }
 
-/**
- * Escala vertical de la gráfica: de un punto por debajo del valor más bajo (nota, su media o la del equipo) hasta 10,
- * para que se vean las diferencias. Nunca por debajo de 1.
- */
-export function ratingRange(points) {
-  const values = points.flatMap((p) => [p.rating, p.cumulativeAvg, p.teamAvg])
-  if (!values.length) return { min: RATING_MIN, max: RATING_MAX }
-  return { min: Math.max(RATING_MIN, Math.floor(Math.min(...values)) - 1), max: RATING_MAX }
-}
+/** Tramos de la nota de un partido, de mejor a peor, con la nota en la que empieza cada uno (docs/SPEC.md §7). */
+export const RATING_BANDS = [
+  { band: 'excellent', from: 8 },
+  { band: 'good', from: 6 },
+  { band: 'fair', from: 5 },
+  { band: 'poor', from: 4 },
+  { band: 'bad', from: 0 },
+]
+
+/** Tramo de una nota. Cuenta el decimal que se enseña: un 7,95 se lee «8,0», así que va con los de 8. */
+export const ratingBand = (rating) => RATING_BANDS.find(({ from }) => Math.round(rating * 10) / 10 >= from).band
 
 /** Un partido en una línea: los minutos y, si los hay, goles, asistencias (al portero, encajados) y MVP. */
 export function matchSummary(m) {

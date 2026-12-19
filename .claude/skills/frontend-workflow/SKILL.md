@@ -56,7 +56,7 @@ Las skills de GSAP, `tailwind-design-system`, `supabase` y `accessibility` está
 ## 4. Sistema de diseño (decidido el 2026-11-20)
 
 - **Fuente de verdad:** los tokens de `src/index.css` (`@theme`) y `docs/SPEC.md` §11, «Diseño visual». La vista con ejemplos está en el artefacto «Springfield FS» del propietario, que es privado.
-- **Base, en toda la app:** negro, blanco y gris, con el azul eléctrico como único color de datos, acciones y lo destacado (pastilla del líder, cifra destacada de la ficha y nota de MVP). Los rellenos azules llevan texto blanco; el texto azul pequeño va en `accent-text`. El amarillo (`card-yellow`) es solo para las tarjetas amarillas; los dorsales de la lista van en pastilla azul, como la del líder.
+- **Base, en toda la app:** negro, blanco y gris, con el azul eléctrico como único color de datos, acciones y lo destacado (pastilla del líder, cifra destacada de la ficha y nota de MVP). Los rellenos azules llevan texto blanco; el texto azul pequeño va en `accent-text`. El amarillo (`card-yellow`) es solo para las tarjetas amarillas; los dorsales de la lista van en pastilla azul, como la del líder. Única excepción (2026-12-19): las barras de la gráfica de la ficha van por colores según la nota (`docs/SPEC.md` §7).
 - **Votación:** con los mismos colores que el resto de la app (decidido el 2026-11-27; la paleta Donut quedó descartada también ahí).
 - **Tipografía:** Archivo. Estrecha (`font-stretch: 62.5%`, peso 800) para titulares, cifras (tabulares) y apodos; a ancho normal para el resto.
 - **Motivo:** las rayas verticales del escudo.

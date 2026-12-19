@@ -76,7 +76,7 @@ export default function PlayerScreen() {
 
 /**
  * Movimiento de la ficha (docs/SPEC.md §11): el apodo entra letra a letra y cada bloque sube al aparecer en pantalla
- * (ScrollTrigger.batch), con sus cifras rodando, el medidor llenándose y la gráfica dibujándose.
+ * (ScrollTrigger.batch), con sus cifras rodando, el medidor llenándose y las barras de la gráfica creciendo.
  */
 function animateSheet(root) {
   const title = SplitText.create(root.querySelector('[data-split]'), { type: 'chars' })
@@ -104,20 +104,15 @@ function animateBlock(block) {
       { attr: { 'stroke-dasharray': `${gauge.dataset.gauge} 100` }, duration: 0.9, ease: 'power3.out' },
     )
   }
-  if (block.matches('[data-chart]')) {
-    // Con pathLength = 1, el trazo entero mide 1: de 1 a 0 se dibuja de izquierda a derecha.
-    gsap.fromTo(
-      block.querySelectorAll('[data-draw]'),
-      { strokeDasharray: 1, strokeDashoffset: 1 },
-      { strokeDashoffset: 0, duration: 1.4, ease: 'power3.out', stagger: 0.15, delay: 0.2 },
-    )
-    gsap.from(block.querySelectorAll('[data-dot]'), {
-      scale: 0,
-      autoAlpha: 0,
-      transformOrigin: '50% 50%',
-      duration: 0.45,
-      ease: 'back.out(2)',
-      stagger: 0.06,
+  const bars = block.querySelectorAll('[data-bar]')
+  if (bars.length) {
+    // `amount` reparte medio segundo entre todas las barras: con 7 partidos o con 25 tarda lo mismo.
+    gsap.from(bars, {
+      scaleY: 0,
+      transformOrigin: '50% 100%',
+      duration: 0.8,
+      ease: 'power3.out',
+      stagger: { amount: 0.5 },
       delay: 0.2,
     })
     gsap.from(block.querySelectorAll('[data-fade]'), { autoAlpha: 0, duration: 0.8, delay: 0.9 })
