@@ -20,9 +20,11 @@
   --color-accent-text: #4d8ef7;
   --color-on-accent: #ffffff;
   --color-danger: #ff4d4f;
-  /* Solo el resultado de una victoria (pantalla «Partidos»): la derrota va en danger y el empate en text */
+  /* El resultado de una victoria (pantalla «Partidos»): la derrota va en danger y el empate en text */
   --color-win: #34d17a;
   --color-card-yellow: #ffd90f;
+  /* Solo la gráfica de la ficha: sus barras van por nota, de azul (accent) a win, card-yellow, orange y danger */
+  --color-orange: #ff9a3d;
   --color-focus: var(--color-accent);
 
   --font-sans: 'Archivo Variable', system-ui, sans-serif;

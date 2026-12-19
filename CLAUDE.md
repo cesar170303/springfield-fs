@@ -70,10 +70,10 @@ Tres capas; las dependencias solo apuntan hacia dentro (`infrastructure → appl
 - Filtros compartidos con la ficha: `ui/use-season-filters.js` (temporada y competición en la URL). La Plantilla y Rankings los pintan con `SeasonChips` (chips de un toque); la ficha y el panel de admin, con `SeasonFilters` (desplegables).
 
 ### Qué hay ya en cada capa (ficha del jugador)
-- `src/domain/player.js`: `statCards` (las 6 cifras; al portero, encajados y porterías a cero), `matchSummary`, `ratingFraction` (medidor), `ratingRange` (escala de la gráfica), `isVotingOpen` y `statusLabel`. En `squad.js`, `positionLabel`.
+- `src/domain/player.js`: `statCards` (las 6 cifras; al portero, encajados y porterías a cero), `matchSummary`, `ratingFraction` (medidor), `RATING_BANDS` y `ratingBand` (tramos de color de la gráfica: 8, 6, 5 y 4), `isVotingOpen` y `statusLabel`. En `squad.js`, `positionLabel`.
 - `src/application/ports/player.js` (`PlayerRepository`, `RatingPoint`, `MatchLogEntry`) y `use-cases/player.js`: `getPlayerSheet` → `{ player, timeline, matches }` (el jugador sale de `get_squad_stats`; `player` es null si no está en la temporada).
 - `src/infrastructure/supabase/player-repository.js`: RPC `get_player_rating_timeline` y `get_player_match_log`, traducidas con `toRatingPoint` y `toMatchLogEntry`.
-- UI: `PlayerScreen` (estados y movimiento), `RatingGauge`, `PlayerStatCards`, `RatingChart` (con tooltip y tabla), `MatchLog`; geometría de la gráfica en `ui/chart.js` y ancho real con `ui/use-width.js`.
+- UI: `PlayerScreen` (estados y movimiento), `RatingGauge`, `PlayerStatCards`, `RatingChart` (una barra por partido, del color de su nota desde 0.30.0, con tooltip y tabla), `MatchLog`; geometría de la gráfica en `ui/chart.js` y ancho real con `ui/use-width.js`.
 
 ### Qué hay ya en cada capa (panel de admin)
 - **Acceso:** `isStaff(role)` (`domain/user.js`). `App.jsx` solo monta `admin/*` para el staff y lo carga con `React.lazy` (igual que cada pantalla, las páginas legales y `StripeField` del login, 0.26.2: así GSAP no va en el JS inicial; no los importes de forma estática) (`components/admin/AdminRoutes.jsx`, fuera de la precarga de la PWA en `vite.config.js`); si la descarga falla, lo dice. `AdminHome` es el inicio, con una tarjeta con icono por sección (`Icon` con `className`): cada sección nueva añade la suya.

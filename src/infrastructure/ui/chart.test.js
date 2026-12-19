@@ -1,79 +1,72 @@
 import { describe, expect, it } from 'vitest'
-import { ratingChart, smoothPath } from './chart'
+import { ratingChart } from './chart'
 
-describe('smoothPath', () => {
-  it('pasa por todos los puntos con curvas suaves', () => {
-    const d = smoothPath([
-      [0, 10],
-      [50, 20],
-      [100, 0],
-    ])
-
-    expect(d.startsWith('M0,10')).toBe(true)
-    expect(d.match(/C/g)).toHaveLength(2)
-    expect(d).toContain(' 50,20C')
-    expect(d.endsWith(' 100,0')).toBe(true)
-  })
-
-  it('con menos de dos puntos no hay línea', () => {
-    expect(smoothPath([[5, 5]])).toBe('')
-  })
-})
-
-const point = (rating, cumulativeAvg = rating, teamAvg = rating) => ({
+const point = (rating, cumulativeAvg = rating) => ({
   matchId: rating,
-  label: 'J',
+  label: 'J1',
   opponent: 'Rival',
   rating,
   cumulativeAvg,
-  teamAvg,
+  teamAvg: rating,
 })
-const size = { width: 328, height: 220 }
+const many = (n) => Array.from({ length: n }, () => point(7))
+// Quedan 304 px de ancho para las barras (a la derecha va la escala) y 162 px de alto, de 38 a 200, para 10 puntos.
+const size = { width: 328, height: 226 }
 
 describe('ratingChart', () => {
-  it('reparte los partidos a lo ancho y pone cada nota a su altura, con el 10 arriba', () => {
-    const chart = ratingChart([point(10), point(7.5), point(5)], size)
+  it('reparte las barras a lo ancho y da a cada una la altura de su nota, con la escala entera de 0 a 10', () => {
+    const { bars } = ratingChart([point(10), point(5)], size)
 
-    expect(chart.points.map((p) => p.x)).toEqual([28, 172, 316])
-    // Escala de 4 a 10 en 180 px de alto, empezando 12 px por debajo del borde.
-    expect(chart.points.map((p) => p.y)).toEqual([12, 87, 162])
+    expect(bars.map((b) => b.x)).toEqual([76, 228])
+    expect(bars[0].path).toContain(',38 ') // el 10 llega arriba del todo
+    expect(bars[1].path).toContain(',119 ') // el 5, a la mitad
   })
 
-  it('las marcas del eje van del valor más bajo de la escala a 10', () => {
-    expect(ratingChart([point(7)], size).ticks.map((t) => t.value)).toEqual([6, 7, 8, 9, 10])
+  it('cada barra sube desde la base, con las esquinas redondeadas solo arriba', () => {
+    const [bar] = ratingChart([point(5)], size).bars
+
+    // 48 px de ancho como mucho, centrada en 152: de 128 a 176.
+    expect(bar.path).toBe('M128,200V123Q128,119 132,119H172Q176,119 176,123V200Z')
   })
 
-  it('dibuja la nota, su media y la del equipo, y el área bajo la nota', () => {
-    const { paths } = ratingChart([point(7, 7, 6), point(8, 7.5, 7)], size)
+  it('con muchos partidos, las barras se estrechan para caber sin tocarse', () => {
+    const edges = ratingChart(many(40), size).bars.map((b) => [
+      Number(b.path.match(/^M([\d.]+)/)[1]),
+      Number(b.path.match(/ ([\d.]+),[\d.]+V[\d.]+Z$/)[1]),
+    ])
 
-    for (const key of ['rating', 'cumulative', 'team']) expect(paths[key]).toMatch(/^M[\d.]+,[\d.]+C/)
-    expect(paths.area.startsWith(paths.rating)).toBe(true)
-    expect(paths.area.endsWith('Z')).toBe(true)
+    expect(edges[0][0]).toBeGreaterThanOrEqual(0)
+    expect(edges.at(-1)[1]).toBeLessThanOrEqual(304)
+    for (let i = 1; i < edges.length; i++) expect(edges[i][0] - edges[i - 1][1]).toBeGreaterThan(2)
   })
 
-  it('un solo partido queda en el centro, sin línea', () => {
-    const chart = ratingChart([point(8)], size)
+  it('pone etiqueta a todas las barras si caben; si no, solo a algunas, y siempre a la última', () => {
+    expect(ratingChart(many(12), size).bars.every((b) => b.showLabel)).toBe(true)
 
-    expect(chart.points[0].x).toBe(172)
-    expect(chart.paths.rating).toBe('')
-    expect(chart.paths.area).toBe('')
+    const { bars } = ratingChart(many(20), size)
+    const labelled = bars.filter((b) => b.showLabel)
+    expect(labelled).toHaveLength(10)
+    expect(labelled[1].x - labelled[0].x).toBeGreaterThanOrEqual(24)
+    expect(bars.at(-1).showLabel).toBe(true)
   })
 
-  it('con muchos partidos solo pone etiqueta a algunos, y siempre al último', () => {
-    const chart = ratingChart(
-      Array.from({ length: 20 }, () => point(7)),
-      size,
-    )
-
-    expect(chart.points.filter((p) => p.showLabel).length).toBeLessThan(20)
-    expect(chart.points.at(-1).showLabel).toBe(true)
+  it('la media del jugador va a la altura de la última media acumulada', () => {
+    expect(ratingChart([point(8, 8), point(2, 7)], size).average).toBe(86.6)
   })
 
-  it('elige el partido más cercano a una posición horizontal', () => {
-    const chart = ratingChart([point(7), point(8), point(9)], size)
+  it('la escala de colores va de 10 a 0, con un tramo detrás de otro', () => {
+    const { scale } = ratingChart([point(7)], size)
 
-    expect(chart.nearest(0)).toBe(0)
-    expect(chart.nearest(180)).toBe(1)
-    expect(chart.nearest(9999)).toBe(2)
+    expect(scale.map((s) => s.band)).toEqual(['excellent', 'good', 'fair', 'poor', 'bad'])
+    expect(scale.map((s) => s.top)).toEqual([38, 70.4, 102.8, 119, 135.2])
+    expect(scale.map((s) => s.bottom)).toEqual([70.4, 102.8, 119, 135.2, 200])
+  })
+
+  it('dice qué partido hay en una posición horizontal, también fuera de los bordes', () => {
+    const { nearest } = ratingChart(many(3), size)
+
+    expect([-5, 0, 100].map((x) => nearest(x))).toEqual([0, 0, 0])
+    expect([102, 200].map((x) => nearest(x))).toEqual([1, 1])
+    expect([203, 328, 9999].map((x) => nearest(x))).toEqual([2, 2, 2])
   })
 })

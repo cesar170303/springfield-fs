@@ -138,14 +138,15 @@ Decidida el 2026-11-22 sobre una maqueta aprobada por el propietario (vistas a 3
 - **Cabecera:** foto (sin foto, sus iniciales), apodo en grande, nombre real y dorsal, posición y estado (disponible, lesionado o sancionado). De fondo, el dorsal enorme: relleno gris, contorno más claro y difuminado hacia abajo.
 - **Valoración media:** medidor de media luna de 1 a 10 y cuántos partidos la forman. Sin votaciones cerradas, «–».
 - **Seis cifras:** partidos jugados (de cuántas convocatorias), minutos (y por partido), goles (cuántos de penalti; destacada en azul), asistencias (y goles + asistencias), MVP y tarjetas. Al portero, goles encajados y porterías a cero (destacada) en lugar de goles y asistencias.
-- **Gráfica «Partido a partido»** (SVG propio, sin librería):
-  - Eje X: **un punto por partido** con la votación cerrada (etiquetas "J5", "Copa J2"…; con muchos partidos, solo algunas).
-  - Tres líneas: **nota de cada partido**, **media acumulada** y **media del equipo** en ese partido. La escala va de un punto por debajo del valor más bajo hasta 10.
-  - Al pasar el ratón o el dedo, los datos de ese partido. «Ver como tabla» da lo mismo en una tabla.
+- **Gráfica «Partido a partido»** (SVG propio, sin librería). De barras desde el 2026-12-19 (0.30.0), elegida por el propietario entre tres maquetas; antes eran tres líneas:
+  - **Una barra por partido** con la votación cerrada, en una escala fija de 0 a 10. Arriba, la jornada ("J5"; si no es de liga, con la competición encima: "Copa", "Amis"); debajo, la nota. Caben todas sin desplazarse: con muchos partidos se estrechan y solo algunas llevan texto (la última, siempre).
+  - **Color según la nota:** azul desde 8, verde desde 6, amarillo desde 5, naranja desde 4 y rojo por debajo. Cuenta la nota que se lee: un 7,95 sale como «8,0» y va en azul. A la derecha, la escala.
+  - **Línea discontinua:** su media de la temporada, con el valor sobre la gráfica.
+  - Al pasar el ratón o el dedo, los datos de ese partido: rival, nota, **media acumulada** y **media del equipo**. Un toque los deja a la vista y otro en la misma barra, o fuera de la gráfica, los quita. «Ver como tabla» da lo mismo en una tabla.
   - Siempre de todas las competiciones (la RPC no filtra por competición); si hay un filtro, se avisa.
   - Datos: RPC `get_player_rating_timeline(p_player_id, p_season_id)`.
 - **Últimos partidos:** los 4 más recientes («Ver todos los partidos» enseña el resto): rival, minutos, goles, asistencias (al portero, encajados), MVP y la nota. Con la votación abierta, «Votación abierta hasta el …». Datos: RPC `get_player_match_log(p_player_id, p_season_id, p_competition_id)`.
-- **Movimiento** (§11): el apodo entra letra a letra; cada bloque sube al aparecer en pantalla, con las cifras rodando, el medidor llenándose y la gráfica dibujándose de izquierda a derecha (inspirado en una referencia del propietario).
+- **Movimiento** (§11): el apodo entra letra a letra; cada bloque sube al aparecer en pantalla, con las cifras rodando, el medidor llenándose y las barras de la gráfica creciendo, de izquierda a derecha (inspirado en una referencia del propietario).
 - No se enseña la media del equipo de toda la temporada: ninguna RPC la da y calcularla en el frontend iría contra la regla de los totales.
 
 ## 8. Otras funcionalidades
@@ -265,6 +266,8 @@ Decidido el 2026-11-20 a partir de dos referencias: [Kopetzki](https://www.awwwa
 
 Toda la app es negra, blanca y gris, con el **azul eléctrico** como único color de datos, acciones y lo destacado, igual en todas las pantallas: la pastilla del líder, la cifra destacada de la ficha y la nota de los partidos en que fue MVP (decidido el 2026-11-23). El amarillo queda solo para las tarjetas amarillas. Los dorsales de la lista van en una pastilla azul, como la del líder.
 
+**Una excepción** (decidida el 2026-12-19): las barras de «Partido a partido» (§7) van por colores según la nota, de azul a rojo. La nota se lee también en número (debajo de la barra si cabe, en los datos del partido y en la tabla), para no depender solo del color.
+
 | Token | Color | Para qué |
 |---|---|---|
 | `bg` | `#000000` | Fondo de todas las pantallas |
@@ -272,11 +275,12 @@ Toda la app es negra, blanca y gris, con el **azul eléctrico** como único colo
 | `line` | `#262626` | Líneas finas entre filas (decorativas) |
 | `border` | `#6a7681` | Bordes de campos, chips y botones secundarios |
 | `text` / `text-muted` | `#ffffff` / `#8a96a3` | Texto principal y secundario |
-| `accent` | `#1e6ef3` | Acción principal (con texto blanco), chip seleccionado, pastilla del líder y del dorsal, cifra destacada, medidor, gráfica y foco |
+| `accent` | `#1e6ef3` | Acción principal (con texto blanco), chip seleccionado, pastilla del líder y del dorsal, cifra destacada, medidor, barras de 8 o más en la gráfica de la ficha y foco |
 | `accent-text` | `#4d8ef7` | Enlaces, texto azul pequeño y nota de MVP |
-| `danger` | `#ff4d4f` | Errores (siempre con una frase), tarjeta roja, botones de borrar y derrota en «Partidos» |
-| `win` | `#34d17a` | Solo la victoria en «Partidos» (marcador y borde de la tarjeta) |
-| `card-yellow` | `#ffd90f` | Tarjeta amarilla |
+| `danger` | `#ff4d4f` | Errores (siempre con una frase), tarjeta roja, botones de borrar, derrota en «Partidos» y notas de menos de 4 en la gráfica de la ficha |
+| `win` | `#34d17a` | Solo la victoria en «Partidos» (marcador y borde de la tarjeta) y las notas desde 6 en la gráfica de la ficha |
+| `card-yellow` | `#ffd90f` | Tarjeta amarilla y notas desde 5 en la gráfica de la ficha |
+| `orange` | `#ff9a3d` | Solo las notas desde 4 en la gráfica de la ficha |
 
 **Votación:** con los mismos colores que el resto de la app (decidido el 2026-11-27 tras comparar una maqueta con la paleta «Donut» reducida y otra en azul; la Donut quedaba como otra app). «Aceptar nota», la barra, el progreso y el dorsal sin foto, en `accent`/`accent-text`; la tarjeta, en `surface`; la nota que se está poniendo, el aviso de deshacer y tus notas del final, en `accent-text`. Los antiguos tokens `vote-*` se borran.
 
