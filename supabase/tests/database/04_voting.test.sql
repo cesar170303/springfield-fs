@@ -46,9 +46,9 @@ reset role;
 
 -- Jugador de la plantilla
 select pg_temp.act_as(pg_temp.uid('a_user'));
-select lives_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 7) $$,
-                       current_setting('t.open'), current_setting('t.b')),
-                'un jugador vota a un compañero que jugó');
+select lives_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%1$s, %2$s, 7), (%1$s, %3$s, 5) $$,
+                       current_setting('t.open'), current_setting('t.b'), current_setting('t.d')),
+                'un jugador vota a los compañeros que jugaron');
 select throws_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 7) $$,
                         current_setting('t.open'), current_setting('t.a')),
                  '42501', null, 'nadie se vota a sí mismo');
@@ -105,13 +105,10 @@ reset role;
 
 -- Viewer elegido: vota como un jugador más.
 select pg_temp.act_as(pg_temp.uid('guest'));
-select lives_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 9) $$,
-                       current_setting('t.open'), current_setting('t.b')),
-                'un viewer elegido vota');
-select lives_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%s, %s, 6) $$,
-                       current_setting('t.open'), current_setting('t.a')),
-                'el votante se rellena solo con la cuenta de quien vota');
-select is((select count(*)::int from public.votes), 2, 'el viewer votante solo ve sus propios votos');
+select lives_ok(format($$ insert into public.votes (match_id, rated_id, score) values (%1$s, %2$s, 9), (%1$s, %3$s, 6), (%1$s, %4$s, 5) $$,
+                       current_setting('t.open'), current_setting('t.b'), current_setting('t.a'), current_setting('t.d')),
+                'un viewer elegido vota, y el votante se rellena solo con su cuenta');
+select is((select count(*)::int from public.votes), 3, 'el viewer votante solo ve sus propios votos');
 reset role;
 
 -- Su voto pesa igual en la media.

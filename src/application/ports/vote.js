@@ -14,8 +14,10 @@
  *
  * @typedef {object} VoteRepository
  * @property {() => Promise<OpenVote[]>} getMyOpenVotes lo que la cuenta actual puede votar ahora
- * @property {(v: { matchId: number, playerId: number, score: number }) => Promise<void>} castVote guarda un voto; si falla con `error.final`, reintentarlo no servirá (ya votado o votación cerrada)
- *   definitivo; lanza un error legible si la base de datos no lo acepta
+ * @property {(ballot: { matchId: number, votes: { playerId: number, score: number }[] }) => Promise<void>} castVotes
+ *   guarda de una vez las notas de todos los compañeros pendientes de un partido: o todas o ninguna, y son definitivas.
+ *   Lanza un error legible si la base de datos no las acepta; con `error.final`, reintentar no servirá (ya votado,
+ *   votación cerrada o falta algún compañero)
  */
 
 export {}

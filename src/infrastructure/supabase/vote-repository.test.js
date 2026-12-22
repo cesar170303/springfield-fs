@@ -75,29 +75,41 @@ describe('repositorio de votos de Supabase', () => {
     await expect(repository.getMyOpenVotes()).rejects.toThrow('No se pudo cargar la votación')
   })
 
-  it('castVote inserta el voto sin votante: lo pone la base de datos (auth.uid())', async () => {
+  const ballot = {
+    matchId: 3,
+    votes: [
+      { playerId: 7, score: 7.5 },
+      { playerId: 9, score: 6 },
+    ],
+  }
+  const failWith = (error) => setup({ insertResult: { error } }).repository.castVotes(ballot).catch((e) => e)
+
+  it('castVotes inserta todos los votos de una vez y sin votante: lo pone la base de datos (auth.uid())', async () => {
     const { repository, client, insert } = setup()
-    await repository.castVote({ matchId: 3, playerId: 7, score: 7.5 })
+    await repository.castVotes(ballot)
     expect(client.from).toHaveBeenCalledWith('votes')
-    expect(insert).toHaveBeenCalledWith({ match_id: 3, rated_id: 7, score: 7.5 })
+    expect(insert).toHaveBeenCalledTimes(1)
+    expect(insert).toHaveBeenCalledWith([
+      { match_id: 3, rated_id: 7, score: 7.5 },
+      { match_id: 3, rated_id: 9, score: 6 },
+    ])
   })
 
-  it('castVote explica un voto repetido o una votación ya cerrada', async () => {
-    const repeated = setup({ insertResult: { error: { code: '23505', message: 'duplicate key value violates unique constraint "votes_pkey"' } } })
-    await expect(repeated.repository.castVote({ matchId: 3, playerId: 7, score: 8 })).rejects.toMatchObject({
-      message: expect.stringContaining('Ya le habías votado'),
+  it('castVotes explica un voto repetido, una votación cerrada o incompleta, y no se reintentan', async () => {
+    expect(
+      await failWith({ code: '23505', message: 'duplicate key value violates unique constraint "votes_pkey"' }),
+    ).toMatchObject({ message: expect.stringContaining('Ya habías votado'), final: true })
+    expect(await failWith({ code: '42501', message: 'new row violates row-level security policy' })).toMatchObject({
+      message: 'La votación de este partido ya está cerrada.',
       final: true,
     })
-
-    const closed = setup({ insertResult: { error: { code: '42501', message: 'new row violates row-level security policy' } } })
-    await expect(closed.repository.castVote({ matchId: 3, playerId: 7, score: 8 })).rejects.toThrow(
-      'La votación de este partido ya está cerrada',
-    )
+    expect(await failWith({ code: 'P0001', message: 'La votación se guarda entera' })).toMatchObject({
+      message: 'La votación se guarda entera.',
+      final: true,
+    })
   })
 
-  it('castVote: un fallo que se puede reintentar no es definitivo', async () => {
-    const { repository } = setup({ insertResult: { error: { code: '08006', message: 'connection failure' } } })
-    const error = await repository.castVote({ matchId: 3, playerId: 7, score: 8 }).catch((e) => e)
-    expect(error.final).toBeFalsy()
+  it('castVotes: un fallo que se puede reintentar no es definitivo', async () => {
+    expect((await failWith({ code: '08006', message: 'connection failure' })).final).toBeFalsy()
   })
 })

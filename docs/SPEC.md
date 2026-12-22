@@ -94,7 +94,8 @@ Decidida el 2026-11-22 (ADR-0004): React Router con URLs reales (el «atrás» d
 - **Viewers votantes:** el superadmin y los admins pueden elegir, **por temporada**, qué viewers votan (aficionados que van siempre a los partidos). Su voto **pesa igual** que el de un jugador y es igual de anónimo. Un viewer no elegido no vota.
 - Solo se puede votar a quien **jugó al menos 1 minuto**. **Sin autovoto**.
 - La votación está abierta **3 días desde que el admin termina el partido** (valor fijo; decidido el 2026-12-13, antes eran 7 días desde la fecha del partido). Da igual cuándo se jugara: un partido cargado tarde también vota 3 días desde que se termina, y corregir la fecha del partido no mueve el cierre. Al cambiar la regla, las votaciones abiertas se recortaron a 3 días. La fecha de cierre la calcula la base de datos y se guarda en `matches.voting_closes_at`. **Cierre anticipado** (decidido el 2026-12-08): en cuanto todos los votantes de la temporada han votado a todos los que jugaron, la votación se cierra en ese momento.
-- **Cada voto es definitivo:** una vez emitido no se puede cambiar ni borrar (para evitar amiguismos). Se puede votar a unos compañeros un día y al resto otro, mientras la votación siga abierta.
+- **Votación completa o nada** (decidido el 2026-12-22): las notas de un partido se guardan todas juntas, cuando se ha votado a **todos** los compañeros que jugaron. Si falta alguno, no se guarda ninguna, para que nadie vote solo a quien le cae bien. Lo impone la base de datos (trigger `votes_require_complete`), no solo la pantalla.
+- **Cada voto es definitivo:** una vez guardado no se puede cambiar ni borrar desde la app (para evitar amiguismos).
 - Las **medias solo se muestran cuando la votación está cerrada**. Así nadie puede deducir el voto de otro viendo cómo cambia la media.
 - **MVP** = mejor media del partido. Si hay empate, el admin lo resuelve (`mvp_override_player_id`).
 - Anonimato: la tabla guarda `voter_id` (la **cuenta** del votante, para impedir votos dobles), pero RLS impide que nadie, ni el admin, lea votos ajenos desde la app.
@@ -117,8 +118,9 @@ Decidida el 2026-11-20 con un prototipo interactivo y retocada el 2026-11-27 sob
   - Se escribe con coma («7,5»).
 - **Votar,** con el botón «Aceptar nota» o **deslizando la tarjeta a la derecha:**
   - La tarjeta sale por la derecha y entra la siguiente.
-  - Durante **5 segundos** se puede **deshacer**. Al acabar la cuenta atrás, la nota se envía y desde ese momento es definitiva.
-  - Si sales de la pantalla durante la cuenta atrás, la nota se envía en ese momento (ya la aceptaste).
+  - Durante **5 segundos** se puede **deshacer**. La nota se queda en la pantalla, sin enviar, hasta tener las de todos.
+  - Al votar al último, tras sus 5 segundos, se envían **todas juntas**, sin botón de confirmar, y desde ese momento son definitivas.
+  - Si sales de la pantalla durante esa última cuenta atrás, se envían en ese momento (la votación ya está completa).
   - Sin nota elegida, la tarjeta vuelve a su sitio y lo avisa.
 - **Saltar por ahora,** con el botón «Saltar por ahora» o **deslizando la tarjeta a la izquierda:** el compañero pasa al final de la fila. Si es el último, la tarjeta vuelve a su sitio y lo avisa.
 - **El gesto:**
@@ -127,8 +129,8 @@ Decidida el 2026-11-20 con un prototipo interactivo y retocada el 2026-11-27 sob
   - Los botones hacen lo mismo, para quien no use gestos.
 - **Progreso:** «3 de 8» y una marca por cada tarjeta.
 - **Al terminar:** «Has votado a todos», cuándo se publican las medias (al cerrarse la votación, 3 días desde que se termina el partido) y tus notas, que solo ves tú.
-- **Si sales a medias,** los que faltan siguen pendientes mientras la votación esté abierta.
-- **Si falla el envío,** se avisa y el compañero vuelve a la fila: nada cuenta como votado sin la confirmación de la base de datos.
+- **Si sales a medias,** no se guarda ninguna nota: al volver se empieza de cero, mientras la votación esté abierta. La portada lo avisa.
+- **Si falla el envío,** se avisa, las notas se conservan y se puede reintentar. Si la votación ya se cerró o ya habías votado, se vuelve a cargar. Nada cuenta como votado sin la confirmación de la base de datos.
 
 ## 7. Ficha del jugador y su gráfica
 

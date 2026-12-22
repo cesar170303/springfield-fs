@@ -24,7 +24,7 @@ const CONSTRAINTS = {
   seasons_name_length: between('El nombre de la temporada tiene que tener', MAX.seasonName),
   season_voters_pkey: 'Ya vota esta temporada.',
   player_seasons_shirt_number_check: 'El dorsal tiene que ser un número del 1 al 99.',
-  votes_pkey: 'Ya le habías votado.',
+  votes_pkey: 'Ya habías votado en este partido.',
   seasons_check:'La fecha de fin tiene que ser posterior a la de inicio.',
 }
 

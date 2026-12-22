@@ -35,9 +35,9 @@ const J5 = match(
 )
 const COPA = match(2, 'Copa J2', [vote(2, 9, 'Nano')])
 
-function setup(session = [J5], castVote = vi.fn().mockResolvedValue(undefined)) {
+function setup(session = [J5], castVotes = vi.fn().mockResolvedValue(undefined)) {
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-  const useCases = { getVoteSession: vi.fn().mockResolvedValue(session), castVote }
+  const useCases = { getVoteSession: vi.fn().mockResolvedValue(session), castVotes }
   const view = render(
     <UseCasesContext.Provider value={useCases}>
       <MemoryRouter>
@@ -45,10 +45,27 @@ function setup(session = [J5], castVote = vi.fn().mockResolvedValue(undefined)) 
       </MemoryRouter>
     </UseCasesContext.Provider>,
   )
-  return { user, castVote, ...view }
+  return { user, ...useCases, ...view }
 }
 
 const setScore = (value) => fireEvent.change(screen.getByLabelText('Tu nota'), { target: { value: String(value) } })
+
+const acceptButton = () => screen.getByRole('button', { name: 'Aceptar nota' })
+
+/** Vota a los dos de J5: Tito, 7; Nano, 8,5. */
+async function voteAll(user) {
+  for (const score of [7, 8.5]) {
+    setScore(score)
+    await user.click(acceptButton())
+  }
+}
+const J5_BALLOT = {
+  matchId: 1,
+  votes: [
+    { playerId: 7, score: 7 },
+    { playerId: 9, score: 8.5 },
+  ],
+}
 
 async function start(user) {
   await user.click(await screen.findByRole('button', { name: 'Empezar' }))
@@ -69,6 +86,7 @@ describe('VoteScreen', () => {
     expect(await screen.findByRole('heading', { name: 'Vota a tus compañeros' })).toBeInTheDocument()
     expect(screen.getByText(/J5 · Springfield 4–2 Rival J5/)).toBeInTheDocument()
     expect(screen.getByText(/2 compañeros/)).toBeInTheDocument()
+    expect(screen.getByText(/Se guarda cuando votas a todos/)).toBeInTheDocument()
     expect(screen.getByText(/Después, Copa J2/)).toBeInTheDocument()
 
     await start(user)
@@ -79,7 +97,7 @@ describe('VoteScreen', () => {
   })
 
   it('empieza sin nota y sin nota no se vota', async () => {
-    const { user, castVote } = setup()
+    const { user, castVotes } = setup()
     await start(user)
 
     expect(screen.getByLabelText('Tu nota')).toHaveAttribute('aria-valuetext', 'sin nota')
@@ -87,25 +105,51 @@ describe('VoteScreen', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('Elige una nota con la barra antes de votar.')
     expect(screen.getByRole('heading', { name: 'Tito' })).toBeInTheDocument()
-    expect(castVote).not.toHaveBeenCalled()
+    expect(castVotes).not.toHaveBeenCalled()
   })
 
-  it('al votar pasa a la siguiente, y la nota se envía a los 5 s, no antes', async () => {
-    const { user, castVote } = setup()
+  it('al votar pasa a la siguiente, y sin votar a todos no se envía nada', async () => {
+    const { user, castVotes } = setup()
     await start(user)
 
     setScore(7.5)
     expect(screen.getByLabelText('Tu nota')).toHaveAttribute('aria-valuetext', '7,5')
-    await user.click(screen.getByRole('button', { name: 'Aceptar nota' }))
+    await user.click(acceptButton())
 
     expect(screen.getByRole('heading', { name: 'Nano' })).toBeInTheDocument()
     expect(screen.getByText((_, el) => el?.textContent === 'Votado 7,5 a Tito')).toBeInTheDocument()
     expect(screen.getByText('2 de 2')).toBeInTheDocument()
 
+    await act(() => vi.advanceTimersByTime(60000))
+    expect(castVotes).not.toHaveBeenCalled()
+  })
+
+  it('al votar al último, las notas de todos se envían juntas a los 5 s, no antes', async () => {
+    const { user, castVotes } = setup()
+    await start(user)
+    await voteAll(user)
+
     await act(() => vi.advanceTimersByTime(4000))
-    expect(castVote).not.toHaveBeenCalled()
+    expect(castVotes).not.toHaveBeenCalled()
     await act(() => vi.advanceTimersByTime(1000))
-    expect(castVote).toHaveBeenCalledWith({ matchId: 1, playerId: 7, score: 7.5 })
+    expect(castVotes).toHaveBeenCalledTimes(1)
+    expect(castVotes).toHaveBeenCalledWith(J5_BALLOT)
+  })
+
+  it('deshacer la última nota para el envío hasta que se vuelve a votar', async () => {
+    const { user, castVotes } = setup()
+    await start(user)
+    await voteAll(user)
+    await user.click(screen.getByRole('button', { name: /Deshacer/ }))
+
+    expect(screen.getByRole('heading', { name: 'Nano' })).toBeInTheDocument()
+    await act(() => vi.advanceTimersByTime(6000))
+    expect(castVotes).not.toHaveBeenCalled()
+
+    setScore(5)
+    await user.click(acceptButton())
+    await act(() => vi.advanceTimersByTime(5000))
+    expect(castVotes).toHaveBeenCalledWith({ matchId: 1, votes: [J5_BALLOT.votes[0], { playerId: 9, score: 5 }] })
   })
 
   it('la cuenta atrás empieza en 5 aunque lleves rato en la pantalla', async () => {
@@ -122,7 +166,7 @@ describe('VoteScreen', () => {
   })
 
   it('«Deshacer» dentro de los 5 s devuelve la tarjeta y no envía nada', async () => {
-    const { user, castVote } = setup()
+    const { user, castVotes } = setup()
     await start(user)
 
     setScore(8)
@@ -131,39 +175,42 @@ describe('VoteScreen', () => {
 
     expect(screen.getByRole('heading', { name: 'Tito' })).toBeInTheDocument()
     await act(() => vi.advanceTimersByTime(6000))
-    expect(castVote).not.toHaveBeenCalled()
+    expect(castVotes).not.toHaveBeenCalled()
   })
 
-  it('si falla el envío por la red, lo avisa y el compañero vuelve a la fila', async () => {
-    const castVote = vi.fn().mockRejectedValue(new Error('No se pudo guardar tu nota. Vuelve a intentarlo.'))
-    const { user } = setup([J5], castVote)
+  it('si falla el envío por la red, lo avisa, conserva las notas y deja reintentar', async () => {
+    const castVotes = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('No se pudieron guardar tus notas. Vuelve a intentarlo.'))
+      .mockResolvedValue(undefined)
+    const { user } = setup([J5], castVotes)
     await start(user)
-
-    setScore(8)
-    await user.click(screen.getByRole('button', { name: 'Aceptar nota' }))
+    await voteAll(user)
     await act(() => vi.advanceTimersByTime(5000))
 
-    expect(await screen.findByText('No se pudo guardar tu nota. Vuelve a intentarlo.')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Nano' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Saltar por ahora' }))
-    expect(screen.getByRole('heading', { name: 'Tito' })).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudieron guardar tus notas.')
+    expect(screen.queryByRole('heading', { name: 'Has votado a todos' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }))
+
+    expect(castVotes).toHaveBeenCalledTimes(2)
+    expect(castVotes).toHaveBeenLastCalledWith(J5_BALLOT)
+    expect(await screen.findByRole('heading', { name: 'Has votado a todos' })).toBeInTheDocument()
   })
 
-  it('si el voto ya existía o la votación cerró, lo avisa y no vuelve a pedirlo', async () => {
+  it('si la votación cerró o ya habías votado, lo avisa y vuelve a cargarla en vez de reintentar', async () => {
     const closed = Object.assign(new Error('La votación de este partido ya está cerrada.'), { final: true })
-    const castVote = vi.fn().mockRejectedValue(closed)
-    const { user } = setup([J5], castVote)
+    const { user, castVotes, getVoteSession } = setup([J5], vi.fn().mockRejectedValue(closed))
     await start(user)
-
-    setScore(8)
-    await user.click(screen.getByRole('button', { name: 'Aceptar nota' }))
+    await voteAll(user)
     await act(() => vi.advanceTimersByTime(5000))
 
-    expect(await screen.findByText('La votación de este partido ya está cerrada.')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Nano' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Saltar por ahora' }))
-    expect(screen.getByRole('status')).toHaveTextContent('Es el último que te falta')
-    expect(screen.queryByRole('heading', { name: 'Tito' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('La votación de este partido ya está cerrada.')
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument()
+    getVoteSession.mockResolvedValue([])
+    await user.click(screen.getByRole('button', { name: 'Volver a cargar' }))
+
+    expect(await screen.findByText('No tienes votaciones pendientes.')).toBeInTheDocument()
+    expect(castVotes).toHaveBeenCalledTimes(1)
   })
 
   it('«Saltar por ahora» lo pasa al final; al último no se le puede saltar', async () => {
@@ -190,7 +237,7 @@ describe('VoteScreen', () => {
       setScore(score)
       await user.click(screen.getByRole('button', { name: 'Aceptar nota' }))
     }
-    expect(screen.getByText(/Enviando tu última nota/)).toBeInTheDocument()
+    expect(screen.getByText(/Enviando tus notas/)).toBeInTheDocument()
     await act(() => vi.advanceTimersByTime(5000))
 
     expect(await screen.findByRole('heading', { name: 'Siguiente partido' })).toBeInTheDocument()
@@ -214,10 +261,13 @@ describe('VoteScreen', () => {
     expect(screen.getByRole('link', { name: 'Volver a la plantilla' })).toHaveAttribute('href', '/')
   })
 
-  it('cuando la base de datos confirma un voto, pide al marco que vuelva a contar los pendientes', async () => {
+  it('cuando la base de datos confirma la votación, pide al marco que vuelva a contar los pendientes', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     const refreshPendingVotes = vi.fn()
-    const useCases = { getVoteSession: vi.fn().mockResolvedValue([J5]), castVote: vi.fn().mockResolvedValue(undefined) }
+    const useCases = {
+      getVoteSession: vi.fn().mockResolvedValue([J5]),
+      castVotes: vi.fn().mockResolvedValue(undefined),
+    }
     render(
       <UseCasesContext.Provider value={useCases}>
         <MemoryRouter>
@@ -231,22 +281,32 @@ describe('VoteScreen', () => {
     )
     await start(user)
 
-    setScore(7)
-    await user.click(screen.getByRole('button', { name: 'Aceptar nota' }))
+    await voteAll(user)
     expect(refreshPendingVotes).not.toHaveBeenCalled() // aún se puede deshacer
     await act(() => vi.advanceTimersByTime(5000))
 
     expect(refreshPendingVotes).toHaveBeenCalledTimes(1)
   })
 
-  it('si sales durante la cuenta atrás, la nota se envía en ese momento', async () => {
-    const { user, castVote, unmount } = setup()
+  it('si sales sin votar a todos, no se guarda nada', async () => {
+    const { user, castVotes, unmount } = setup()
     await start(user)
-
     setScore(7)
-    await user.click(screen.getByRole('button', { name: 'Aceptar nota' }))
+    await user.click(acceptButton())
     unmount()
+    await act(() => vi.advanceTimersByTime(6000))
 
-    expect(castVote).toHaveBeenCalledWith({ matchId: 1, playerId: 7, score: 7 })
+    expect(castVotes).not.toHaveBeenCalled()
+  })
+
+  it('si sales durante la última cuenta atrás, las notas se envían en ese momento, una sola vez', async () => {
+    const { user, castVotes, unmount } = setup()
+    await start(user)
+    await voteAll(user)
+    unmount()
+    await act(() => vi.advanceTimersByTime(6000))
+
+    expect(castVotes).toHaveBeenCalledTimes(1)
+    expect(castVotes).toHaveBeenCalledWith(J5_BALLOT)
   })
 })
