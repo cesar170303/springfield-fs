@@ -13,27 +13,32 @@ import PageTitle from './PageTitle'
 
 const UNDO_MS = 5000
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
+const toBallot = (items) => ({
+  matchId: items[0].vote.matchId,
+  votes: items.map(({ vote, score }) => ({ playerId: vote.player.id, score })),
+})
 const matchLine = (m) => `${m.label} · Springfield ${scoreText(m)} ${m.opponent}`
 const primary = 'min-h-12 rounded-md bg-accent px-4 type-body font-bold text-on-accent'
 
 /**
  * Pantalla de votación (docs/SPEC.md §6): portada, una tarjeta por compañero pendiente, partido a partido, y al
- * final tus notas. Cada voto espera 5 s para poder deshacerlo y solo cuenta cuando la base de datos lo confirma.
+ * final tus notas. Las notas se quedan aquí hasta tener las de todos; entonces, tras 5 s para deshacer la última, se
+ * envían juntas. Si se sale antes, no se guarda ninguna.
  */
 export default function VoteScreen() {
-  const { getVoteSession, castVote } = useUseCases()
+  const { getVoteSession, castVotes } = useUseCases()
   // Del marco de la app (AppShell); sin marco (tests), no hay punto que actualizar.
   const { refreshPendingVotes } = useOutletContext() ?? {}
   const { data: matches, error, reload } = useAsync(getVoteSession)
-  const [stage, setStage] = useState('cover') // cover → cards; «between» y «done» se deducen al acabar un partido
+  const [stage, setStage] = useState('cover') // cover → cards → saved; de «saved» se deduce «between» o «done»
   const [index, setIndex] = useState(0)
   const [queue, setQueue] = useState([])
-  const [undoable, setUndoable] = useState([]) // votos aceptados, aún en su cuenta atrás
-  const [sending, setSending] = useState(0)
+  const [scored, setScored] = useState([]) // notas del partido en curso, aún sin enviar
+  const [failure, setFailure] = useState(null) // error del último envío
   const [sent, setSent] = useState([])
   const [notice, setNotice] = useState(null)
   const [now, setNow] = useState(() => Date.now())
-  const timers = useRef(new Map())
+  const outbox = useRef(null) // { timer, items } durante la última cuenta atrás
 
   const say = (text) => setNotice({ text, at: Date.now() })
 
@@ -43,56 +48,44 @@ export default function VoteScreen() {
     return () => clearTimeout(t)
   }, [notice])
 
-  // Reloj de la cuenta atrás, solo mientras hay algo que deshacer.
+  // La última nota se puede deshacer durante 5 s; el reloj solo corre mientras tanto.
+  const last = scored.at(-1)
+  const undoable = last !== undefined && now < last.deadline
   useEffect(() => {
-    if (undoable.length === 0) return
+    if (!undoable) return
     const t = setInterval(() => setNow(Date.now()), 250)
     return () => clearInterval(t)
-  }, [undoable.length])
+  }, [undoable])
 
-  function send(item) {
-    setSending((n) => n + 1)
-    castVote({ matchId: item.vote.matchId, playerId: item.vote.player.id, score: item.score })
-      .then(() => {
-        setSent((s) => [...s, item])
-        refreshPendingVotes?.() // el punto de «Votar» se apaga en cuanto no falta nadie
-      })
-      .catch((e) => {
-        say(e.message)
-        if (!e.final) setQueue((q) => [...q, item.vote]) // ya votado o cerrada: repetirlo no serviría
-      })
-      .finally(() => setSending((n) => n - 1))
+  function send(items) {
+    outbox.current = null
+    setFailure(null)
+    castVotes(toBallot(items)).then(() => {
+      setSent((s) => [...s, ...items])
+      setStage('saved')
+      refreshPendingVotes?.() // el punto de «Votar» se apaga en cuanto no falta nadie
+    }, setFailure)
   }
 
-  function commit(item) {
-    timers.current.delete(item)
-    setUndoable((list) => list.filter((x) => x !== item))
-    send(item)
-  }
-
-  // Si se sale de la pantalla durante una cuenta atrás, esas notas se envían ya: se aceptaron (SPEC §6).
+  // Si se sale durante la última cuenta atrás, la votación ya está completa: se envía ya (SPEC §6).
   useEffect(
     () => () => {
-      for (const [item, t] of timers.current) {
-        clearTimeout(t)
-        castVote({ matchId: item.vote.matchId, playerId: item.vote.player.id, score: item.score }).catch(() => {})
-      }
-      timers.current.clear()
+      if (!outbox.current) return
+      clearTimeout(outbox.current.timer)
+      castVotes(toBallot(outbox.current.items)).catch(() => {})
+      outbox.current = null
     },
-    [castVote],
+    [castVotes],
   )
 
   function accept(score) {
     if (score === null) return say('Elige una nota con la barra antes de votar.')
     const accepted = Date.now()
-    const item = { vote: queue[0], score, deadline: accepted + UNDO_MS }
+    const items = [...scored, { vote: queue[0], score, deadline: accepted + UNDO_MS }]
     setNow(accepted) // el reloj solo corre con algo que deshacer: sin esto, la cuenta saldría desde la última vez
-    setQueue((q) => q.slice(1))
-    setUndoable((list) => [...list, item])
-    timers.current.set(
-      item,
-      setTimeout(() => commit(item), UNDO_MS),
-    )
+    setQueue(queue.slice(1))
+    setScored(items)
+    if (queue.length === 1) outbox.current = { items, timer: setTimeout(() => send(items), UNDO_MS) }
   }
 
   function skip() {
@@ -102,17 +95,26 @@ export default function VoteScreen() {
   }
 
   function undo() {
-    const item = undoable.at(-1)
-    clearTimeout(timers.current.get(item))
-    timers.current.delete(item)
-    setUndoable((list) => list.slice(0, -1))
-    setQueue((q) => [item.vote, ...q])
+    if (queue.length === 0 && !outbox.current) return // ya se está enviando
+    clearTimeout(outbox.current?.timer)
+    outbox.current = null
+    setScored(scored.slice(0, -1))
+    setQueue([last.vote, ...queue])
   }
 
   function startMatch(i) {
     setIndex(i)
     setQueue(matches[i].pending)
+    setScored([])
     setStage('cards')
+  }
+
+  // La votación cambió (cerrada, ya votada en otro móvil o con un compañero más): se empieza con lo que haya ahora.
+  function restart() {
+    setFailure(null)
+    setIndex(0)
+    setStage('cover')
+    reload()
   }
 
   if (error) {
@@ -142,9 +144,7 @@ export default function VoteScreen() {
   }
 
   const match = matches[index]
-  // Fin de un partido: nadie en la fila y ninguna nota por deshacer ni por confirmar.
-  const finished = stage === 'cards' && !queue.length && !undoable.length && !sending
-  const phase = finished ? (index < matches.length - 1 ? 'between' : 'done') : stage
+  const phase = stage === 'saved' ? (index < matches.length - 1 ? 'between' : 'done') : stage
 
   if (phase === 'cover') {
     const [first, ...rest] = matches
@@ -160,6 +160,9 @@ export default function VoteScreen() {
               Después, {rest.map((m) => `${m.label} (${m.pending.length})`).join(', ')}.
             </>
           )}
+        </p>
+        <p data-reveal className="type-small text-text-muted">
+          Se guarda cuando votas a todos. Si sales antes, no se guarda ninguna nota.
         </p>
         <button data-reveal type="button" onClick={() => startMatch(0)} className={primary}>
           Empezar
@@ -222,7 +225,6 @@ export default function VoteScreen() {
 
   const total = match.pending.length
   const done = total - queue.length
-  const last = undoable.at(-1)
 
   return (
     <Page>
@@ -270,11 +272,22 @@ export default function VoteScreen() {
             onSkip={skip}
           />
         </div>
+      ) : failure ? (
+        <div className="flex flex-col gap-4 py-16 text-center">
+          <p role="alert">{failure.message}</p>
+          <button type="button" onClick={failure.final ? restart : () => send(scored)} className={primary}>
+            {failure.final ? 'Volver a cargar' : 'Reintentar'}
+          </button>
+        </div>
       ) : (
         <p className="py-16 text-center text-text-muted">
-          Enviando tu última nota en unos segundos…
-          <br />
-          Aún puedes deshacerla.
+          Enviando tus notas…
+          {undoable && (
+            <>
+              <br />
+              Aún puedes deshacer la última.
+            </>
+          )}
         </p>
       )}
 
@@ -282,7 +295,7 @@ export default function VoteScreen() {
         {notice?.text}
       </p>
 
-      {last && (
+      {undoable && (
         <div
           aria-live="polite"
           // Fijo justo encima de la barra flotante (que mide 5.5rem con su hueco), para que no lo tape.

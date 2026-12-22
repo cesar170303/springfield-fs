@@ -21,7 +21,7 @@ const row = (over) => ({
 function setup(rows = []) {
   const voteRepository = {
     getMyOpenVotes: vi.fn().mockResolvedValue(rows),
-    castVote: vi.fn().mockResolvedValue(undefined),
+    castVotes: vi.fn().mockResolvedValue(undefined),
   }
   return { voteRepository, useCases: createVoteUseCases({ voteRepository, random: () => 0.999 }) }
 }
@@ -42,16 +42,29 @@ describe('casos de uso de la votación', () => {
     expect(await useCases.getVoteSession()).toEqual([])
   })
 
-  it('castVote envía la nota al repositorio', async () => {
+  it('castVotes envía todas las notas del partido en una sola llamada', async () => {
     const { useCases, voteRepository } = setup()
-    await useCases.castVote({ matchId: 1, playerId: 7, score: 7.5 })
-    expect(voteRepository.castVote).toHaveBeenCalledWith({ matchId: 1, playerId: 7, score: 7.5 })
+    const ballot = {
+      matchId: 1,
+      votes: [
+        { playerId: 7, score: 7.5 },
+        { playerId: 9, score: 6 },
+      ],
+    }
+    await useCases.castVotes(ballot)
+    expect(voteRepository.castVotes).toHaveBeenCalledTimes(1)
+    expect(voteRepository.castVotes).toHaveBeenCalledWith(ballot)
   })
 
-  it('castVote no envía una nota fuera de la escala', async () => {
+  it('castVotes no envía nada si alguna nota falta o está fuera de la escala', async () => {
     const { useCases, voteRepository } = setup()
-    await expect(useCases.castVote({ matchId: 1, playerId: 7, score: null })).rejects.toThrow('Elige una nota')
-    await expect(useCases.castVote({ matchId: 1, playerId: 7, score: 7.3 })).rejects.toThrow('Elige una nota')
-    expect(voteRepository.castVote).not.toHaveBeenCalled()
+    for (const score of [null, 7.3]) {
+      const votes = [
+        { playerId: 9, score: 6 },
+        { playerId: 7, score },
+      ]
+      await expect(useCases.castVotes({ matchId: 1, votes })).rejects.toThrow('Elige una nota')
+    }
+    expect(voteRepository.castVotes).not.toHaveBeenCalled()
   })
 })

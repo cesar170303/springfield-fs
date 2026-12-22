@@ -10,6 +10,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.31.0] - 2026-12-22
+
+### Cambiado
+- **La votación se guarda completa o no se guarda:** las notas de un partido se envían todas juntas al votar al último compañero (tras los 5 s para deshacer, sin botón de confirmar). Quien sale antes no deja ninguna nota guardada y la portada lo avisa; así nadie vota solo a unos pocos. Si falla el envío, las notas se conservan y se puede reintentar. La base de datos también lo exige: migración `20261222120000_complete_vote` (trigger `votes_require_complete`, test `23_complete_vote`). En la nube se aplica **después** de publicar esta versión: la app anterior envía los votos de uno en uno y se rechazarían.
+
 ## [0.30.0] - 2026-12-19
 
 ### Cambiado

@@ -12,10 +12,13 @@ export function createVoteUseCases({ voteRepository, random = Math.random }) {
       return matches.filter((match) => match.pending.length > 0)
     },
 
-    /** Guarda un voto. Es definitivo: la cuenta atrás para deshacer la lleva la pantalla, antes de llamar aquí. */
-    async castVote({ matchId, playerId, score }) {
-      if (!isValidScore(score)) throw new Error('Elige una nota de 1 a 10 antes de votar.')
-      await voteRepository.castVote({ matchId, playerId, score })
+    /**
+     * Guarda la votación entera de un partido. Es definitiva: la cuenta atrás para deshacer la lleva la pantalla, antes
+     * de llamar aquí. Que no falte nadie lo comprueba la base de datos.
+     */
+    async castVotes({ matchId, votes }) {
+      if (!votes.every((v) => isValidScore(v.score))) throw new Error('Elige una nota de 1 a 10 antes de votar.')
+      await voteRepository.castVotes({ matchId, votes })
     },
   }
 }
