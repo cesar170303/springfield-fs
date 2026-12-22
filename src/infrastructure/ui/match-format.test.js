@@ -7,6 +7,7 @@ import {
   missingGoalsText,
   nextSunday,
   scoreText,
+  timeLeftText,
   timeOptions,
   toLocalDay,
   toLocalTime,
@@ -14,6 +15,22 @@ import {
 
 // Fechas construidas en hora local: los tests valen en cualquier zona horaria.
 const local = new Date(2026, 10, 22, 18, 30)
+
+describe('timeLeftText', () => {
+  it.each([
+    [2 * 1440 + 5 * 60 + 40, 'Quedan 2 días y 5 h'],
+    [1440 + 3 * 60, 'Queda 1 día y 3 h'],
+    [1440, 'Queda 1 día'],
+    [5 * 60 + 12, 'Quedan 5 h y 12 min'],
+    [60 + 5, 'Queda 1 h y 5 min'],
+    [2 * 60, 'Quedan 2 h'],
+    [12, 'Quedan 12 min'],
+    [1, 'Queda 1 min'],
+    [0.5, 'Queda menos de 1 min'],
+  ])('%d minutos: «%s»', (minutes, text) => {
+    expect(timeLeftText(new Date(local.getTime() + minutes * 60_000), local)).toBe(text)
+  })
+})
 
 describe('fecha y hora del partido', () => {
   it('separa una fecha en día y hora locales, para los campos del formulario', () => {

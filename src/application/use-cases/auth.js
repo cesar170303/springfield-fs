@@ -1,6 +1,6 @@
 /**
  * @param {{ authGateway: import('../ports/auth').AuthGateway, profileRepository: import('../ports/auth').ProfileRepository,
- *   beforeSignOut?: () => Promise<unknown> }} deps `beforeSignOut` quita los avisos push del dispositivo
+ *   beforeSignOut?: () => Promise<unknown> }} deps `beforeSignOut` quita del dispositivo los avisos push y las notas a medias
  */
 export function createAuthUseCases({ authGateway, profileRepository, beforeSignOut = async () => {} }) {
   return {

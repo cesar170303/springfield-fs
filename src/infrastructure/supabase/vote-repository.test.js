@@ -75,6 +75,36 @@ describe('repositorio de votos de Supabase', () => {
     await expect(repository.getMyOpenVotes()).rejects.toThrow('No se pudo cargar la votación')
   })
 
+  describe('getNextVotingClose', () => {
+    const now = new Date('2026-12-01T10:00:00Z')
+    function setupClose(result) {
+      const query = { maybeSingle: vi.fn().mockResolvedValue(result) }
+      for (const step of ['select', 'gt', 'order', 'limit']) query[step] = vi.fn(() => query)
+      const client = { from: vi.fn(() => query) }
+      return { client, query, repository: createSupabaseVoteRepository(client) }
+    }
+
+    it('lee de los partidos (nunca de votes) la votación abierta que cierra antes', async () => {
+      const { client, query, repository } = setupClose({ data: { voting_closes_at: row.voting_closes_at }, error: null })
+
+      expect(await repository.getNextVotingClose(now)).toEqual(new Date('2026-12-02T18:00:00Z'))
+      expect(client.from.mock.calls).toEqual([['matches']])
+      expect(query.select).toHaveBeenCalledWith('voting_closes_at')
+      expect(query.gt).toHaveBeenCalledWith('voting_closes_at', '2026-12-01T10:00:00.000Z')
+      expect(query.order).toHaveBeenCalledWith('voting_closes_at')
+      expect(query.limit).toHaveBeenCalledWith(1)
+    })
+
+    it('sin ninguna abierta, null', async () => {
+      expect(await setupClose({ data: null, error: null }).repository.getNextVotingClose(now)).toBeNull()
+    })
+
+    it('si falla, lanza un error legible', async () => {
+      const { repository } = setupClose({ data: null, error: { message: 'boom' } })
+      await expect(repository.getNextVotingClose(now)).rejects.toThrow('No se pudo cargar la votación')
+    })
+  })
+
   const ballot = {
     matchId: 3,
     votes: [

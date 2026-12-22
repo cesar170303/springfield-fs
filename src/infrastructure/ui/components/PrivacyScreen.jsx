@@ -45,7 +45,8 @@ export default function PrivacyScreen() {
       <Section title="Cookies">
         <p>
           No usamos cookies. Las visitas se cuentan sin cookies y sin guardar tu IP, así que no hace falta pedirte
-          permiso. La sesión se guarda en tu navegador (almacenamiento local) y es necesaria para entrar.
+          permiso. La sesión se guarda en tu navegador (almacenamiento local) y es necesaria para entrar. Si dejas una
+          votación a medias, tus notas también se quedan solo en tu navegador hasta que las envías o cierras sesión.
         </p>
       </Section>
 

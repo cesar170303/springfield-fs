@@ -106,6 +106,7 @@ Decidida el 2026-11-20 con un prototipo interactivo y retocada el 2026-11-27 sob
 
 - **Cuándo se entra:** con la votación de un partido abierta y algún compañero pendiente, desde el aviso «Votación abierta» (§8) o desde el inicio de la app.
 - **Por dónde** (decidido el 2026-11-27): la sección **«Votar»** de la barra inferior (`/votar`), con un punto amarillo mientras te falte alguien, y un **aviso grande arriba de la Plantilla** («Votación abierta · Te faltan 5 compañeros») que lleva a ella. Sin nada pendiente, «Votar» dice que no tienes votaciones pendientes.
+- **Cuenta atrás** (decidida el 2026-12-22 sobre una maqueta; hecha en 0.32.0): el aviso de la Plantilla dice cuánto queda, en dos unidades como mucho («Quedan 2 días y 5 h», «Quedan 5 h y 12 min»). Más de 24 h: aviso azul con el tiempo en blanco. Menos de 24 h: fondo `surface`, con el borde y el tiempo en `danger` (el rojo sobre el azul no se lee). La ve **todo el equipo**; a quien no le falta nadie por votar, sin «Te faltan…» ni enlace. Con varias votaciones abiertas cuenta la tuya que cierra antes o, si no te falta nadie, la del equipo que cierra antes.
 - **Varios partidos abiertos a la vez:** uno tras otro, empezando por el que cierra antes. Al acabar uno, «Siguiente partido: Copa J2». Cada tarjeta dice de qué partido es.
 - **Una tarjeta por compañero pendiente:** jugó al menos 1 minuto, no eres tú y aún no le has votado. Salen en **orden aleatorio**, distinto cada vez que se abre la votación.
 - **Qué muestra la tarjeta:**
@@ -129,7 +130,7 @@ Decidida el 2026-11-20 con un prototipo interactivo y retocada el 2026-11-27 sob
   - Los botones hacen lo mismo, para quien no use gestos.
 - **Progreso:** «3 de 8» y una marca por cada tarjeta.
 - **Al terminar:** «Has votado a todos», cuándo se publican las medias (al cerrarse la votación, 3 días desde que se termina el partido) y tus notas, que solo ves tú.
-- **Si sales a medias,** no se guarda ninguna nota: al volver se empieza de cero, mientras la votación esté abierta. La portada lo avisa.
+- **Si sales a medias** (cambiado el 2026-12-22, 0.33.0; antes se perdían las notas), no se envía ninguna nota, pero las aceptadas se quedan en un **borrador solo en ese dispositivo**. Al volver, la portada dice «Ya llevas 2 de 5» y «Continuar» sigue por quien falta. Si ya estaban todas sin enviar, se vuelve a pedir la última, que es la que confirma. El borrador es de una sola cuenta (otra en el mismo móvil no lo ve) y se borra al enviarse, al cerrar sesión o, si la votación ya no está abierta, al volver a abrir la app.
 - **Si falla el envío,** se avisa, las notas se conservan y se puede reintentar. Si la votación ya se cerró o ya habías votado, se vuelve a cargar. Nada cuenta como votado sin la confirmación de la base de datos.
 
 ## 7. Ficha del jugador y su gráfica
@@ -279,7 +280,7 @@ Toda la app es negra, blanca y gris, con el **azul eléctrico** como único colo
 | `text` / `text-muted` | `#ffffff` / `#8a96a3` | Texto principal y secundario |
 | `accent` | `#1e6ef3` | Acción principal (con texto blanco), chip seleccionado, pastilla del líder y del dorsal, cifra destacada, medidor, barras de 8 o más en la gráfica de la ficha y foco |
 | `accent-text` | `#4d8ef7` | Enlaces, texto azul pequeño y nota de MVP |
-| `danger` | `#ff4d4f` | Errores (siempre con una frase), tarjeta roja, botones de borrar, derrota en «Partidos» y notas de menos de 4 en la gráfica de la ficha |
+| `danger` | `#ff4d4f` | Errores (siempre con una frase), tarjeta roja, botones de borrar, último día de la cuenta atrás de la votación, derrota en «Partidos» y notas de menos de 4 en la gráfica de la ficha |
 | `win` | `#34d17a` | Solo la victoria en «Partidos» (marcador y borde de la tarjeta) y las notas desde 6 en la gráfica de la ficha |
 | `card-yellow` | `#ffd90f` | Tarjeta amarilla y notas desde 5 en la gráfica de la ficha |
 | `orange` | `#ff9a3d` | Solo las notas desde 4 en la gráfica de la ficha |

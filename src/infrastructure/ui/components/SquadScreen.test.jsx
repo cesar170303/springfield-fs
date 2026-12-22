@@ -88,14 +88,14 @@ const loaded = () => screen.findByRole('article', { name: 'Tano' })
 afterEach(() => vi.unstubAllGlobals())
 
 // La cuenta de votos pendientes llega del marco de la app (AppShell), por el contexto de la ruta.
-function renderInShell(pendingVotes) {
+function renderInShell(pendingVotes, votingClosesAt = null) {
   render(
     <UseCasesContext.Provider
       value={{ getSquadFilters: vi.fn().mockResolvedValue(FILTERS), getSquadStats: vi.fn().mockResolvedValue(SQUAD) }}
     >
       <MemoryRouter>
         <Routes>
-          <Route element={<Outlet context={{ pendingVotes }} />}>
+          <Route element={<Outlet context={{ pendingVotes, votingClosesAt }} />}>
             <Route index element={<SquadScreen />} />
           </Route>
         </Routes>
@@ -106,18 +106,18 @@ function renderInShell(pendingVotes) {
 
 describe('aviso de votación en la plantilla', () => {
   it('con votos pendientes, un aviso grande lleva a la votación', async () => {
-    renderInShell(5)
+    renderInShell(5, new Date(Date.now() + 60 * 60 * 1000))
 
     const link = await screen.findByRole('link', { name: /Votación abierta/ })
     expect(link).toHaveTextContent('Te faltan 5 compañeros')
     expect(link).toHaveAttribute('href', '/votar')
   })
 
-  it('sin pendientes, no hay aviso', async () => {
+  it('sin ninguna votación abierta, no hay aviso', async () => {
     renderInShell(0)
 
     await loaded()
-    expect(screen.queryByRole('link', { name: /Votación abierta/ })).not.toBeInTheDocument()
+    expect(screen.queryByText('Votación abierta')).not.toBeInTheDocument()
   })
 })
 

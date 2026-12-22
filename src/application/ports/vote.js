@@ -14,10 +14,22 @@
  *
  * @typedef {object} VoteRepository
  * @property {() => Promise<OpenVote[]>} getMyOpenVotes lo que la cuenta actual puede votar ahora
+ * @property {(now?: Date) => Promise<Date | null>} getNextVotingClose cierre de la votación abierta que acaba antes, para
+ *   todo el equipo; null si no hay ninguna
  * @property {(ballot: { matchId: number, votes: { playerId: number, score: number }[] }) => Promise<void>} castVotes
  *   guarda de una vez las notas de todos los compañeros pendientes de un partido: o todas o ninguna, y son definitivas.
  *   Lanza un error legible si la base de datos no las acepta; con `error.final`, reintentar no servirá (ya votado,
  *   votación cerrada o falta algún compañero)
+ */
+
+/**
+ * @typedef {{ userId: string, matches: Record<number, { playerId: number, score: number }[]> }} VoteDraft notas aceptadas
+ *   y aún sin enviar, por partido, de una sola cuenta
+ *
+ * @typedef {object} VoteDraftStore borrador guardado solo en este dispositivo
+ * @property {() => VoteDraft | null} load
+ * @property {(draft: VoteDraft) => void} save
+ * @property {() => void} clear
  */
 
 export {}

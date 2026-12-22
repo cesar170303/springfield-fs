@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
 import { formatScore, skipFirst } from '../../../domain/vote'
+import { useAuth } from '../auth/auth-context'
 import { formatShortDate } from '../format'
 import { scoreText } from '../match-format'
 import { useAsync } from '../use-async'
@@ -23,13 +24,14 @@ const primary = 'min-h-12 rounded-md bg-accent px-4 type-body font-bold text-on-
 /**
  * Pantalla de votación (docs/SPEC.md §6): portada, una tarjeta por compañero pendiente, partido a partido, y al
  * final tus notas. Las notas se quedan aquí hasta tener las de todos; entonces, tras 5 s para deshacer la última, se
- * envían juntas. Si se sale antes, no se guarda ninguna.
+ * envían juntas. Si se sale antes, no se envía ninguna: quedan en un borrador en el dispositivo para seguir al volver.
  */
 export default function VoteScreen() {
-  const { getVoteSession, castVotes } = useUseCases()
+  const { getVoteSession, castVotes, saveVoteDraft } = useUseCases()
+  const { user } = useAuth()
   // Del marco de la app (AppShell); sin marco (tests), no hay punto que actualizar.
   const { refreshPendingVotes } = useOutletContext() ?? {}
-  const { data: matches, error, reload } = useAsync(getVoteSession)
+  const { data: matches, error, reload } = useAsync(() => getVoteSession(user.id))
   const [stage, setStage] = useState('cover') // cover → cards → saved; de «saved» se deduce «between» o «done»
   const [index, setIndex] = useState(0)
   const [queue, setQueue] = useState([])
@@ -78,6 +80,11 @@ export default function VoteScreen() {
     [castVotes],
   )
 
+  function saveDraft(items) {
+    const votes = items.map(({ vote, score }) => ({ playerId: vote.player.id, score }))
+    saveVoteDraft({ userId: user.id, matchId: matches[index].matchId, votes })
+  }
+
   function accept(score) {
     if (score === null) return say('Elige una nota con la barra antes de votar.')
     const accepted = Date.now()
@@ -85,6 +92,7 @@ export default function VoteScreen() {
     setNow(accepted) // el reloj solo corre con algo que deshacer: sin esto, la cuenta saldría desde la última vez
     setQueue(queue.slice(1))
     setScored(items)
+    saveDraft(items)
     if (queue.length === 1) outbox.current = { items, timer: setTimeout(() => send(items), UNDO_MS) }
   }
 
@@ -99,13 +107,16 @@ export default function VoteScreen() {
     clearTimeout(outbox.current?.timer)
     outbox.current = null
     setScored(scored.slice(0, -1))
+    saveDraft(scored.slice(0, -1))
     setQueue([last.vote, ...queue])
   }
 
   function startMatch(i) {
+    const { pending, draft } = matches[i]
+    const byId = new Map(pending.map((vote) => [vote.player.id, vote]))
     setIndex(i)
-    setQueue(matches[i].pending)
-    setScored([])
+    setQueue(pending.filter((vote) => !draft.some((d) => d.playerId === vote.player.id)))
+    setScored(draft.map((d) => ({ vote: byId.get(d.playerId), score: d.score, deadline: 0 }))) // 0: ya no se deshacen
     setStage('cards')
   }
 
@@ -162,10 +173,18 @@ export default function VoteScreen() {
           )}
         </p>
         <p data-reveal className="type-small text-text-muted">
-          Se guarda cuando votas a todos. Si sales antes, no se guarda ninguna nota.
+          {first.draft.length > 0 && (
+            <>
+              <span className="font-semibold text-text">
+                Ya llevas {first.draft.length} de {first.pending.length}: sigues donde lo dejaste.
+              </span>
+              <br />
+            </>
+          )}
+          Se envía cuando votas a todos. Si sales antes, tus notas te esperan solo en este dispositivo.
         </p>
         <button data-reveal type="button" onClick={() => startMatch(0)} className={primary}>
-          Empezar
+          {first.draft.length > 0 ? 'Continuar' : 'Empezar'}
         </button>
       </Stage>
     )

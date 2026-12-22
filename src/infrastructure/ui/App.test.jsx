@@ -6,6 +6,8 @@ import App from './App'
 import { AuthContext } from './auth/auth-context'
 import { UseCasesContext } from './use-cases-context'
 
+const inHours = (n) => new Date(Date.now() + n * 60 * 60 * 1000)
+
 function renderApp(auth = {}, url = '/', overrides = {}) {
   const value = {
     user: null,
@@ -22,6 +24,7 @@ function renderApp(auth = {}, url = '/', overrides = {}) {
     getPlayerSheet: vi.fn().mockResolvedValue({ player: null, timeline: [], matches: [] }),
     listAccounts: vi.fn().mockResolvedValue([]),
     getVoteSession: vi.fn().mockResolvedValue([]),
+    getNextVotingClose: vi.fn().mockResolvedValue(null),
     getFixtures: vi.fn().mockResolvedValue({ all: [], played: [], upcoming: [] }),
     getPushState: vi.fn().mockResolvedValue({ support: 'ready', enabled: false }),
     ...overrides,
@@ -123,11 +126,21 @@ describe('App', () => {
   it('con votos pendientes, la barra lo marca y la plantilla avisa', async () => {
     const pending = [{ player: { id: 1 } }, { player: { id: 2 } }]
     renderApp({ user: { email: 'jugador@example.com' }, role: 'player' }, '/', {
-      getVoteSession: vi.fn().mockResolvedValue([{ matchId: 1, pending }]),
+      getVoteSession: vi.fn().mockResolvedValue([{ matchId: 1, pending, votingClosesAt: inHours(5.5) }]),
     })
 
     expect(await screen.findByRole('link', { name: 'Votar (tienes votos pendientes)' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Votación abierta/ })).toHaveTextContent('Te faltan 2 compañeros')
+    expect(screen.getByRole('link', { name: /Votación abierta/ })).toHaveTextContent('Quedan 5 h')
+  })
+
+  it('sin votos pendientes, la plantilla enseña también cuánto queda de votación', async () => {
+    renderApp({ user: { email: 'staff@example.com' }, role: 'admin' }, '/', {
+      getNextVotingClose: vi.fn().mockResolvedValue(inHours(5.5)),
+    })
+
+    expect(await screen.findByText(/^Quedan 5 h/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Votación abierta/ })).not.toBeInTheDocument()
   })
 
   it('«Salir» también está en la ficha', async () => {

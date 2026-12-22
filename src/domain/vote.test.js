@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatScore, groupVoteMatches, isValidScore, skipFirst, voteStats } from './vote'
+import { formatScore, groupVoteMatches, isLastDay, isValidScore, restoreDraft, skipFirst, voteStats } from './vote'
 
 const vote = (over) => ({
   matchId: 1,
@@ -23,6 +23,36 @@ describe('formatScore', () => {
     expect(formatScore(7.5)).toBe('7,5')
     expect(formatScore(8)).toBe('8')
     expect(formatScore(null)).toBe('—')
+  })
+})
+
+describe('isLastDay', () => {
+  it('solo cuando quedan menos de 24 horas', () => {
+    const now = new Date('2026-12-22T12:00:00Z')
+    expect(isLastDay(new Date('2026-12-23T12:00:00Z'), now)).toBe(false)
+    expect(isLastDay(new Date('2026-12-23T11:59:59Z'), now)).toBe(true)
+  })
+})
+
+describe('restoreDraft', () => {
+  const pending = [7, 9, 11].map((id) => ({ player: { id } }))
+
+  it('conserva las notas válidas de compañeros aún pendientes', () => {
+    const draft = [
+      { playerId: 9, score: 6 },
+      { playerId: 4, score: 8 }, // ya no está pendiente
+      { playerId: 7, score: 99 }, // nota imposible
+    ]
+    expect(restoreDraft(pending, draft)).toEqual([{ playerId: 9, score: 6 }])
+  })
+
+  it('sin borrador, ninguna', () => {
+    expect(restoreDraft(pending, undefined)).toEqual([])
+  })
+
+  it('si ya estaban todas, vuelve a pedir la última: nada se envía sin que lo confirmes', () => {
+    const draft = [7, 9, 11].map((playerId) => ({ playerId, score: 7 }))
+    expect(restoreDraft(pending, draft)).toEqual(draft.slice(0, 2))
   })
 })
 

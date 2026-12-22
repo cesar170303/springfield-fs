@@ -10,6 +10,7 @@ import { createPlayerUseCases } from '../application/use-cases/player'
 import { createSquadUseCases } from '../application/use-cases/squad'
 import { createVoteUseCases } from '../application/use-cases/vote'
 import { createBrowserPushDevice } from './browser/push-device'
+import { createBrowserVoteDraftStore } from './browser/vote-draft-store'
 import { supabase } from './supabase/client'
 import { createSupabaseAccountAdminRepository } from './supabase/account-admin-repository'
 import { createSupabaseAuthGateway } from './supabase/auth-gateway'
@@ -32,12 +33,20 @@ const pushUseCases = createPushUseCases({
   vapidPublicKey: import.meta.env.VITE_VAPID_PUBLIC_KEY ?? '',
 })
 
+const voteUseCases = createVoteUseCases({
+  voteRepository: createSupabaseVoteRepository(supabase),
+  voteDraftStore: createBrowserVoteDraftStore(localStorage),
+})
+
 // Raíz de composición: el único sitio donde se decide qué implementación real recibe cada caso de uso.
 export const useCases = {
   ...createAuthUseCases({
     authGateway: createSupabaseAuthGateway(supabase),
     profileRepository: createSupabaseProfileRepository(supabase),
-    beforeSignOut: pushUseCases.disablePush,
+    beforeSignOut() {
+      voteUseCases.clearVoteDraft()
+      return pushUseCases.disablePush()
+    },
   }),
   ...pushUseCases,
   ...createSquadUseCases({ squadRepository }),
@@ -52,5 +61,5 @@ export const useCases = {
     playerAdminRepository,
   }),
   ...createAccountAdminUseCases({ accountAdminRepository: createSupabaseAccountAdminRepository(supabase) }),
-  ...createVoteUseCases({ voteRepository: createSupabaseVoteRepository(supabase) }),
+  ...voteUseCases,
 }

@@ -10,6 +10,19 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.33.0] - 2026-12-22
+
+### Añadido
+- **Una votación a medias se puede seguir:** las notas aceptadas se quedan en el dispositivo y, al volver a «Votar», la portada dice cuántas llevas y «Continuar» sigue por quien falta. Antes se perdían y había que empezar de cero. A la base de datos siguen llegando solo todas juntas. El borrador es de una sola cuenta y se borra al enviar la votación, al cerrar sesión o, si la votación ya no está abierta, al volver a abrir la app. La privacidad lo explica.
+
+## [0.32.0] - 2026-12-22
+
+### Añadido
+- **Cuenta atrás de la votación en la Plantilla:** el aviso «Votación abierta» dice cuánto queda («Quedan 2 días y 5 h»). Con menos de 24 h pasa a fondo oscuro, con el borde y el tiempo en rojo. Ahora lo ve todo el equipo: a quien no tiene a nadie por votar le sale solo el tiempo, sin enlace. Se actualiza cada minuto y desaparece al cerrarse. Sin migración: la fecha de cierre se lee de `matches`.
+
+### Corregido
+- El aviso decía «Te faltan 1 compañero»; ahora, «Te falta 1 compañero».
+
 ## [0.31.1] - 2026-12-22
 
 ### Corregido

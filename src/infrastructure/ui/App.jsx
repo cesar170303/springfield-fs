@@ -35,19 +35,30 @@ function AdminUnavailable() {
 }
 
 /**
- * Cuántos compañeros te faltan por votar, para el punto de «Votar» y el aviso de la plantilla. Se vuelve a pedir al
- * entrar en la votación, al salir de ella y con `refresh`, que la votación llama tras cada voto confirmado.
+ * Cuántos compañeros te faltan por votar y cuándo se cierra la votación, para el punto de «Votar» y el aviso de la
+ * plantilla. El cierre es el de tu próximo partido por votar o, si no te falta nadie, el de la próxima votación del
+ * equipo. Se vuelve a pedir al entrar en la votación, al salir de ella y con `refresh`, que se llama al confirmarse los
+ * votos de un partido y al llegar a cero la cuenta atrás.
  */
-function usePendingVotes() {
-  const { getVoteSession } = useUseCases()
-  const onVote = useLocation().pathname === '/votar'
-  const { data, reload } = useAsync(getVoteSession, onVote ? 'voting' : 'elsewhere')
-  return { count: data?.reduce((n, match) => n + match.pending.length, 0) ?? 0, refresh: reload }
+function usePendingVotes(userId) {
+  const { getVoteSession, getNextVotingClose } = useUseCases()
+  const key = useLocation().pathname === '/votar' ? 'voting' : 'elsewhere'
+  const { data: session, reload: reloadSession } = useAsync(() => getVoteSession(userId), key)
+  const { data: nextClose, reload: reloadNextClose } = useAsync(getNextVotingClose, key)
+  return {
+    count: session?.reduce((n, match) => n + match.pending.length, 0) ?? 0,
+    // Hasta saber si te falta alguien, nada: así el aviso no cambia de forma recién pintado.
+    closesAt: session && (session[0]?.votingClosesAt ?? nextClose),
+    refresh() {
+      reloadSession()
+      reloadNextClose()
+    },
+  }
 }
 
 /** Marco de las pantallas con sesión: la campana de avisos y «Salir» arriba a la derecha, la pantalla y la barra flotante (ADR-0004). */
-function AppShell({ onSignOut, staff }) {
-  const { count: pendingVotes, refresh: refreshPendingVotes } = usePendingVotes()
+function AppShell({ onSignOut, staff, userId }) {
+  const { count: pendingVotes, closesAt: votingClosesAt, refresh: refreshPendingVotes } = usePendingVotes(userId)
   return (
     // pb: hueco para que la barra flotante no tape el final de la pantalla.
     <div className="pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
@@ -63,7 +74,7 @@ function AppShell({ onSignOut, staff }) {
         </button>
       </div>
       <Suspense fallback={loadingScreen}>
-        <Outlet context={{ pendingVotes, refreshPendingVotes }} />
+        <Outlet context={{ pendingVotes, votingClosesAt, refreshPendingVotes }} />
       </Suspense>
       <BottomNav staff={staff} pendingVotes={pendingVotes} />
     </div>
@@ -93,7 +104,7 @@ function App() {
 
   return (
     <Routes>
-      <Route element={<AppShell onSignOut={signOut} staff={staff} />}>
+      <Route element={<AppShell onSignOut={signOut} staff={staff} userId={user.id} />}>
         <Route index element={<SquadScreen />} />
         <Route path="jugador/:playerId" element={<PlayerScreen />} />
         <Route path="partidos" element={<FixturesScreen />} />

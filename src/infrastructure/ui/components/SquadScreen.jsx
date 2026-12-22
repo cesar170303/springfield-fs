@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useOutletContext } from 'react-router'
+import { useOutletContext } from 'react-router'
 import { useUseCases } from '../use-cases-context'
 import { useSeasonFilters } from '../use-season-filters'
 import LeaderCards from './LeaderCards'
@@ -7,6 +7,7 @@ import PlayerCards from './PlayerCards'
 import SeasonChips from './SeasonChips'
 import SquadTable from './SquadTable'
 import PageTitle from './PageTitle'
+import VoteNotice from './VoteNotice'
 
 // Vistas de la plantilla, en el orden de las pestañas.
 const VIEWS = [
@@ -19,7 +20,7 @@ const VIEWS = [
 export default function SquadScreen() {
   const { getSquadStats } = useUseCases()
   // Del marco de la app (AppShell); sin marco (tests, o fuera de la app), sin aviso.
-  const { pendingVotes = 0 } = useOutletContext() ?? {}
+  const { pendingVotes = 0, votingClosesAt = null, refreshPendingVotes } = useOutletContext() ?? {}
   const season = useSeasonFilters()
   const { filters, seasonId, competitionId } = season
   // Cada respuesta se guarda con los filtros que la pidieron: si no son los de ahora, está cargando.
@@ -81,22 +82,7 @@ export default function SquadScreen() {
         )}
       </header>
 
-      {pendingVotes > 0 && (
-        <Link
-          to="/votar"
-          className="flex items-center justify-between gap-3 rounded-lg bg-accent px-4 py-3 text-on-accent"
-        >
-          <span className="flex flex-col">
-            <span className="type-label font-semibold tracking-widest uppercase">Votación abierta</span>
-            <span className="type-title">
-              Te faltan {pendingVotes} {pendingVotes === 1 ? 'compañero' : 'compañeros'}
-            </span>
-          </span>
-          <span aria-hidden="true" className="type-name">
-            →
-          </span>
-        </Link>
-      )}
+      {votingClosesAt && <VoteNotice pending={pendingVotes} closesAt={votingClosesAt} onClosed={refreshPendingVotes} />}
 
       <SeasonChips {...season} />
 
