@@ -22,5 +22,9 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # init y analyze tienen que ir a la misma versión o CodeQL falla: suben juntas en un PR.
+    groups:
+      codeql:
+        patterns: ["github/codeql-action/*"]
     cooldown:
       default-days: 7

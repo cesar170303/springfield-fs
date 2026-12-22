@@ -10,6 +10,11 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.31.1] - 2026-12-22
+
+### Corregido
+- **CI de los PR de Dependabot:** los tests sustituyen siempre `window.matchMedia` (desde la 31.1, jsdom trae el suyo y los tests empezaban a animar). `github/codeql-action` pasa a 4.39.6 en sus dos pasos, y Dependabot los sube juntos: con versiones distintas, CodeQL falla.
+
 ## [0.31.0] - 2026-12-22
 
 ### Cambiado
