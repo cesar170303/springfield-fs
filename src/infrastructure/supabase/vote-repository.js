@@ -13,6 +13,18 @@ export function createSupabaseVoteRepository(client) {
       return data.map((row) => toOpenVote(row, photoUrl))
     },
 
+    async getNextVotingClose(now = new Date()) {
+      const { data, error } = await client
+        .from('matches')
+        .select('voting_closes_at')
+        .gt('voting_closes_at', now.toISOString())
+        .order('voting_closes_at')
+        .limit(1)
+        .maybeSingle()
+      if (error) throw new Error(`No se pudo cargar la votación: ${error.message}`)
+      return data && new Date(data.voting_closes_at)
+    },
+
     // Un solo insert: o entran todos los votos o ninguno (trigger votes_require_complete). Sin voter_id: lo pone la base
     // de datos (auth.uid()) y RLS (rls.can_vote) decide si vale.
     async castVotes({ matchId, votes }) {

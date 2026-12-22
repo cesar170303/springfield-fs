@@ -26,7 +26,7 @@ export default function LegalPage({ title, children }) {
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6">
       <div className="flex flex-col gap-1">
         <PageTitle>{title}</PageTitle>
-        <p className="type-small text-text-muted">Última actualización: 7 de diciembre de 2026</p>
+        <p className="type-small text-text-muted">Última actualización: 22 de diciembre de 2026</p>
       </div>
       {children}
       <Link to="/" className="type-small self-start text-accent-text underline">

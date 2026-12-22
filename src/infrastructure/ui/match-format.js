@@ -32,6 +32,20 @@ export const formatMatchDay = (date) => `${weekday.format(date).replace('.', '')
 /** «22 nov 18:30», en hora local. */
 export const formatDateTime = (date) => `${formatShortDate(date)} ${toLocalTime(date)}`
 
+/** Tiempo que queda, hacia abajo y en dos unidades como mucho: «Quedan 2 días y 5 h», «Queda 1 h y 5 min». */
+export function timeLeftText(closesAt, now) {
+  const minutes = Math.floor((closesAt - now) / 60_000)
+  if (minutes < 1) return 'Queda menos de 1 min'
+  const days = Math.floor(minutes / 1440)
+  const hours = Math.floor((minutes % 1440) / 60)
+  const parts = [
+    [days, days === 1 ? 'día' : 'días'],
+    [hours, 'h'],
+    [days ? 0 : minutes % 60, 'min'], // con días por delante, los minutos sobran
+  ].filter(([n]) => n > 0)
+  return `${parts[0][0] === 1 ? 'Queda' : 'Quedan'} ${parts.map((part) => part.join(' ')).join(' y ')}`
+}
+
 const STATE_TEXT = {
   upcoming: 'Por jugar',
   unfinished: 'Por terminar',

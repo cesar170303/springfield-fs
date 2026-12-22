@@ -18,12 +18,20 @@ const row = (over) => ({
   ...over,
 })
 
-function setup(rows = []) {
+function setup(rows = [], draft = null) {
   const voteRepository = {
     getMyOpenVotes: vi.fn().mockResolvedValue(rows),
+    getNextVotingClose: vi.fn().mockResolvedValue(null),
     castVotes: vi.fn().mockResolvedValue(undefined),
   }
-  return { voteRepository, useCases: createVoteUseCases({ voteRepository, random: () => 0.999 }) }
+  // Borrador en memoria, como el del navegador.
+  const voteDraftStore = {
+    load: vi.fn(() => draft),
+    save: vi.fn((next) => (draft = next)),
+    clear: vi.fn(() => (draft = null)),
+  }
+  const useCases = createVoteUseCases({ voteRepository, voteDraftStore, random: () => 0.999 })
+  return { voteRepository, voteDraftStore, useCases, stored: () => draft }
 }
 
 describe('casos de uso de la votación', () => {
@@ -40,6 +48,59 @@ describe('casos de uso de la votación', () => {
   it('getVoteSession deja fuera los partidos en los que ya no queda nadie por votar', async () => {
     const { useCases } = setup([row({ myScore: 8 })])
     expect(await useCases.getVoteSession()).toEqual([])
+  })
+
+  describe('borrador de una votación a medias', () => {
+    const rows = [row(), row({ player: { id: 9, name: 'Nano' } })]
+    const votes = [{ playerId: 7, score: 7.5 }]
+
+    it('lo guardado vuelve con la votación, solo para la misma cuenta', async () => {
+      const { useCases } = setup(rows)
+      useCases.saveVoteDraft({ userId: 'u1', matchId: 1, votes })
+
+      expect((await useCases.getVoteSession('u2'))[0].draft).toEqual([])
+      expect((await useCases.getVoteSession('u1'))[0].draft).toEqual(votes)
+    })
+
+    it('guardar un partido conserva el borrador de los demás, pero nunca el de otra cuenta', () => {
+      const { useCases, stored } = setup()
+      useCases.saveVoteDraft({ userId: 'u1', matchId: 1, votes })
+      useCases.saveVoteDraft({ userId: 'u1', matchId: 2, votes })
+      expect(stored()).toEqual({ userId: 'u1', matches: { 1: votes, 2: votes } })
+
+      useCases.saveVoteDraft({ userId: 'u2', matchId: 3, votes })
+      expect(stored()).toEqual({ userId: 'u2', matches: { 3: votes } })
+    })
+
+    it('al cargar olvida los partidos que ya no están abiertos', async () => {
+      const { useCases, stored } = setup(rows, { userId: 'u1', matches: { 1: votes, 5: votes } })
+      await useCases.getVoteSession('u1')
+      expect(stored()).toEqual({ userId: 'u1', matches: { 1: votes } })
+    })
+
+    it('se borra al enviarse la votación, pero no si el envío falla', async () => {
+      const { useCases, voteRepository, stored } = setup(rows, { userId: 'u1', matches: { 1: votes, 2: votes } })
+      voteRepository.castVotes.mockRejectedValueOnce(new Error('sin red'))
+
+      await expect(useCases.castVotes({ matchId: 1, votes })).rejects.toThrow('sin red')
+      expect(stored().matches).toHaveProperty('1')
+
+      await useCases.castVotes({ matchId: 1, votes })
+      expect(stored().matches).toEqual({ 2: votes })
+    })
+
+    it('clearVoteDraft lo borra entero (al cerrar sesión)', () => {
+      const { useCases, stored } = setup([], { userId: 'u1', matches: { 1: votes } })
+      useCases.clearVoteDraft()
+      expect(stored()).toBeNull()
+    })
+  })
+
+  it('getNextVotingClose da el próximo cierre de votación del equipo', async () => {
+    const { useCases, voteRepository } = setup()
+    const closesAt = new Date('2026-12-02T18:00:00Z')
+    voteRepository.getNextVotingClose.mockResolvedValue(closesAt)
+    expect(await useCases.getNextVotingClose()).toBe(closesAt)
   })
 
   it('castVotes envía todas las notas del partido en una sola llamada', async () => {

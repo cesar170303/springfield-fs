@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router'
 import VoteScreen from './VoteScreen'
+import { AuthContext } from '../auth/auth-context'
 import { UseCasesContext } from '../use-cases-context'
 
 const vote = (matchId, id, name, over = {}) => ({
@@ -25,6 +26,7 @@ const match = (matchId, label, pending, voted = []) => ({
   votingClosesAt: new Date('2026-12-02T18:00:00Z'),
   pending,
   voted,
+  draft: [],
 })
 
 const J5 = match(
@@ -37,12 +39,14 @@ const COPA = match(2, 'Copa J2', [vote(2, 9, 'Nano')])
 
 function setup(session = [J5], castVotes = vi.fn().mockResolvedValue(undefined)) {
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-  const useCases = { getVoteSession: vi.fn().mockResolvedValue(session), castVotes }
+  const useCases = { getVoteSession: vi.fn().mockResolvedValue(session), castVotes, saveVoteDraft: vi.fn() }
   const view = render(
     <UseCasesContext.Provider value={useCases}>
-      <MemoryRouter>
-        <VoteScreen />
-      </MemoryRouter>
+      <AuthContext.Provider value={{ user: { id: 'u1' } }}>
+        <MemoryRouter>
+          <VoteScreen />
+        </MemoryRouter>
+      </AuthContext.Provider>
     </UseCasesContext.Provider>,
   )
   return { user, ...useCases, ...view }
@@ -86,7 +90,7 @@ describe('VoteScreen', () => {
     expect(await screen.findByRole('heading', { name: 'Vota a tus compañeros' })).toBeInTheDocument()
     expect(screen.getByText(/J5 · Springfield 4–2 Rival J5/)).toBeInTheDocument()
     expect(screen.getByText(/2 compañeros/)).toBeInTheDocument()
-    expect(screen.getByText(/Se guarda cuando votas a todos/)).toBeInTheDocument()
+    expect(screen.getByText(/Se envía cuando votas a todos/)).toBeInTheDocument()
     expect(screen.getByText(/Después, Copa J2/)).toBeInTheDocument()
 
     await start(user)
@@ -267,16 +271,19 @@ describe('VoteScreen', () => {
     const useCases = {
       getVoteSession: vi.fn().mockResolvedValue([J5]),
       castVotes: vi.fn().mockResolvedValue(undefined),
+      saveVoteDraft: vi.fn(),
     }
     render(
       <UseCasesContext.Provider value={useCases}>
-        <MemoryRouter>
-          <Routes>
-            <Route element={<Outlet context={{ pendingVotes: 2, refreshPendingVotes }} />}>
-              <Route index element={<VoteScreen />} />
-            </Route>
-          </Routes>
-        </MemoryRouter>
+        <AuthContext.Provider value={{ user: { id: 'u1' } }}>
+          <MemoryRouter>
+            <Routes>
+              <Route element={<Outlet context={{ pendingVotes: 2, refreshPendingVotes }} />}>
+                <Route index element={<VoteScreen />} />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </AuthContext.Provider>
       </UseCasesContext.Provider>,
     )
     await start(user)
@@ -288,7 +295,7 @@ describe('VoteScreen', () => {
     expect(refreshPendingVotes).toHaveBeenCalledTimes(1)
   })
 
-  it('si sales sin votar a todos, no se guarda nada', async () => {
+  it('si sales sin votar a todos, no se envía nada', async () => {
     const { user, castVotes, unmount } = setup()
     await start(user)
     setScore(7)
@@ -297,6 +304,34 @@ describe('VoteScreen', () => {
     await act(() => vi.advanceTimersByTime(6000))
 
     expect(castVotes).not.toHaveBeenCalled()
+  })
+
+  it('cada nota aceptada o deshecha actualiza el borrador de tu cuenta', async () => {
+    const { user, saveVoteDraft } = setup()
+    await start(user)
+    setScore(7)
+    await user.click(acceptButton())
+    expect(saveVoteDraft).toHaveBeenLastCalledWith({ userId: 'u1', matchId: 1, votes: [{ playerId: 7, score: 7 }] })
+
+    await user.click(screen.getByRole('button', { name: /Deshacer/ }))
+    expect(saveVoteDraft).toHaveBeenLastCalledWith({ userId: 'u1', matchId: 1, votes: [] })
+  })
+
+  it('con un borrador, sigue por quien falta y al final envía las notas de todos', async () => {
+    const { user, castVotes, getVoteSession } = setup([{ ...J5, draft: [{ playerId: 7, score: 7 }] }])
+
+    expect(await screen.findByText(/Ya llevas 1 de 2/)).toBeInTheDocument()
+    expect(getVoteSession).toHaveBeenCalledWith('u1')
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
+
+    expect(screen.getByRole('heading', { name: 'Nano' })).toBeInTheDocument()
+    expect(screen.getByText('2 de 2')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Deshacer/ })).not.toBeInTheDocument()
+
+    setScore(8.5)
+    await user.click(acceptButton())
+    await act(() => vi.advanceTimersByTime(5000))
+    expect(castVotes).toHaveBeenCalledWith(J5_BALLOT)
   })
 
   it('si sales durante la última cuenta atrás, las notas se envían en ese momento, una sola vez', async () => {
