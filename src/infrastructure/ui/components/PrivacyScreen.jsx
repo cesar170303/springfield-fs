@@ -20,6 +20,10 @@ export default function PrivacyScreen() {
           </li>
           <li>Si activas los avisos, la dirección push de tu dispositivo.</li>
           <li>Si algo falla, un informe del error, sin tu IP ni los textos de la pantalla.</li>
+          <li>
+            Cada vez que entras, te registras o no lo consigues: la fecha, el método, el motivo del fallo y un código para
+            poder ayudarte. Sin tu correo ni tu contraseña.
+          </li>
         </ul>
       </Section>
 
@@ -27,7 +31,8 @@ export default function PrivacyScreen() {
         <p>
           Para llevar las estadísticas y la valoración del equipo, por el interés legítimo del club y porque te das de
           alta tú. Los avisos, solo si los activas (consentimiento, que puedes retirar con la campana). Los informes de
-          error, para que la app funcione bien (interés legítimo).
+          error y el registro de accesos, para que la app funcione bien, ayudarte a entrar y detectar abusos (interés
+          legítimo).
         </p>
       </Section>
 
@@ -36,7 +41,7 @@ export default function PrivacyScreen() {
         <ul className="flex list-disc flex-col gap-1 pl-5">
           <li>Supabase: base de datos, cuentas y fotos (servidores en Fráncfort, UE).</li>
           <li>Vercel: aloja la web y cuenta las visitas de forma anónima, sin cookies (Web Analytics).</li>
-          <li>Sentry: informes de errores (servidores en la UE).</li>
+          <li>Sentry: informes de errores y registro de accesos (servidores en la UE).</li>
           <li>Cloudflare Turnstile: comprueba que no eres un bot al entrar o registrarte.</li>
           <li>Google: solo si eliges «Continuar con Google».</li>
         </ul>

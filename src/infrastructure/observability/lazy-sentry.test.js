@@ -3,7 +3,7 @@ import { createLazySentry } from './lazy-sentry'
 
 function fakeSentry() {
   const handle = vi.fn()
-  return { handle, Sentry: { reactErrorHandler: vi.fn(() => handle) } }
+  return { handle, Sentry: { reactErrorHandler: vi.fn(() => handle), logger: { warn: vi.fn() } } }
 }
 
 describe('createLazySentry', () => {
@@ -35,5 +35,21 @@ describe('createLazySentry', () => {
     await lazy.ready
 
     expect(() => lazy.reactErrorHandler()(new Error('x'), {})).not.toThrow()
+    expect(() => lazy.log('warn', 'access.sign_in.failed', {})).not.toThrow()
+  })
+
+  it('los registros anteriores a la carga esperan y salen al cargar; los siguientes, directos', async () => {
+    const { Sentry } = fakeSentry()
+    const lazy = createLazySentry(() => Promise.resolve(Sentry))
+
+    lazy.log('warn', 'pronto', { a: 1 })
+    expect(Sentry.logger.warn).not.toHaveBeenCalled()
+    await lazy.ready
+    lazy.log('warn', 'tarde', { a: 2 })
+
+    expect(Sentry.logger.warn.mock.calls).toEqual([
+      ['pronto', { a: 1 }],
+      ['tarde', { a: 2 }],
+    ])
   })
 })

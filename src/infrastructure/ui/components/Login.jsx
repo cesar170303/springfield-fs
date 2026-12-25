@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useUseCases } from '../use-cases-context'
 import { authRedirectNotice } from '../auth-redirect'
 import Icon from './Icon'
@@ -14,43 +14,72 @@ const PASSWORD_MAX_LENGTH = 72
 const CAPTCHA_PENDING = 'Comprobando que no eres un robot. Espera un momento y vuelve a pulsar.'
 const CAPTCHA_FAILED = 'No se pudo cargar la comprobación anti-robots. Recarga la página.'
 
+/** Fallo o aviso del acceso, con el código que el equipo busca en los logs (docs/security/registro-accesos.md). */
+function Notice({ text, tone = 'error', helpCode }) {
+  const isError = tone === 'error'
+  return (
+    <div role={isError ? 'alert' : 'status'} className="type-small flex flex-col gap-1">
+      <p className={isError ? 'text-danger' : 'text-text-muted'}>{text}</p>
+      {isError && helpCode && (
+        <p className="text-text-muted">
+          ¿No consigues entrar? Manda este código al equipo:{' '}
+          <span className="whitespace-nowrap text-text select-all">{helpCode}</span>
+        </p>
+      )}
+    </div>
+  )
+}
+
 export default function Login() {
-  const { signInWithPassword, signUp, signInWithGoogle } = useUseCases()
+  const { signInWithPassword, signUp, signInWithGoogle, reportAccessFailure } = useUseCases()
   const [mode, setMode] = useState('signin') // 'signin' | 'signup'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [message, setMessage] = useState('')
+  const [failure, setFailure] = useState(null) // { text, helpCode }
   const [busy, setBusy] = useState(false)
   const [sentTo, setSentTo] = useState(null) // correo al que se envió el enlace de confirmación
   const [notice] = useState(() => authRedirectNotice(window.location))
+  const [noticeCode, setNoticeCode] = useState(null)
   // Clave pública del widget de Cloudflare. Sin ella (local y tests) no hay captcha.
   const captchaSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
   const [captchaToken, setCaptchaToken] = useState(null)
   const [captchaRound, setCaptchaRound] = useState(0)
-  const handleCaptchaError = useCallback(() => setMessage(CAPTCHA_FAILED), [])
+  const captchaCode = useRef(null)
+  const handleCaptchaError = useCallback(() => {
+    // Turnstile reintenta solo y avisa cada vez: con registrarlo una basta.
+    captchaCode.current ??= reportAccessFailure({ stage: 'captcha', errorCode: 'captcha_unavailable' })
+    setFailure({ text: CAPTCHA_FAILED, helpCode: captchaCode.current })
+  }, [reportAccessFailure])
 
   // El código o el error del enlace ya no sirven: fuera de la URL (y del historial) para que no se reutilicen.
   useEffect(() => {
-    if (notice) window.history.replaceState(null, '', window.location.pathname)
-  }, [notice])
+    if (!notice) return
+    // oxlint-disable-next-line react/set-state-in-effect -- registrar es un efecto externo y el código sale de él
+    setNoticeCode(reportAccessFailure({ stage: 'redirect', errorCode: notice.errorCode }))
+    window.history.replaceState(null, '', window.location.pathname)
+  }, [notice, reportAccessFailure])
 
   async function handleSubmit(e) {
     e.preventDefault()
     if (captchaSiteKey && !captchaToken) {
-      setMessage(CAPTCHA_PENDING)
+      setFailure({ text: CAPTCHA_PENDING })
       return
     }
     setBusy(true)
-    setMessage('')
+    setFailure(null)
     const credentials = captchaSiteKey ? { email, password, captchaToken } : { email, password }
-    // Los dos casos de uso devuelven ya el texto a mostrar (o null si todo fue bien).
-    let text
-    if (mode === 'signin') text = (await signInWithPassword(credentials)).error
-    else {
+    // Los dos casos de uso devuelven ya el texto a mostrar (o null si todo fue bien) y el código de ayuda.
+    let text, helpCode
+    if (mode === 'signin') {
+      const result = await signInWithPassword(credentials)
+      text = result.error
+      helpCode = result.helpCode
+    } else {
       const result = await signUp(credentials)
       // Registro hecho a falta de confirmar: no es un error, va en su propia tarjeta.
       if (result.status === 'confirmation-required') setSentTo(email)
       else text = result.message
+      helpCode = result.helpCode
     }
     if (captchaSiteKey) {
       // El token ya está gastado: otro widget, otro token.
@@ -58,12 +87,12 @@ export default function Login() {
       setCaptchaRound((round) => round + 1)
     }
     setBusy(false)
-    setMessage(text ?? '')
+    setFailure(text ? { text, helpCode } : null)
   }
 
   async function handleGoogle() {
-    const { error } = await signInWithGoogle()
-    if (error) setMessage(error)
+    const { error, helpCode } = await signInWithGoogle()
+    if (error) setFailure({ text: error, helpCode })
   }
 
   return (
@@ -140,19 +169,8 @@ export default function Login() {
                 onError={handleCaptchaError}
               />
             )}
-            {notice && !message && (
-              <p
-                role={notice.tone === 'error' ? 'alert' : 'status'}
-                className={`type-small ${notice.tone === 'error' ? 'text-danger' : 'text-text-muted'}`}
-              >
-                {notice.text}
-              </p>
-            )}
-            {message && (
-              <p role="alert" className="type-small text-danger">
-                {message}
-              </p>
-            )}
+            {notice && !failure && <Notice text={notice.text} tone={notice.tone} helpCode={noticeCode} />}
+            {failure && <Notice text={failure.text} helpCode={failure.helpCode} />}
           </div>
           <hr className="w-full border-line" />
           <div className="flex w-full flex-col gap-3">

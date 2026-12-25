@@ -10,6 +10,7 @@ function renderLogin(overrides = {}) {
     signInWithPassword: vi.fn().mockResolvedValue({ error: null }),
     signUp: vi.fn().mockResolvedValue({ status: 'signed-in', message: null }),
     signInWithGoogle: vi.fn().mockResolvedValue({ error: null }),
+    reportAccessFailure: vi.fn().mockReturnValue('0B8E-1234'),
     ...overrides,
   }
   render(
@@ -53,6 +54,52 @@ describe('Login', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid login credentials')
+  })
+
+  it('tras un fallo da el código de ayuda, dentro del mismo aviso, y lo quita al volver a probar', async () => {
+    const signInWithPassword = vi
+      .fn()
+      .mockResolvedValueOnce({ error: 'Correo o contraseña incorrectos.', helpCode: '5AFE-0C12' })
+      .mockReturnValueOnce(new Promise(() => {}))
+    renderLogin({ signInWithPassword })
+
+    await fillForm()
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('5AFE-0C12')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(screen.queryByText(/5AFE-0C12/)).not.toBeInTheDocument()
+  })
+
+  it('también da el código si falla el registro', async () => {
+    renderLogin({
+      signUp: vi.fn().mockResolvedValue({ status: 'error', message: 'No se pudo.', helpCode: '5AFE-0C12' }),
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: '¿No tienes cuenta? Regístrate' }))
+    await fillForm()
+    await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('5AFE-0C12')
+  })
+
+  it('al volver de un enlace caducado, lo registra y da el código', () => {
+    window.history.replaceState(null, '', '/?error=access_denied&error_code=otp_expired')
+
+    const useCases = renderLogin()
+
+    expect(useCases.reportAccessFailure).toHaveBeenCalledTimes(1)
+    expect(useCases.reportAccessFailure).toHaveBeenCalledWith({ stage: 'redirect', errorCode: 'otp_expired' })
+    expect(screen.getByRole('alert')).toHaveTextContent('0B8E-1234')
+  })
+
+  it('«Correo confirmado» no es un fallo para el usuario: se registra, pero sin código', () => {
+    window.history.replaceState(null, '', '/?code=abc')
+
+    const useCases = renderLogin()
+
+    expect(useCases.reportAccessFailure).toHaveBeenCalledWith({ stage: 'redirect', errorCode: 'code_not_exchanged' })
+    expect(screen.getByRole('status')).not.toHaveTextContent('0B8E-1234')
   })
 
   it('deshabilita el botón mientras se envía el formulario', async () => {
@@ -143,11 +190,12 @@ describe('Login', () => {
   })
 
   it('muestra el error de Google si falla', async () => {
-    renderLogin({ signInWithGoogle: vi.fn().mockResolvedValue({ error: 'provider is not enabled' }) })
+    renderLogin({ signInWithGoogle: vi.fn().mockResolvedValue({ error: 'provider is not enabled', helpCode: '5AFE-0C12' }),
+    })
 
     await userEvent.click(screen.getByRole('button', { name: 'Continuar con Google' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('provider is not enabled')
+    expect(await screen.findByRole('alert')).toHaveTextContent(/provider is not enabled.*5AFE-0C12/)
   })
 })
 
@@ -247,9 +295,10 @@ describe('Login con Turnstile', () => {
       options['error-callback']('110200')
       return 'widget-1'
     })
-    renderLogin()
+    const useCases = renderLogin()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo cargar la comprobación anti-robots')
+    expect(await screen.findByRole('alert')).toHaveTextContent(/No se pudo cargar la comprobación anti-robots.*0B8E-1234/)
+    expect(useCases.reportAccessFailure).toHaveBeenCalledWith({ stage: 'captcha', errorCode: 'captcha_unavailable' })
   })
 
   it('enlaza la privacidad y los términos', () => {
