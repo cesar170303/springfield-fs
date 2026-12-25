@@ -235,6 +235,7 @@ supabase.rpc('set_current_season', { p_season_id }) // panel de admin: la actual
    - Desplegar la función: `npx supabase functions deploy send-push --no-verify-jwt`.
    - La clave secreta de Vault (`secret_key`) es la `sb_secret_…` *default* (Settings → API Keys): la función la compara con la que Supabase le da en `SUPABASE_SECRET_KEYS`.
    - La clave pública VAPID va en `VITE_VAPID_PUBLIC_KEY` (`.env` y variables de Vercel). Para probar en local, las tres claves VAPID en `supabase/functions/.env` (no se sube): `npx supabase functions serve send-push --no-verify-jwt` y la configuración `pwa-supabase-local`.
+   - Vigilante de accesos (`watch-abuse`): secrets, despliegue y comprobación en `docs/security/vigilante.md`.
 
 ## 10. Pendiente
 

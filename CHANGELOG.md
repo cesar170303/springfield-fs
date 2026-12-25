@@ -10,6 +10,15 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.35.0] - 2026-12-25
+
+### Añadido
+- **Vigilante de accesos:** cada 5 minutos, la Edge Function `watch-abuse` lee los logs de Supabase, busca comportamientos anómalos y avisa por Sentry con prioridad P1, P2 o P3 (`docs/security/vigilante.md`). Un mismo ataque avisa una vez por hora, un aviso que no sale se reintenta y, si el propio vigilante falla o deja de correr, también avisa.
+- **Aviso al dar permisos de admin**, aunque se den por SQL.
+- La privacidad explica que, ante un posible ataque, se guarda la IP 30 días.
+
+Migración nueva: `20261225120000_security_events`, aplicada en la nube el 2026-12-25, con la función ya desplegada.
+
 ## [0.34.0] - 2026-12-25
 
 ### Añadido

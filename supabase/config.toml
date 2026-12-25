@@ -442,3 +442,7 @@ enabled = true
 # la propia función la comprueba (supabase/functions/send-push/deliver.ts).
 [functions.send-push]
 verify_jwt = false
+
+# Igual que send-push: la llama pg_cron y comprueba ella la clave.
+[functions.watch-abuse]
+verify_jwt = false

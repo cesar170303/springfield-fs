@@ -21,8 +21,12 @@ export default function PrivacyScreen() {
           <li>Si activas los avisos, la dirección push de tu dispositivo.</li>
           <li>Si algo falla, un informe del error, sin tu IP ni los textos de la pantalla.</li>
           <li>
-            Cada vez que entras, te registras o no lo consigues: la fecha, el método, el motivo del fallo y un código para
-            poder ayudarte. Sin tu correo ni tu contraseña.
+            Cada vez que entras, te registras o no lo consigues: la fecha, el método, el motivo del fallo y un código
+            para poder ayudarte. Sin tu correo ni tu contraseña.
+          </li>
+          <li>
+            Si detectamos un posible ataque (por ejemplo, muchos intentos fallidos seguidos), la dirección IP desde la
+            que llega.
           </li>
         </ul>
       </Section>
@@ -58,7 +62,8 @@ export default function PrivacyScreen() {
       <Section title="Cuánto tiempo">
         <p>
           Mientras estés en el equipo. Si pides la baja, borramos tu cuenta; las estadísticas de los partidos que
-          jugaste pueden quedar en el histórico del club con tu apodo.
+          jugaste pueden quedar en el histórico del club con tu apodo. Los avisos de seguridad, con su IP, se borran a
+          los 30 días.
         </p>
       </Section>
 
