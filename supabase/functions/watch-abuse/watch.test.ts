@@ -96,6 +96,16 @@ describe('createLogReader', () => {
     expect(init.headers).toEqual({ Authorization: 'Bearer token-logs' })
   })
 
+  // El navegador manda antes un OPTIONS que responde 200: contado como acceso, daba una P1 falsa.
+  it.each(['failed', 'signed_in', 'signups'])('%s cuenta solo peticiones POST', async (column) => {
+    const send = vi.fn().mockResolvedValue(Response.json({ result: [] }))
+    await createLogReader({ ...options, send })(60)
+
+    const sql: string = send.mock.calls[0][0].searchParams.get('sql')
+    const count = sql.slice(0, sql.indexOf(` as ${column},`)).split('countIf(').at(-1)
+    expect(count).toContain("log_attributes['request.method'] = 'POST'")
+  })
+
   it.each([
     ['HTTP 401 (token caducado)', () => new Response('no', { status: 401 })],
     ['200 con error dentro', () => Response.json({ error: { message: 'sql' } })],

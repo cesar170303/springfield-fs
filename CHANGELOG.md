@@ -10,6 +10,13 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.35.1] - 2026-12-25
+
+### Corregido
+- **P1 falsa del vigilante:** contaba como acceso correcto la comprobación previa del navegador (`OPTIONS`), así que varios fallos seguidos parecían una contraseña acertada. Ahora solo cuenta peticiones `POST`.
+
+Sin migración. `watch-abuse` ya está desplegada de nuevo.
+
 ## [0.35.0] - 2026-12-25
 
 ### Añadido

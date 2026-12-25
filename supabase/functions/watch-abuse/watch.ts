@@ -56,13 +56,13 @@ export async function runWatch({ readLogs, record, markNotified, sentry, thresho
 const query = (seconds: number) => `
 select toUnixTimestamp(toStartOfInterval(timestamp, interval ${seconds} second)) as minute,
   log_attributes['request.headers.cf_connecting_ip'] as ip,
-  countIf(log_attributes['request.path'] = '/auth/v1/token'
+  countIf(log_attributes['request.method'] = 'POST' and log_attributes['request.path'] = '/auth/v1/token'
     and position(log_attributes['request.search'], 'grant_type=password') > 0
     and toInt32OrZero(log_attributes['response.status_code']) between 400 and 499) as failed,
-  countIf(log_attributes['request.path'] = '/auth/v1/token'
+  countIf(log_attributes['request.method'] = 'POST' and log_attributes['request.path'] = '/auth/v1/token'
     and position(log_attributes['request.search'], 'grant_type=password') > 0
     and log_attributes['response.status_code'] = '200') as signed_in,
-  countIf(log_attributes['request.path'] = '/auth/v1/signup' and log_attributes['response.status_code'] = '200') as signups,
+  countIf(log_attributes['request.method'] = 'POST' and log_attributes['request.path'] = '/auth/v1/signup' and log_attributes['response.status_code'] = '200') as signups,
   countIf(log_attributes['response.status_code'] in ('401', '403')) as denied,
   countIf(startsWith(log_attributes['request.path'], '/auth/v1/')
     and toInt32OrZero(log_attributes['response.status_code']) >= 500) as auth_errors,
