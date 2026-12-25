@@ -13,7 +13,9 @@ function setup(overrides = {}) {
     ...overrides,
   }
   const profileRepository = { getById: vi.fn().mockResolvedValue(null), ...overrides }
-  return { authGateway, profileRepository, useCases: createAuthUseCases({ authGateway, profileRepository }) }
+  const accessLog = { correlationId: () => '0b8e1234-recorrido', write: vi.fn(), ...overrides }
+  const useCases = createAuthUseCases({ authGateway, profileRepository, accessLog })
+  return { authGateway, profileRepository, accessLog, useCases }
 }
 
 const credentials = { email: 'jugador@example.com', password: 'secreto123' }
@@ -47,17 +49,20 @@ describe('casos de uso de auth', () => {
 
   it('signInWithPassword entra con las credenciales y devuelve el error, si lo hay', async () => {
     const { useCases, authGateway } = setup({
-      signInWithPassword: vi.fn().mockResolvedValue({ error: 'Invalid login credentials' }),
+      signInWithPassword: vi.fn().mockResolvedValue({ error: 'Invalid login credentials', traceId: '5afe0c12ff' }),
     })
 
-    expect(await useCases.signInWithPassword(credentials)).toEqual({ error: 'Invalid login credentials' })
+    expect(await useCases.signInWithPassword(credentials)).toEqual({
+      error: 'Invalid login credentials',
+      helpCode: '5AFE-0C12',
+    })
     expect(authGateway.signInWithPassword).toHaveBeenCalledWith(credentials)
   })
 
   it('signUp: con sesión, el usuario ya está dentro', async () => {
     const { useCases, authGateway } = setup()
 
-    expect(await useCases.signUp(credentials)).toEqual({ status: 'signed-in', message: null })
+    expect(await useCases.signUp(credentials)).toEqual({ status: 'signed-in', message: null, helpCode: null })
     expect(authGateway.signUp).toHaveBeenCalledWith(credentials)
   })
 
@@ -67,21 +72,26 @@ describe('casos de uso de auth', () => {
     expect(await useCases.signUp(credentials)).toEqual({
       status: 'confirmation-required',
       message: 'Revisa tu correo para confirmar la cuenta.',
+      helpCode: null,
     })
   })
 
   it('signUp: con error, devuelve su mensaje', async () => {
     const { useCases } = setup({
-      signUp: vi.fn().mockResolvedValue({ hasSession: false, error: 'User already registered' }),
+      signUp: vi.fn().mockResolvedValue({ hasSession: false, error: 'User already registered', traceId: '5afe0c12ff' }),
     })
 
-    expect(await useCases.signUp(credentials)).toEqual({ status: 'error', message: 'User already registered' })
+    expect(await useCases.signUp(credentials)).toEqual({
+      status: 'error',
+      message: 'User already registered',
+      helpCode: '5AFE-0C12',
+    })
   })
 
   it('signInWithGoogle devuelve el error, si lo hay', async () => {
     const { useCases } = setup({ signInWithGoogle: vi.fn().mockResolvedValue({ error: 'provider disabled' }) })
 
-    expect(await useCases.signInWithGoogle()).toEqual({ error: 'provider disabled' })
+    expect(await useCases.signInWithGoogle()).toEqual({ error: 'provider disabled', helpCode: '0B8E-1234' })
   })
 
   it('signOut cierra la sesión', async () => {
@@ -111,5 +121,71 @@ describe('casos de uso de auth', () => {
     await useCases.signOut()
 
     expect(authGateway.signOut).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('registro de cada acceso', () => {
+  const failed = { error: 'Correo o contraseña incorrectos.', errorCode: 'invalid_credentials', traceId: '5afe0c12ff' }
+
+  it('un acceso fallido queda registrado con su traza y su recorrido', async () => {
+    const { useCases, accessLog } = setup({ signInWithPassword: vi.fn().mockResolvedValue(failed) })
+
+    await useCases.signInWithPassword(credentials)
+
+    expect(accessLog.write).toHaveBeenCalledTimes(1)
+    expect(accessLog.write).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event: 'access.sign_in.failed',
+        login_method: 'email',
+        error_code: 'invalid_credentials',
+        trace_id: '5afe0c12ff',
+        correlation_id: '0b8e1234-recorrido',
+      }),
+    )
+  })
+
+  it.each([
+    ['signInWithPassword', 'access.sign_in.succeeded', 'email'],
+    ['signUp', 'access.sign_up.succeeded', 'email'],
+    ['signInWithGoogle', 'access.sign_in.started', 'google'], // termina en Google: aquí solo sabemos que empieza
+  ])('%s sin error registra %s', async (action, event, method) => {
+    const { useCases, accessLog } = setup()
+
+    await useCases[action](credentials)
+
+    expect(accessLog.write).toHaveBeenCalledWith(
+      expect.objectContaining({ event, login_method: method, error_code: null }),
+    )
+  })
+
+  it('nunca registra el correo, la contraseña ni el token del captcha', async () => {
+    const { useCases, accessLog } = setup({
+      signInWithPassword: vi.fn().mockResolvedValue(failed),
+      signUp: vi.fn().mockResolvedValue({ hasSession: false, ...failed }),
+    })
+
+    await useCases.signInWithPassword({ ...credentials, captchaToken: 'token-captcha' })
+    await useCases.signUp({ ...credentials, captchaToken: 'token-captcha' })
+
+    expect(accessLog.write).toHaveBeenCalledTimes(2)
+    expect(JSON.stringify(accessLog.write.mock.calls)).not.toMatch(/jugador@example|secreto123|token-captcha/)
+  })
+
+  it('si el registro falla, se entra igual', async () => {
+    const write = vi.fn(() => {
+      throw new Error('registro roto')
+    })
+    const { useCases } = setup({ write })
+
+    expect(await useCases.signInWithPassword(credentials)).toEqual({ error: null, helpCode: null })
+  })
+
+  it('reportAccessFailure registra lo que falla fuera del formulario y da su código', () => {
+    const { useCases, accessLog } = setup({ takeTraceId: () => null })
+
+    expect(useCases.reportAccessFailure({ stage: 'redirect', errorCode: 'otp_expired' })).toBe('0B8E-1234')
+    expect(accessLog.write).toHaveBeenCalledWith(
+      expect.objectContaining({ event: 'access.redirect.failed', error_code: 'otp_expired' }),
+    )
   })
 })

@@ -3,9 +3,12 @@ import { toSessionUser } from './mappers'
 // Frases por `error.code` (https://supabase.com/docs/guides/auth/debugging/error-codes). El texto de Supabase
 // nunca llega a la pantalla: va en inglés y puede dar pistas a un atacante.
 const TOO_MANY = 'Demasiados intentos. Espera unos minutos y vuelve a probar.'
+// El mismo para los tres: si no, diría que la cuenta existe (bloqueada) o que la contraseña es buena (sin confirmar).
+const CANNOT_SIGN_IN = 'Correo o contraseña incorrectos. Si te acabas de registrar, confirma antes tu correo.'
 const MESSAGES = {
-  invalid_credentials: 'Correo o contraseña incorrectos.',
-  email_not_confirmed: 'Confirma tu correo antes de entrar: busca el enlace que te enviamos.',
+  invalid_credentials: CANNOT_SIGN_IN,
+  email_not_confirmed: CANNOT_SIGN_IN,
+  user_banned: CANNOT_SIGN_IN,
   // Vale para los dos requisitos del Dashboard (longitud y letras con números), sin mirar `error.reasons`.
   weak_password: 'La contraseña no es lo bastante segura: usa al menos 8 caracteres, con letras y números.',
   // Sin decir si el correo ya existe.
@@ -26,13 +29,26 @@ function message(error) {
   return MESSAGES[error.code] ?? GENERIC
 }
 
+// Motivo para el registro de accesos (el texto de Supabase, tampoco aquí).
+function errorCode(error) {
+  if (!error) return null
+  if (error.name === 'AuthRetryableFetchError') return error.status ? 'server_error' : 'offline'
+  return error.code ?? 'unknown'
+}
+
 // El token de Turnstile va en `options.captchaToken`; sin token, la llamada queda como antes.
 const withCaptcha = ({ captchaToken, ...credentials }) =>
   captchaToken ? { ...credentials, options: { captchaToken } } : credentials
 
-/** @returns {import('../../application/ports/auth').AuthGateway} */
-export function createSupabaseAuthGateway(client) {
+/**
+ * @param {{ takeTraceId: () => string | null }} tracer traza de la última petición a Auth
+ * @returns {import('../../application/ports/auth').AuthGateway}
+ */
+export function createSupabaseAuthGateway(client, { takeTraceId }) {
+  const outcome = (error) => ({ error: message(error), errorCode: errorCode(error), traceId: takeTraceId() })
   return {
+    takeTraceId,
+
     async getSession() {
       const { data } = await client.auth.getSession()
       return toSessionUser(data.session)
@@ -46,12 +62,12 @@ export function createSupabaseAuthGateway(client) {
 
     async signInWithPassword(credentials) {
       const { error } = await client.auth.signInWithPassword(withCaptcha(credentials))
-      return { error: message(error) }
+      return outcome(error)
     },
 
     async signUp(credentials) {
       const { data, error } = await client.auth.signUp(withCaptcha(credentials))
-      return { hasSession: Boolean(data?.session), error: message(error) }
+      return { hasSession: Boolean(data?.session), ...outcome(error) }
     },
 
     async signInWithGoogle() {
@@ -59,7 +75,7 @@ export function createSupabaseAuthGateway(client) {
         provider: 'google',
         options: { redirectTo: window.location.origin },
       })
-      return { error: message(error) }
+      return outcome(error)
     },
 
     async signOut() {

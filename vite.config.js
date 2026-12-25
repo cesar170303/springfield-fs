@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig, loadEnv } from 'vite'
+import packageJson from './package.json' with { type: 'json' }
 import { requireAppShell } from './scripts/require-app-shell.mjs'
 import { sentryTunnelProxy } from './scripts/sentry-tunnel.mjs'
 import { seoFilesPlugin, siteUrlFrom } from './scripts/seo-files.mjs'
@@ -13,6 +14,8 @@ export default defineConfig(({ mode }) => {
   process.env.VITE_SITE_URL = siteUrl
   // Vercel Analytics solo existe en Vercel: fuera de allí su script daría 404.
   process.env.VITE_VERCEL_ANALYTICS = process.env.VERCEL ? 'on' : ''
+  // Versión de la app en el registro de accesos (src/infrastructure/observability/access-log.js).
+  process.env.VITE_APP_VERSION = packageJson.version
   return {
     // Túnel de Sentry solo en `vite dev`: los bloqueadores cortan sentry.io (src/infrastructure/observability/sentry.js).
     server: { proxy: sentryTunnelProxy(loadEnv(mode, process.cwd()).VITE_SENTRY_DSN) },

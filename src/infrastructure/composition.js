@@ -11,7 +11,9 @@ import { createSquadUseCases } from '../application/use-cases/squad'
 import { createVoteUseCases } from '../application/use-cases/vote'
 import { createBrowserPushDevice } from './browser/push-device'
 import { createBrowserVoteDraftStore } from './browser/vote-draft-store'
-import { supabase } from './supabase/client'
+import { createAccessLog } from './observability/access-log'
+import { sentry } from './observability/browser-sentry'
+import { supabase, takeAuthTraceId } from './supabase/client'
 import { createSupabaseAccountAdminRepository } from './supabase/account-admin-repository'
 import { createSupabaseAuthGateway } from './supabase/auth-gateway'
 import { createSupabaseFixturesRepository } from './supabase/fixtures-repository'
@@ -41,8 +43,13 @@ const voteUseCases = createVoteUseCases({
 // Raíz de composición: el único sitio donde se decide qué implementación real recibe cada caso de uso.
 export const useCases = {
   ...createAuthUseCases({
-    authGateway: createSupabaseAuthGateway(supabase),
+    authGateway: createSupabaseAuthGateway(supabase, { takeTraceId: takeAuthTraceId }),
     profileRepository: createSupabaseProfileRepository(supabase),
+    accessLog: createAccessLog({
+      log: sentry.log,
+      storage: sessionStorage,
+      appVersion: import.meta.env.VITE_APP_VERSION,
+    }),
     beforeSignOut() {
       voteUseCases.clearVoteDraft()
       return pushUseCases.disablePush()

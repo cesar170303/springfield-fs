@@ -10,6 +10,19 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.34.0] - 2026-12-25
+
+### Añadido
+- **Código de ayuda en el login:** cuando falla un acceso, el aviso trae un código corto para mandárselo al equipo, que encuentra con él ese intento exacto (`docs/security/registro-accesos.md`).
+- **Registro estructurado de accesos:** entrar, registrarse, volver de Google o de un enlace y los fallos del captcha mandan a Sentry un evento con motivo, `trace_id` y `correlation_id`, sin correo ni contraseña. La privacidad lo explica.
+- **Trazas:** cada petición a Supabase lleva su `traceparent` y aparece en sus logs con ese `trace_id`.
+
+### Corregido
+- **El login ya no da pistas:** cuenta inexistente, sin confirmar o bloqueada y contraseña mala dan el mismo aviso.
+- **Sentry guardaba la IP** desde la 0.23.0: la versión 11 ignora `sendDefaultPii` y recoge más datos por defecto. Ahora `dataCollection` lo cierra, como promete la página de privacidad.
+
+Sin migración.
+
 ## [0.33.0] - 2026-12-22
 
 ### Añadido

@@ -10,7 +10,8 @@ export function initSentry({ Sentry, dsn, dev }) {
     tunnel: dev ? '/tunnel' : undefined,
     environment: dev ? 'development' : 'production',
     debug: dev,
-    sendDefaultPii: false,
+    // Sin esto, la v11 lo recoge todo, también la IP (`sendDefaultPii` ya no existe). Lo promete la página de privacidad.
+    dataCollection: { userInfo: false, cookies: false, httpBodies: [], urlQueryParams: false },
     integrations: [
       Sentry.browserTracingIntegration(),
       // Todo oculto en la grabación: la votación es anónima y la pantalla muestra notas y nombres.

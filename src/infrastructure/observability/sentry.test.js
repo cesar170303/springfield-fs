@@ -36,8 +36,20 @@ describe('initSentry', () => {
     const Sentry = fakeSentry()
     initSentry({ Sentry, dsn: DSN, dev: false })
     const options = Sentry.init.mock.calls[0][0]
-    expect(options).toMatchObject({ environment: 'production', debug: false, sendDefaultPii: false })
+    expect(options).toMatchObject({ environment: 'production', debug: false })
     expect(options.tunnel).toBeUndefined()
+  })
+
+  // Desde la v11, sin `dataCollection` lo recoge todo, y `sendDefaultPii` ya no existe.
+  it('no recoge la IP, las cookies, los cuerpos ni los parámetros de la URL', () => {
+    const Sentry = fakeSentry()
+    initSentry({ Sentry, dsn: DSN, dev: false })
+    expect(Sentry.init.mock.calls[0][0].dataCollection).toEqual({
+      userInfo: false,
+      cookies: false,
+      httpBodies: [],
+      urlQueryParams: false,
+    })
   })
 
   it('solo graba la sesión cuando hay un error, con el texto y los medios ocultos', () => {

@@ -10,6 +10,7 @@ describe('aviso al volver de un enlace de Auth', () => {
     expect(authRedirectNotice({ search: '?code=abc', hash: '' })).toEqual({
       tone: 'info',
       text: 'Correo confirmado. Entra con tu contraseña.',
+      errorCode: 'code_not_exchanged',
     })
   })
 
@@ -18,6 +19,7 @@ describe('aviso al volver de un enlace de Auth', () => {
     expect(authRedirectNotice({ search, hash: '' })).toEqual({
       tone: 'error',
       text: 'El enlace ha caducado o ya se usó. Entra con tu contraseña o vuelve a registrarte para recibir otro.',
+      errorCode: 'otp_expired',
     })
   })
 
@@ -25,6 +27,7 @@ describe('aviso al volver de un enlace de Auth', () => {
     expect(authRedirectNotice({ search: '', hash: '#error=server_error&error_description=Boom' })).toEqual({
       tone: 'error',
       text: 'No se pudo completar el acceso. Vuelve a intentarlo.',
+      errorCode: 'server_error',
     })
   })
 })

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 afterEach(() => {
   vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
   vi.resetModules()
 })
 
@@ -22,6 +23,20 @@ describe('cliente de Supabase', () => {
     const { supabase } = await import('./client')
 
     expect(supabase.auth.flowType).toBe('pkce')
+  })
+
+  it('todas sus peticiones llevan traza, también las de Auth', async () => {
+    const send = vi.fn().mockResolvedValue(new Response('{}', { status: 400 }))
+    vi.stubGlobal('fetch', send)
+    const { supabase, takeAuthTraceId } = await import('./client')
+
+    await supabase.auth.signInWithPassword({ email: 'jugador@example.com', password: 'secreto123' })
+    await supabase.from('seasons').select('id')
+
+    const traces = send.mock.calls.map(([, init]) => new Headers(init.headers).get('traceparent'))
+    expect(traces).toHaveLength(2)
+    expect(traces[0].split('-')[1]).toBe(takeAuthTraceId())
+    expect(traces[1]).toMatch(/^00-/)
   })
 
   it('lanza un error claro si falta la URL', async () => {

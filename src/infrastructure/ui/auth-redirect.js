@@ -7,10 +7,13 @@ const FAILED = 'No se pudo completar el acceso. Vuelve a intentarlo.'
 export function authRedirectNotice({ search, hash }) {
   const query = new URLSearchParams(search)
   const fragment = new URLSearchParams(hash.replace(/^#/, ''))
-  const errorCode = query.get('error_code') ?? fragment.get('error_code')
-  if (errorCode || query.has('error') || fragment.has('error')) {
-    return { tone: 'error', text: errorCode === 'otp_expired' ? EXPIRED : FAILED }
+  const param = (name) => query.get(name) ?? fragment.get(name)
+  const errorCode = param('error_code') ?? param('error')
+  if (errorCode !== null) {
+    return { tone: 'error', text: errorCode === 'otp_expired' ? EXPIRED : FAILED, errorCode }
   }
-  if (query.has('code')) return { tone: 'info', text: 'Correo confirmado. Entra con tu contraseña.' }
+  if (query.has('code')) {
+    return { tone: 'info', text: 'Correo confirmado. Entra con tu contraseña.', errorCode: 'code_not_exchanged' }
+  }
   return null
 }
