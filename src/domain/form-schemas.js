@@ -5,6 +5,9 @@ import { TEXT_LIMITS as MAX } from './text-limits'
 // avisa antes de enviar y la base de datos sigue siendo la barrera (CHECK). Solo los importa el panel (chunk diferido).
 // trim: un texto solo de espacios cuenta como vacío, igual que el btrim de los CHECK.
 
+// Sin esto, zod prueba si puede usar eval: la CSP (vercel.json) lo bloquea y deja un aviso en cada visita al panel.
+z.config({ jitless: true })
+
 const between = (what, max) => `${what} entre 1 y ${max} caracteres.`
 const required = (max, error) => z.string().trim().min(1, { error }).max(max, { error })
 const optional = (max, error) => z.string().trim().max(max, { error })

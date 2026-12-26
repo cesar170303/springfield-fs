@@ -8,7 +8,15 @@ Registro de lo que se hace en cada feature y de los fallos detectados. Formato b
 
 Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a «Corregido» de la versión correspondiente.
 
-- Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
+Ninguno.
+
+## [0.35.3] - 2026-12-26
+
+### Corregido
+- **La CSP ya bloquea** (`vercel.json`): estaba en modo prueba y solo avisaba. Ahora el navegador no carga scripts, imágenes ni conexiones de sitios que no estén en la lista.
+- El panel de admin ya no intenta usar `eval` al abrirse (`zod` en modo `jitless`): la CSP lo impedía y dejaba un aviso en la consola.
+
+Sin migración.
 
 ## [0.35.2] - 2026-12-26
 
