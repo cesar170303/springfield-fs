@@ -8,6 +8,8 @@ Cada 5 minutos, `pg_cron` llama a la Edge Function `watch-abuse`. Lee la última
 | P2 (`error`) | Muchos fallos, peticiones sin permiso o demasiadas peticiones desde una IP; muchas cuentas nuevas | Mirarlo ese día |
 | P3 (`warning`) | Resumen de la tarde: gente que no consigue entrar y errores de Auth | Ofrecer ayuda |
 
+**Qué hacer con cada aviso, paso a paso: [`respuesta-ataques.md`](respuesta-ataques.md).**
+
 Los límites de cada regla no están en este repositorio, que es público: van en el secret `WATCH_THRESHOLDS`.
 
 ## Ver un aviso
