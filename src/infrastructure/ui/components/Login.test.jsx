@@ -10,6 +10,8 @@ function renderLogin(overrides = {}) {
     signInWithPassword: vi.fn().mockResolvedValue({ error: null }),
     signUp: vi.fn().mockResolvedValue({ status: 'signed-in', message: null }),
     signInWithGoogle: vi.fn().mockResolvedValue({ error: null }),
+    requestRecoveryCode: vi.fn().mockResolvedValue({ error: null }),
+    resetPassword: vi.fn().mockResolvedValue({ error: null }),
     reportAccessFailure: vi.fn().mockReturnValue('0B8E-1234'),
     ...overrides,
   }
@@ -190,12 +192,94 @@ describe('Login', () => {
   })
 
   it('muestra el error de Google si falla', async () => {
-    renderLogin({ signInWithGoogle: vi.fn().mockResolvedValue({ error: 'provider is not enabled', helpCode: '5AFE-0C12' }),
+    renderLogin({
+      signInWithGoogle: vi.fn().mockResolvedValue({ error: 'provider is not enabled', helpCode: '5AFE-0C12' }),
     })
 
     await userEvent.click(screen.getByRole('button', { name: 'Continuar con Google' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/provider is not enabled.*5AFE-0C12/)
+  })
+})
+
+describe('recuperar la contraseña', () => {
+  const click = (name) => userEvent.click(screen.getByRole('button', { name }))
+
+  async function askForCode() {
+    await userEvent.type(screen.getByPlaceholderText('Correo'), 'jugador@example.com')
+    await click('¿Has olvidado tu contraseña?')
+    await click('Enviar código')
+  }
+
+  it('pide el código con el correo ya escrito y no dice si tiene cuenta', async () => {
+    const useCases = renderLogin()
+
+    await askForCode()
+
+    expect(useCases.requestRecoveryCode).toHaveBeenCalledWith({ email: 'jugador@example.com' })
+    expect(screen.getByRole('heading', { name: 'Revisa tu correo' })).toBeInTheDocument()
+    expect(screen.getByText(/^Si/)).toHaveTextContent('Si jugador@example.com tiene cuenta, le ha llegado un código.')
+  })
+
+  it('manda el código y la contraseña nueva; el código se puede pegar con espacios', async () => {
+    const useCases = renderLogin()
+
+    await askForCode()
+    expect(screen.getByPlaceholderText('Código')).toHaveFocus()
+    await userEvent.paste(' 482 913 ')
+    await userEvent.type(screen.getByPlaceholderText('Contraseña nueva'), 'nueva1234')
+    await click('Guardar y entrar')
+
+    expect(useCases.resetPassword).toHaveBeenCalledWith({
+      email: 'jugador@example.com',
+      code: '482913',
+      password: 'nueva1234',
+    })
+  })
+
+  it('no gasta el código con una contraseña que Supabase rechazaría', async () => {
+    const useCases = renderLogin()
+
+    await askForCode()
+    await userEvent.type(screen.getByPlaceholderText('Código'), '482913')
+    await userEvent.type(screen.getByPlaceholderText('Contraseña nueva'), 'sololetras')
+    await click('Guardar y entrar')
+
+    expect(useCases.resetPassword).not.toHaveBeenCalled()
+  })
+
+  it('si el código no vale, lo dice con el código de ayuda y deja pedir otro', async () => {
+    renderLogin({
+      resetPassword: vi.fn().mockResolvedValue({ error: 'El código no es correcto.', helpCode: '5AFE-0C12' }),
+    })
+
+    await askForCode()
+    await userEvent.type(screen.getByPlaceholderText('Código'), '000000')
+    await userEvent.type(screen.getByPlaceholderText('Contraseña nueva'), 'nueva1234')
+    await click('Guardar y entrar')
+    expect(await screen.findByRole('alert')).toHaveTextContent(/El código no es correcto.*5AFE-0C12/)
+
+    await click('Enviar otro código')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Correo')).toHaveValue('jugador@example.com')
+  })
+
+  it('si no se puede enviar, se queda en el correo y lo dice', async () => {
+    renderLogin({ requestRecoveryCode: vi.fn().mockResolvedValue({ error: 'Demasiados intentos.' }) })
+
+    await askForCode()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Demasiados intentos.')
+    expect(screen.getByRole('button', { name: 'Enviar código' })).toBeInTheDocument()
+  })
+
+  it('se puede volver a entrar', async () => {
+    renderLogin()
+
+    await click('¿Has olvidado tu contraseña?')
+    await click('Volver a entrar')
+
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
   })
 })
 
@@ -262,6 +346,21 @@ describe('Login con Turnstile', () => {
     )
   })
 
+  it('pedir el código manda el token del captcha; ponerlo no lo necesita', async () => {
+    fakeTurnstile()
+    const useCases = renderLogin()
+
+    await userEvent.type(screen.getByPlaceholderText('Correo'), 'jugador@example.com')
+    await userEvent.click(screen.getByRole('button', { name: '¿Has olvidado tu contraseña?' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar código' }))
+
+    expect(useCases.requestRecoveryCode).toHaveBeenCalledWith({
+      email: 'jugador@example.com',
+      captchaToken: expect.stringMatching(/^token-/),
+    })
+    expect(screen.queryByTestId('turnstile')).not.toBeInTheDocument()
+  })
+
   it('cada token se usa una vez: tras enviar, pide otro', async () => {
     const turnstile = fakeTurnstile()
     const useCases = renderLogin({
@@ -297,7 +396,9 @@ describe('Login con Turnstile', () => {
     })
     const useCases = renderLogin()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/No se pudo cargar la comprobación anti-robots.*0B8E-1234/)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /No se pudo cargar la comprobación anti-robots.*0B8E-1234/,
+    )
     expect(useCases.reportAccessFailure).toHaveBeenCalledWith({ stage: 'captcha', errorCode: 'captcha_unavailable' })
   })
 

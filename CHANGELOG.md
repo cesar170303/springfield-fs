@@ -10,6 +10,14 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 Ninguno.
 
+## [0.36.0] - 2026-12-26
+
+### Añadido
+- **Recuperar la contraseña:** «¿Has olvidado tu contraseña?» en el login envía un código por correo; con él se pone una nueva y se entra. Vale desde cualquier navegador y una sola vez, y al cambiarla se cierran las demás sesiones. El aviso no dice si el correo tiene cuenta.
+- Test end-to-end del recorrido, con el correo real del Supabase local (`e2e/recuperar.spec.js`).
+
+Sin migración. Antes de publicar hay que cambiar en Supabase el correo «Reset password» (`docs/security/2026-12-hardening.md`, Fase 3).
+
 ## [0.35.3] - 2026-12-26
 
 ### Corregido

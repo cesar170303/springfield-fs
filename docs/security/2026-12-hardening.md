@@ -87,6 +87,7 @@ La app contra el Supabase local: registro, plantilla, votar, crear y editar comp
 4. **Authentication → Emails → SMTP Settings:** SMTP propio (Resend o Brevo con dominio; sin dominio, una cuenta Gmail del equipo con contraseña de aplicación). Con el SMTP de Supabase solo salen unos pocos correos por hora.
 5. **Authentication → Rate Limits** (con SMTP propio): correos 30 por hora; inicios de sesión y registros, el valor por defecto (30 cada 5 min por IP); refrescos de token, el valor por defecto.
 6. **Authentication → Sessions:** «Detect and revoke potentially compromised refresh tokens» activado (intervalo de reutilización 10 s).
+   **Authentication → Emails → Reset password:** asunto y texto de `supabase/templates/recovery.html`, con `{{ .Token }}` y sin enlace. Tiene que estar antes de publicar la 0.36.0: sin eso llega un enlace y no hay código que escribir.
 7. **Authentication → URL Configuration** (al tener dominio): *Site URL* `https://<dominio>`; *Redirect URLs* exactas, sin comodines: `https://<dominio>` y `http://localhost:5173`.
 8. **Vercel** (Production y Preview): `VITE_TURNSTILE_SITE_KEY` con la *site key*.
 ## Fase 4 — Datos que entran y salen (#13–#17)
@@ -183,4 +184,5 @@ La app contra el Supabase local: registro, plantilla, votar, crear y editar comp
 4. La sesión vive en `localStorage`: un XSS podría leerla; lo mitigan la CSP y que no haya HTML de usuario.
 5. Plan gratuito: sin copias descargables y se pausa tras 7 días sin uso.
 6. Sin protección de contraseñas filtradas (solo en el plan Pro).
-7. Sin «He olvidado mi contraseña»: quien la olvide solo entra con Google.
+7. ~~Sin «He olvidado mi contraseña»~~: se recupera con un código por correo desde la 0.36.0.
+8. Pedir dos códigos seguidos para el mismo correo da «Demasiados intentos» solo si tiene cuenta (límite de Supabase por cuenta): quien lo sepa puede averiguar si un correo está registrado. Lo frena el captcha, uno por petición; no se puede evitar desde la app.

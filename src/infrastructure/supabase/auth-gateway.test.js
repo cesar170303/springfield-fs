@@ -193,6 +193,99 @@ describe('gateway de auth de Supabase', () => {
     })
   })
 
+  it('requestRecoveryCode pide el correo con el token del captcha', async () => {
+    const resetPasswordForEmail = vi.fn().mockResolvedValue({ data: {}, error: null })
+    const { gateway } = setup({ resetPasswordForEmail })
+
+    expect(await gateway.requestRecoveryCode({ email: 'jugador@example.com', captchaToken: 't' })).toEqual({
+      error: null,
+      errorCode: null,
+      traceId: 'traza-1',
+    })
+    expect(resetPasswordForEmail).toHaveBeenCalledWith('jugador@example.com', { captchaToken: 't' })
+  })
+
+  describe('resetPassword', () => {
+    const recovery = { email: 'jugador@example.com', code: '482913', password: 'nueva1234' }
+
+    // Como auth-js: canjear el código abre sesión y lo anuncia; cambiar la contraseña anuncia USER_UPDATED.
+    function setupRecovery({ verifyError = null, updateErrors = [] } = {}) {
+      let emit
+      const errors = [...updateErrors]
+      const auth = {
+        onAuthStateChange: vi.fn((callback) => {
+          emit = callback
+          return { data: { subscription: { unsubscribe: vi.fn() } } }
+        }),
+        verifyOtp: vi.fn(async () => {
+          if (!verifyError) emit('PASSWORD_RECOVERY', session)
+          return { data: {}, error: verifyError }
+        }),
+        updateUser: vi.fn(async () => {
+          const error = errors.shift() ?? null
+          if (!error) emit('USER_UPDATED', session)
+          return { data: {}, error }
+        }),
+        signInWithPassword: vi.fn(async () => {
+          emit('SIGNED_IN', session)
+          return { data: {}, error: null }
+        }),
+      }
+      const { gateway } = setup(auth)
+      const listener = vi.fn()
+      gateway.onSessionChange(listener)
+      return { auth, gateway, listener }
+    }
+
+    it('canjea el código, guarda la contraseña y entonces avisa de la sesión', async () => {
+      const { auth, gateway, listener } = setupRecovery()
+
+      expect(await gateway.resetPassword(recovery)).toEqual({ error: null, errorCode: null, traceId: 'traza-1' })
+      expect(auth.verifyOtp).toHaveBeenCalledWith({ email: recovery.email, token: '482913', type: 'recovery' })
+      expect(auth.updateUser).toHaveBeenCalledWith({ password: 'nueva1234' })
+      expect(listener).toHaveBeenCalledTimes(1)
+    })
+
+    it('con un código malo o caducado lo dice y no toca la contraseña', async () => {
+      const { auth, gateway } = setupRecovery({ verifyError: { code: 'otp_expired', message: 'English text' } })
+
+      expect(await gateway.resetPassword(recovery)).toMatchObject({
+        error: 'El código no es correcto o ha caducado. Revísalo o pide otro.',
+        errorCode: 'otp_expired',
+      })
+      expect(auth.updateUser).not.toHaveBeenCalled()
+    })
+
+    it('si la contraseña no vale, no entra todavía, y al reintentar no gasta otra vez el código', async () => {
+      const { auth, gateway, listener } = setupRecovery({ updateErrors: [{ code: 'same_password', message: 'x' }] })
+
+      expect((await gateway.resetPassword(recovery)).error).toBe('Esa ya era tu contraseña. Elige una distinta.')
+      expect(listener).not.toHaveBeenCalled()
+
+      expect((await gateway.resetPassword({ ...recovery, password: 'otra12345' })).error).toBeNull()
+      expect(auth.verifyOtp).toHaveBeenCalledTimes(1)
+      expect(listener).toHaveBeenCalledTimes(1)
+    })
+
+    it('el código canjeado para un correo no sirve para cambiar la contraseña de otro', async () => {
+      const { auth, gateway } = setupRecovery({ updateErrors: [{ code: 'weak_password', message: 'x' }] })
+
+      await gateway.resetPassword(recovery)
+      await gateway.resetPassword({ ...recovery, email: 'otro@example.com' })
+
+      expect(auth.verifyOtp).toHaveBeenCalledTimes(2)
+    })
+
+    it('tras dejarlo a medias, entrar con contraseña sí abre la app', async () => {
+      const { gateway, listener } = setupRecovery({ updateErrors: [{ code: 'weak_password', message: 'x' }] })
+
+      await gateway.resetPassword(recovery)
+      await gateway.signInWithPassword(credentials)
+
+      expect(listener).toHaveBeenCalledTimes(1)
+    })
+  })
+
   it('signOut cierra la sesión en Supabase', async () => {
     const signOut = vi.fn().mockResolvedValue({ error: null })
     const { gateway } = setup({ signOut })

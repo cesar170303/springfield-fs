@@ -265,6 +265,11 @@ otp_expiry = 3600
 # subject = "You have been invited"
 # content_path = "./supabase/templates/invite.html"
 
+# El mismo texto que en la nube (Authentication → Emails → Reset password): un código y ningún enlace.
+[auth.email.template.recovery]
+subject = "Tu código para cambiar la contraseña"
+content_path = "./supabase/templates/recovery.html"
+
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
 # enabled = true

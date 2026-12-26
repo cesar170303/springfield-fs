@@ -11,6 +11,8 @@ const MESSAGES = {
   user_banned: CANNOT_SIGN_IN,
   // Vale para los dos requisitos del Dashboard (longitud y letras con números), sin mirar `error.reasons`.
   weak_password: 'La contraseña no es lo bastante segura: usa al menos 8 caracteres, con letras y números.',
+  same_password: 'Esa ya era tu contraseña. Elige una distinta.',
+  otp_expired: 'El código no es correcto o ha caducado. Revísalo o pide otro.', // Supabase no distingue los dos casos
   // Sin decir si el correo ya existe.
   user_already_exists: 'No se pudo crear la cuenta. Si ya tienes una, entra con tu contraseña.',
   email_exists: 'No se pudo crear la cuenta. Si ya tienes una, entra con tu contraseña.',
@@ -46,6 +48,9 @@ const withCaptcha = ({ captchaToken, ...credentials }) =>
  */
 export function createSupabaseAuthGateway(client, { takeTraceId }) {
   const outcome = (error) => ({ error: message(error), errorCode: errorCode(error), traceId: takeTraceId() })
+  // Correo cuyo código ya se ha canjeado sin guardar todavía la contraseña. Canjearlo abre sesión: si se anunciara, la
+  // app taparía el formulario antes de cambiarla.
+  let recovering = null
   return {
     takeTraceId,
 
@@ -56,11 +61,16 @@ export function createSupabaseAuthGateway(client, { takeTraceId }) {
 
     // El callback solo traduce y avisa: no hagas consultas a Supabase aquí dentro (bloquea el auth).
     onSessionChange(listener) {
-      const { data } = client.auth.onAuthStateChange((_event, session) => listener(toSessionUser(session)))
+      const { data } = client.auth.onAuthStateChange((event, session) => {
+        if (recovering && event !== 'USER_UPDATED') return
+        recovering = null
+        listener(toSessionUser(session))
+      })
       return () => data.subscription.unsubscribe()
     },
 
     async signInWithPassword(credentials) {
+      recovering = null
       const { error } = await client.auth.signInWithPassword(withCaptcha(credentials))
       return outcome(error)
     },
@@ -68,6 +78,25 @@ export function createSupabaseAuthGateway(client, { takeTraceId }) {
     async signUp(credentials) {
       const { data, error } = await client.auth.signUp(withCaptcha(credentials))
       return { hasSession: Boolean(data?.session), ...outcome(error) }
+    },
+
+    async requestRecoveryCode({ email, ...captcha }) {
+      const { error } = await client.auth.resetPasswordForEmail(email, captcha)
+      return outcome(error)
+    },
+
+    // El código vale una vez: si falla la contraseña, el reintento sigue con la sesión que abrió.
+    async resetPassword({ email, code, password }) {
+      if (recovering !== email) {
+        recovering = email
+        const { error } = await client.auth.verifyOtp({ email, token: code, type: 'recovery' })
+        if (error) {
+          recovering = null
+          return outcome(error)
+        }
+      }
+      const { error } = await client.auth.updateUser({ password })
+      return outcome(error)
     },
 
     async signInWithGoogle() {

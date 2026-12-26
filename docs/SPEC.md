@@ -25,6 +25,7 @@ Documento de decisiones acordadas el 14/11/2026. Fuente de verdad del producto.
 | `viewer` | Registrado sin ficha de jugador. Consulta todo; vota solo si el staff lo elige como votante de esa temporada |
 
 - Login con email y con **Google** (Supabase Auth).
+- **Recuperar la contraseña** (2026-12-26, maqueta aprobada): «¿Has olvidado tu contraseña?» → correo → código de un solo uso que llega por correo → contraseña nueva, y se entra. Con código y no con enlace, porque el enlace solo funciona en el navegador que lo pidió (la app instalada y el correo abren navegadores distintos). El aviso no dice si el correo tiene cuenta. Al cambiarla se cierran las demás sesiones.
 - **Registro abierto**: cualquiera que se registre puede ver la app ("no hay nada que ocultar"). Sin registro no se ve nada, salvo las fotos de los jugadores si se tiene su URL (ver §8).
 - **El correo de los jugadores solo lo ve el staff** (RPC `get_player_emails`); el resto de la ficha la ve cualquier registrado.
 - **La confirmación de correo debe estar activada** en el proyecto de la nube: sin ella, cualquiera podría registrarse con el correo de un jugador y quedarse con su ficha.

@@ -9,6 +9,8 @@ function setup(overrides = {}) {
     signInWithPassword: vi.fn().mockResolvedValue({ error: null }),
     signUp: vi.fn().mockResolvedValue({ hasSession: true, error: null }),
     signInWithGoogle: vi.fn().mockResolvedValue({ error: null }),
+    requestRecoveryCode: vi.fn().mockResolvedValue({ error: null }),
+    resetPassword: vi.fn().mockResolvedValue({ error: null }),
     signOut: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   }
@@ -88,6 +90,14 @@ describe('casos de uso de auth', () => {
     })
   })
 
+  it.each(['requestRecoveryCode', 'resetPassword'])('%s devuelve el error y su código de ayuda', async (action) => {
+    const outcome = { error: 'No se pudo.', errorCode: 'otp_expired', traceId: '5afe0c12ff' }
+    const { useCases, authGateway } = setup({ [action]: vi.fn().mockResolvedValue(outcome) })
+
+    expect(await useCases[action](credentials)).toEqual({ error: 'No se pudo.', helpCode: '5AFE-0C12' })
+    expect(authGateway[action]).toHaveBeenCalledWith(credentials)
+  })
+
   it('signInWithGoogle devuelve el error, si lo hay', async () => {
     const { useCases } = setup({ signInWithGoogle: vi.fn().mockResolvedValue({ error: 'provider disabled' }) })
 
@@ -147,6 +157,8 @@ describe('registro de cada acceso', () => {
   it.each([
     ['signInWithPassword', 'access.sign_in.succeeded', 'email'],
     ['signUp', 'access.sign_up.succeeded', 'email'],
+    ['requestRecoveryCode', 'access.recovery_code.requested', 'email'],
+    ['resetPassword', 'access.recovery.succeeded', 'email'],
     ['signInWithGoogle', 'access.sign_in.started', 'google'], // termina en Google: aquí solo sabemos que empieza
   ])('%s sin error registra %s', async (action, event, method) => {
     const { useCases, accessLog } = setup()
@@ -162,13 +174,16 @@ describe('registro de cada acceso', () => {
     const { useCases, accessLog } = setup({
       signInWithPassword: vi.fn().mockResolvedValue(failed),
       signUp: vi.fn().mockResolvedValue({ hasSession: false, ...failed }),
+      resetPassword: vi.fn().mockResolvedValue(failed),
     })
 
     await useCases.signInWithPassword({ ...credentials, captchaToken: 'token-captcha' })
     await useCases.signUp({ ...credentials, captchaToken: 'token-captcha' })
 
-    expect(accessLog.write).toHaveBeenCalledTimes(2)
-    expect(JSON.stringify(accessLog.write.mock.calls)).not.toMatch(/jugador@example|secreto123|token-captcha/)
+    await useCases.resetPassword({ ...credentials, code: '482913' })
+
+    expect(accessLog.write).toHaveBeenCalledTimes(3)
+    expect(JSON.stringify(accessLog.write.mock.calls)).not.toMatch(/jugador@example|secreto123|token-captcha|482913/)
   })
 
   it('si el registro falla, se entra igual', async () => {

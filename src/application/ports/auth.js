@@ -15,6 +15,8 @@
  * @property {(credentials: Credentials) => Promise<AuthOutcome>} signInWithPassword
  * @property {(credentials: Credentials) => Promise<AuthOutcome & { hasSession: boolean }>} signUp
  * @property {() => Promise<AuthOutcome>} signInWithGoogle
+ * @property {(request: { email: string }) => Promise<AuthOutcome>} requestRecoveryCode envía por correo un código de un solo uso; sin error aunque el correo no tenga cuenta
+ * @property {(recovery: Credentials & { code: string }) => Promise<AuthOutcome>} resetPassword canjea el código y guarda la contraseña nueva; la sesión se anuncia solo si se guarda
  * @property {() => string | null} takeTraceId traza de la última petición a Auth, si nadie la ha pedido ya
  * @property {() => Promise<void>} signOut
  *
