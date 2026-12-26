@@ -27,6 +27,19 @@ export function createAuthUseCases({ authGateway, profileRepository, accessLog, 
       return { error, helpCode: record({ event, method: 'email', errorCode, traceId }) }
     },
 
+    // Sin error no significa que haya cuenta: Supabase responde lo mismo, y el aviso de la pantalla tampoco lo dice.
+    async requestRecoveryCode(request) {
+      const { error, errorCode, traceId } = await authGateway.requestRecoveryCode(request)
+      const event = error ? 'access.recovery_code.failed' : 'access.recovery_code.requested'
+      return { error, helpCode: record({ event, method: 'email', errorCode, traceId }) }
+    },
+
+    async resetPassword(recovery) {
+      const { error, errorCode, traceId } = await authGateway.resetPassword(recovery)
+      const event = error ? 'access.recovery.failed' : 'access.recovery.succeeded'
+      return { error, helpCode: record({ event, method: 'email', errorCode, traceId }) }
+    },
+
     // Sin error solo ha empezado: el resto pasa en Google.
     async signInWithGoogle() {
       const { error, errorCode, traceId } = await authGateway.signInWithGoogle()

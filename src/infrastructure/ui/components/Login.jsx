@@ -11,6 +11,12 @@ const StripeField = lazy(() => import('./StripeField'))
 const NEW_PASSWORD_MIN_LENGTH = 8
 // El máximo de Auth (bcrypt): con más, Supabase responde un error genérico.
 const PASSWORD_MAX_LENGTH = 72
+// Lo que pide Auth en la nube, comprobado antes de enviar para no gastar el código.
+const LETTERS_AND_DIGITS = '(?=.*[A-Za-z])(?=.*[0-9]).*'
+const PASSWORD_HINT = 'Al menos 8 caracteres, con letras y números.'
+const SUBMIT_LABELS = { signin: 'Entrar', signup: 'Crear cuenta', recover: 'Enviar código', reset: 'Guardar y entrar' }
+const fieldClass = 'w-full rounded-xl bg-text/10 px-5 py-3 text-sm placeholder:text-text-muted'
+const linkClass = 'type-small text-center text-text-muted underline hover:text-text'
 const CAPTCHA_PENDING = 'Comprobando que no eres un robot. Espera un momento y vuelve a pulsar.'
 const CAPTCHA_FAILED = 'No se pudo cargar la comprobación anti-robots. Recarga la página.'
 
@@ -31,10 +37,12 @@ function Notice({ text, tone = 'error', helpCode }) {
 }
 
 export default function Login() {
-  const { signInWithPassword, signUp, signInWithGoogle, reportAccessFailure } = useUseCases()
-  const [mode, setMode] = useState('signin') // 'signin' | 'signup'
+  const { signInWithPassword, signUp, signInWithGoogle, requestRecoveryCode, resetPassword, reportAccessFailure } =
+    useUseCases()
+  const [mode, setMode] = useState('signin') // 'signin' | 'signup' | 'recover' (pedir el código) | 'reset' (usarlo)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [code, setCode] = useState('')
   const [failure, setFailure] = useState(null) // { text, helpCode }
   const [busy, setBusy] = useState(false)
   const [sentTo, setSentTo] = useState(null) // correo al que se envió el enlace de confirmación
@@ -59,19 +67,42 @@ export default function Login() {
     window.history.replaceState(null, '', window.location.pathname)
   }, [notice, reportAccessFailure])
 
+  const recovery = mode === 'recover' || mode === 'reset'
+  const newPassword = mode === 'signup' || mode === 'reset'
+  // Usar el código no pasa por el captcha: ya lo pasó al pedirlo.
+  const needsCaptcha = Boolean(captchaSiteKey) && mode !== 'reset'
+
+  function changeMode(next) {
+    setMode(next)
+    setPassword('')
+    setCode('')
+    setFailure(null)
+  }
+
   async function handleSubmit(e) {
     e.preventDefault()
-    if (captchaSiteKey && !captchaToken) {
+    if (needsCaptcha && !captchaToken) {
       setFailure({ text: CAPTCHA_PENDING })
       return
     }
     setBusy(true)
     setFailure(null)
-    const credentials = captchaSiteKey ? { email, password, captchaToken } : { email, password }
-    // Los dos casos de uso devuelven ya el texto a mostrar (o null si todo fue bien) y el código de ayuda.
+    const captcha = needsCaptcha ? { captchaToken } : {}
+    const credentials = { email, password, ...captcha }
+    // Los casos de uso devuelven ya el texto a mostrar (o null si todo fue bien) y el código de ayuda.
     let text, helpCode
     if (mode === 'signin') {
       const result = await signInWithPassword(credentials)
+      text = result.error
+      helpCode = result.helpCode
+    } else if (mode === 'recover') {
+      const result = await requestRecoveryCode({ email, ...captcha })
+      if (!result.error) changeMode('reset')
+      text = result.error
+      helpCode = result.helpCode
+    } else if (mode === 'reset') {
+      // Si sale bien, la sesión se abre y la app sustituye a esta pantalla.
+      const result = await resetPassword({ email, code, password })
       text = result.error
       helpCode = result.helpCode
     } else {
@@ -81,7 +112,7 @@ export default function Login() {
       else text = result.message
       helpCode = result.helpCode
     }
-    if (captchaSiteKey) {
+    if (needsCaptcha) {
       // El token ya está gastado: otro widget, otro token.
       setCaptchaToken(null)
       setCaptchaRound((round) => round + 1)
@@ -132,36 +163,87 @@ export default function Login() {
           onSubmit={handleSubmit}
           className="flex w-full max-w-sm flex-col items-center gap-4 rounded-3xl bg-linear-to-r from-text/10 to-surface p-8 shadow-2xl backdrop-blur-sm"
         >
-          <img
-            src="/pwa-192x192.png"
-            alt="Escudo Springfield FS"
-            width="48"
-            height="48"
-            className="size-12 rounded-full bg-text/20 shadow-lg"
-          />
-          <h1 className="type-title text-center">Springfield FS</h1>
+          {recovery ? (
+            <>
+              <h1 className="type-title text-center">
+                {mode === 'recover' ? 'Recuperar contraseña' : 'Revisa tu correo'}
+              </h1>
+              {mode === 'recover' ? (
+                <p className="type-small text-center text-text-muted">Te enviaremos un código para poner una nueva.</p>
+              ) : (
+                <p className="type-small text-center text-text-muted">
+                  Si <span className="text-text wrap-break-word">{email}</span> tiene cuenta, le ha llegado un código.
+                  Mira también en spam.
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <img
+                src="/pwa-192x192.png"
+                alt="Escudo Springfield FS"
+                width="48"
+                height="48"
+                className="size-12 rounded-full bg-text/20 shadow-lg"
+              />
+              <h1 className="type-title text-center">Springfield FS</h1>
+            </>
+          )}
           <div className="flex w-full flex-col gap-3">
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              placeholder="Correo"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl bg-text/10 px-5 py-3 text-sm placeholder:text-text-muted"
-            />
-            <input
-              type="password"
-              required
-              minLength={mode === 'signup' ? NEW_PASSWORD_MIN_LENGTH : undefined}
-              maxLength={mode === 'signup' ? PASSWORD_MAX_LENGTH : undefined}
-              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-              placeholder="Contraseña"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl bg-text/10 px-5 py-3 text-sm placeholder:text-text-muted"
-            />
-            {captchaSiteKey && (
+            {mode === 'reset' ? (
+              // Con `key`, React crea un campo nuevo en vez de reutilizar el del correo, y `autoFocus` funciona.
+              <input
+                key="code"
+                type="text"
+                required
+                autoFocus
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6,10}"
+                title="El código del correo, solo números"
+                placeholder="Código"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                className={`${fieldClass} text-center`}
+              />
+            ) : (
+              <input
+                key="email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="Correo"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={fieldClass}
+              />
+            )}
+            {mode !== 'recover' && (
+              <input
+                type="password"
+                required
+                minLength={newPassword ? NEW_PASSWORD_MIN_LENGTH : undefined}
+                maxLength={newPassword ? PASSWORD_MAX_LENGTH : undefined}
+                pattern={mode === 'reset' ? LETTERS_AND_DIGITS : undefined}
+                title={mode === 'reset' ? PASSWORD_HINT : undefined}
+                autoComplete={newPassword ? 'new-password' : 'current-password'}
+                placeholder={mode === 'reset' ? 'Contraseña nueva' : 'Contraseña'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={fieldClass}
+              />
+            )}
+            {mode === 'reset' && <p className="type-small text-text-muted">{PASSWORD_HINT}</p>}
+            {mode === 'signin' && (
+              <button
+                type="button"
+                onClick={() => changeMode('recover')}
+                className="type-small self-end text-accent-text underline hover:text-text"
+              >
+                ¿Has olvidado tu contraseña?
+              </button>
+            )}
+            {needsCaptcha && (
               <Turnstile
                 key={captchaRound}
                 siteKey={captchaSiteKey}
@@ -178,23 +260,39 @@ export default function Login() {
               disabled={busy}
               className="w-full rounded-full bg-accent px-5 py-3 text-sm font-bold text-on-accent transition hover:brightness-110 disabled:opacity-50"
             >
-              {mode === 'signin' ? 'Entrar' : 'Crear cuenta'}
+              {SUBMIT_LABELS[mode]}
             </button>
-            <button
-              type="button"
-              onClick={handleGoogle}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-linear-to-b from-surface to-line px-5 py-3 text-sm font-medium shadow transition hover:brightness-110"
-            >
-              <img src="/google.svg" alt="" width="20" height="20" />
-              Continuar con Google
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
-              className="type-small text-center text-text-muted underline hover:text-text"
-            >
-              {mode === 'signin' ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Entra'}
-            </button>
+            {mode === 'recover' && (
+              <p className="type-small text-center text-text-muted">¿Tu correo es de Google? Entra sin contraseña.</p>
+            )}
+            {mode !== 'reset' && (
+              <button
+                type="button"
+                onClick={handleGoogle}
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-linear-to-b from-surface to-line px-5 py-3 text-sm font-medium shadow transition hover:brightness-110"
+              >
+                <img src="/google.svg" alt="" width="20" height="20" />
+                Continuar con Google
+              </button>
+            )}
+            {mode === 'reset' && (
+              <button type="button" onClick={() => changeMode('recover')} className={linkClass}>
+                Enviar otro código
+              </button>
+            )}
+            {recovery ? (
+              <button type="button" onClick={() => changeMode('signin')} className={linkClass}>
+                Volver a entrar
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
+                className={linkClass}
+              >
+                {mode === 'signin' ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Entra'}
+              </button>
+            )}
             {/* <a> y no <Link>: el login se pinta fuera del router en los tests, y es una página aparte. */}
             <p className="type-small flex justify-center gap-4 text-text-muted">
               <a href="/privacidad" className="underline hover:text-text">

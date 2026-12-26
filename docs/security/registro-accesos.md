@@ -27,6 +27,8 @@ Para ver todo lo que hizo esa persona (otros intentos, la vuelta de Google), bus
 | `access.sign_in.succeeded` / `.failed` | Entrar con contraseña (y Google, si falla antes de salir de la app) |
 | `access.sign_in.started` | Sale hacia Google |
 | `access.sign_up.succeeded` / `.failed` | Registro |
+| `access.recovery_code.requested` / `.failed` | Pide el código para cambiar la contraseña (también si el correo no tiene cuenta) |
+| `access.recovery.succeeded` / `.failed` | Usa el código y guarda la contraseña nueva |
 | `access.redirect.failed` | Vuelve de Google o de un enlace de correo sin sesión |
 | `access.captcha.failed` | El captcha no carga |
 
@@ -60,7 +62,8 @@ limit 20
 |---|---|
 | `invalid_creds` | Correo o contraseña mal, o la cuenta es de Google |
 | `email_not_confirmed` | No ha pulsado el enlace del correo; que mire en spam |
-| `otp_expired` | El enlace caducó o ya se usó |
+| `otp_expired` | El enlace o el código caducó, ya se usó o está mal escrito; que pida otro |
+| `same_pass`, `weak_pass` | La contraseña nueva es la de antes o es floja; que elija otra |
 | `code_not_exchanged` | Abrió el enlace en otro navegador; que entre con su contraseña |
 | `captcha_failed`, `captcha_unavailable` | El captcha no pasa o no carga: bloqueador, VPN o Cloudflare caído |
 | `over_request_rate_limit`, `over_email_send_rate_limit` | Demasiados intentos; que espere |

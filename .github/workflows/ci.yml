@@ -82,8 +82,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # La app necesita la API (kong + postgrest), Auth y Storage; lo demás no se arranca.
-      - run: npx supabase start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      # La app necesita la API (kong + postgrest), Auth, Storage y Mailpit (el buzón donde llega el código de recuperar.spec.js); lo demás no se arranca.
+      - run: npx supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - run: npm run test:e2e
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()

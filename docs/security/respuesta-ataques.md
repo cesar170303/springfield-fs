@@ -115,7 +115,7 @@ Los permisos de admin se pierden al momento. Lo demás puede tardar hasta una ho
 update auth.users set banned_until = null where email = lower('<correo>');
 ```
 
-Tendrá que entrar con Google y ese mismo correo: la contraseña antigua ya no vale. Si era admin, dale otra vez los permisos en la app (*Admin → Usuarios*); llegará un aviso `staff_role_granted`, que es el tuyo. Si era el único superadmin, solo se puede por SQL (`docs/SPEC.md` §9).
+La contraseña antigua ya no vale: que entre con Google y ese mismo correo, o que ponga una nueva en «¿Has olvidado tu contraseña?». Si el intruso tenía su correo, antes debe recuperarlo: el código llega ahí. Si era admin, dale otra vez los permisos en la app (*Admin → Usuarios*); llegará un aviso `staff_role_granted`, que es el tuyo. Si era el único superadmin, solo se puede por SQL (`docs/SPEC.md` §9).
 
 ## 3. Después de un acceso
 
