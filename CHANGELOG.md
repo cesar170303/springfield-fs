@@ -10,6 +10,16 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 - Seguridad: la CSP está en modo prueba (`Content-Security-Policy-Report-Only` en `vercel.json`): avisa en la consola pero no bloquea. Tras revisar la preview de Vercel, vuelve a `Content-Security-Policy` antes de publicar la 1.0.0.
 
+## [0.35.2] - 2026-12-26
+
+### Añadido
+- **Guía de respuesta** (`docs/security/respuesta-ataques.md`): qué hacer con cada aviso del vigilante, cómo cortar una cuenta y devolverle el acceso, y qué revisar después. Sus comandos SQL se han probado en local con un simulacro.
+
+### Cambiado
+- **Captcha activo en producción** (Cloudflare Turnstile): Supabase rechaza entrar con contraseña o registrarse sin él. Google no cambia.
+
+Sin cambios en el código de la app ni migración.
+
 ## [0.35.1] - 2026-12-25
 
 ### Corregido

@@ -77,7 +77,9 @@ La app contra el Supabase local: registro, plantilla, votar, crear y editar comp
 - Probado en el navegador con la clave de prueba de Cloudflare (`turnstile-prueba` en `.claude/launch.json`, puerto 5177) contra el Supabase local, que no exige captcha.
 
 ### Pasos de Dashboard (los hace el propietario)
-**Orden importante:** activa el captcha en Supabase el mismo día que la app desplegada tenga `VITE_TURNSTILE_SITE_KEY`. Si Supabase lo exige y la app no manda token, nadie puede entrar con contraseña ni registrarse.
+**Captcha activo desde el 2026-12-26** (pasos 1, 2 y 8, este solo en Production): sin token, Supabase responde `captcha_failed`; desde el login publicado, el intento llega a comprobar la contraseña. En las previews no se puede entrar con contraseña.
+
+**Orden importante si hay que repetirlo:** activa el captcha en Supabase el mismo día que la app desplegada tenga `VITE_TURNSTILE_SITE_KEY`. Si Supabase lo exige y la app no manda token, nadie puede entrar con contraseña ni registrarse.
 
 1. **Cloudflare** (cuenta gratuita) → Turnstile → *Add widget*: modo *Managed*, hostnames = el dominio de Vercel. Guarda la *site key* y la *secret key*.
 2. **Supabase → Authentication → Attack Protection** (en la doc, «Bot and Abuse Protection»; ruta `/dashboard/project/_/auth/protection`) → *Enable CAPTCHA protection* → proveedor *Turnstile* → pega la *secret key*.
@@ -146,7 +148,7 @@ La app contra el Supabase local: registro, plantilla, votar, crear y editar comp
 | 9 | Sesión | ✅ / ⏳ | PKCE; falta reutilización de refresh tokens y URLs exactas (Dashboard) |
 | 10 | Contraseñas | ✅ / ⏳ | «Confirm email» activo; faltan mínimo 8 con letras y números en el Dashboard |
 | 11 | Rate limiting | ✅ / ⏳ | Errores genéricos; faltan SMTP propio y límites (Dashboard) |
-| 12 | Bots | ✅ / ⏳ | Turnstile en el código; falta activarlo (Cloudflare, Supabase y Vercel el mismo día) |
+| 12 | Bots | ✅ | Turnstile activo en producción desde el 2026-12-26 |
 | 13 | Queries parametrizadas | ✅ | Sin SQL armado con texto del usuario |
 | 14 | Validar entradas | ✅ | CHECK de longitud, `maxLength` y zod en el panel |
 | 15 | Sanitizar contenido | ✅ | Sin HTML de usuario; test XSS del apodo |
@@ -169,13 +171,13 @@ La app contra el Supabase local: registro, plantilla, votar, crear y editar comp
 
 ### Lo que falta en los Dashboards (lo hace el propietario)
 1. **Supabase → Authentication:** «Secure email change», contraseña mínima 8 con letras y números, SMTP propio, rate limits, detección de refresh tokens reutilizados y URLs exactas (pasos de la Fase 3).
-2. **Cloudflare + Supabase + Vercel, el mismo día:** widget Turnstile, captcha en Supabase y `VITE_TURNSTILE_SITE_KEY` en Vercel.
+2. ~~Captcha en Cloudflare, Supabase y Vercel~~: hecho el 2026-12-26.
 3. **Supabase → API Keys:** cuando nada use las legacy, desactivarlas.
 4. **Vercel:** variables y preview, con los pasos de la Fase 5; después, CSP de vuelta a `Content-Security-Policy`.
 5. **Google Cloud:** redirect autorizado y pantalla de consentimiento publicada.
 
 ### Riesgos residuales
-1. Hasta activar el captcha, un bot puede registrarse en masa y gastar el cupo de correos.
+1. ~~Registro en masa de bots~~: captcha activo desde el 2026-12-26.
 2. Con el SMTP de Supabase, la confirmación no llega si el equipo se registra a la vez.
 3. La CSP no bloquea nada hasta volver a enforcing tras la preview.
 4. La sesión vive en `localStorage`: un XSS podría leerla; lo mitigan la CSP y que no haya HTML de usuario.
