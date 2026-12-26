@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { z } from 'zod'
 import { checkForm, competitionForm, matchForm, playerForm, seasonForm } from './form-schemas'
 
 const player = { nickname: 'Chino', firstName: 'Luis', lastName: 'Pérez', email: 'luis@example.com' }
@@ -49,5 +50,9 @@ describe('esquemas de los formularios del panel', () => {
 
   it('los demás campos del formulario no molestan', () => {
     expect(problem(seasonForm, { name: '2026/27', startDate: '2026-09-01' })).toBeNull()
+  })
+
+  it('valida sin eval, que la CSP bloquea', () => {
+    expect(z.config().jitless).toBe(true)
   })
 })

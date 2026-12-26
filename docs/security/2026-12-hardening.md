@@ -122,7 +122,7 @@ La app contra el Supabase local: registro, plantilla, votar, crear y editar comp
 
 ### #18 Cabeceras
 - Las de la 0.21.2 siguen igual (HSTS 2 años con `includeSubDomains` y **sin `preload`**, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, COOP).
-- CSP en **Report-Only** (0.22.2) para la primera preview ([MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy-Report-Only)): el navegador avisa en la consola de cada violación sin bloquearla. Mientras tanto `frame-ancestors` no protege, pero `X-Frame-Options: DENY` sí. Pendiente: volver a `Content-Security-Policy` (enforcing) tras revisar la preview y antes de la 1.0.0 (está en «Fallos conocidos»).
+- CSP en **Report-Only** (0.22.2) para la primera preview ([MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy-Report-Only)): el navegador avisa en la consola de cada violación sin bloquearla. Mientras tanto `frame-ancestors` no protege, pero `X-Frame-Options: DENY` sí. **Bloqueando desde la 0.35.3 (2026-12-26):** la web publicada no daba avisos en las páginas públicas y la app entera (recorrido E2E, captcha, fotos, panel, service worker y Sentry) funciona en local con esta misma CSP bloqueando. Si algo falla en producción, se vuelve atrás con el nombre de la cabecera.
 
 ### Pasos en la preview de Vercel (con el propietario; antes de tocar Vercel, parar y avisar)
 1. Variables (Production y Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (la `sb_publishable_…`), `VITE_VAPID_PUBLIC_KEY` y `VITE_TURNSTILE_SITE_KEY`.
@@ -154,7 +154,7 @@ La app contra el Supabase local: registro, plantilla, votar, crear y editar comp
 | 15 | Sanitizar contenido | ✅ | Sin HTML de usuario; test XSS del apodo |
 | 16 | Archivos subidos | ✅ | 2 MB, webp/jpeg/png, solo staff, recomprimidas |
 | 17 | Datos necesarios | ✅ | Sin `select *` ni logs; errores sin detalles técnicos |
-| 18 | Cabeceras | ✅ / ⏳ | Todas puestas; CSP en Report-Only hasta revisar la preview |
+| 18 | Cabeceras | ✅ | Todas puestas; la CSP bloquea desde la 0.35.3 |
 | 19 | HTTPS | ⏳ | Vercel redirige con 308; comprobar con `curl.exe` en la preview |
 | 20 | Dependencias | ✅ | `npm audit` 0 (590 paquetes); paso en el CI; Dependabot y CodeQL |
 
@@ -179,7 +179,7 @@ La app contra el Supabase local: registro, plantilla, votar, crear y editar comp
 ### Riesgos residuales
 1. ~~Registro en masa de bots~~: captcha activo desde el 2026-12-26.
 2. Con el SMTP de Supabase, la confirmación no llega si el equipo se registra a la vez.
-3. La CSP no bloquea nada hasta volver a enforcing tras la preview.
+3. ~~La CSP no bloquea nada~~: bloquea desde la 0.35.3.
 4. La sesión vive en `localStorage`: un XSS podría leerla; lo mitigan la CSP y que no haya HTML de usuario.
 5. Plan gratuito: sin copias descargables y se pausa tras 7 días sin uso.
 6. Sin protección de contraseñas filtradas (solo en el plan Pro).
