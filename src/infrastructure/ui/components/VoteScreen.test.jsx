@@ -54,7 +54,8 @@ function setup(session = [J5], castVotes = vi.fn().mockResolvedValue(undefined))
 
 const setScore = (value) => fireEvent.change(screen.getByLabelText('Tu nota'), { target: { value: String(value) } })
 
-const acceptButton = () => screen.getByRole('button', { name: 'Aceptar nota' })
+// El botón dice la nota que se va a votar: «Aceptar un 7,5».
+const acceptButton = () => screen.getByRole('button', { name: /^Aceptar un / })
 
 /** Vota a los dos de J5: Tito, 7; Nano, 8,5. */
 async function voteAll(user) {
@@ -105,11 +106,22 @@ describe('VoteScreen', () => {
     await start(user)
 
     expect(screen.getByLabelText('Tu nota')).toHaveAttribute('aria-valuetext', 'sin nota')
-    await user.click(screen.getByRole('button', { name: 'Aceptar nota' }))
+    await user.click(screen.getByRole('button', { name: 'Elige una nota' }))
 
     expect(screen.getByRole('status')).toHaveTextContent('Elige una nota con la barra antes de votar.')
     expect(screen.getByRole('heading', { name: 'Tito' })).toBeInTheDocument()
     expect(castVotes).not.toHaveBeenCalled()
+  })
+
+  it('el aviso se va solo a los 2 s', async () => {
+    const { user } = setup()
+    await start(user)
+    await user.click(screen.getByRole('button', { name: 'Elige una nota' }))
+
+    await act(() => vi.advanceTimersByTime(1500))
+    expect(screen.getByRole('status')).toHaveTextContent('Elige una nota con la barra antes de votar.')
+    await act(() => vi.advanceTimersByTime(500))
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
   it('al votar pasa a la siguiente, y sin votar a todos no se envía nada', async () => {
@@ -162,7 +174,7 @@ describe('VoteScreen', () => {
     await act(() => vi.advanceTimersByTime(20000))
 
     setScore(8)
-    await user.click(screen.getByRole('button', { name: 'Aceptar nota' }))
+    await user.click(acceptButton())
 
     expect(screen.getByRole('button', { name: 'Deshacer (5)' })).toBeInTheDocument()
     await act(() => vi.advanceTimersByTime(1000))
@@ -174,7 +186,7 @@ describe('VoteScreen', () => {
     await start(user)
 
     setScore(8)
-    await user.click(screen.getByRole('button', { name: 'Aceptar nota' }))
+    await user.click(acceptButton())
     await user.click(screen.getByRole('button', { name: /Deshacer/ }))
 
     expect(screen.getByRole('heading', { name: 'Tito' })).toBeInTheDocument()
@@ -226,7 +238,7 @@ describe('VoteScreen', () => {
     expect(screen.getByText('1 de 2')).toBeInTheDocument()
 
     setScore(6)
-    await user.click(screen.getByRole('button', { name: 'Aceptar nota' }))
+    await user.click(acceptButton())
     await user.click(screen.getByRole('button', { name: 'Saltar por ahora' }))
 
     expect(screen.getByRole('status')).toHaveTextContent('Es el último que te falta: no se puede saltar.')
@@ -239,7 +251,7 @@ describe('VoteScreen', () => {
 
     for (const score of [7, 8.5]) {
       setScore(score)
-      await user.click(screen.getByRole('button', { name: 'Aceptar nota' }))
+      await user.click(acceptButton())
     }
     expect(screen.getByText(/Enviando tus notas/)).toBeInTheDocument()
     await act(() => vi.advanceTimersByTime(5000))
@@ -249,7 +261,7 @@ describe('VoteScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Seguir votando' }))
 
     setScore(9)
-    await user.click(screen.getByRole('button', { name: 'Aceptar nota' }))
+    await user.click(acceptButton())
     await act(() => vi.advanceTimersByTime(5000))
 
     expect(await screen.findByRole('heading', { name: 'Has votado a todos' })).toBeInTheDocument()

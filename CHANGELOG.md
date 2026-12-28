@@ -10,6 +10,19 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 Ninguno.
 
+## [0.37.0] - 2026-12-28
+
+### Añadido
+- **Nueva barra de la nota** en la votación (`ScoreBar`): más grande, con la nota encima, los números debajo y una cola de píxeles azules. Al llegar al 10, los píxeles llenan la barra y salen ondas y chispas. Con «reducir movimiento», quieta.
+- El botón dice lo que vas a votar: «Aceptar un 7,5».
+- Los avisos «Elige una nota…» y «Es el último que te falta…» salen en un mini pop-up sobre la tarjeta, durante 2 segundos. Antes quedaban abajo del todo y no se veían.
+
+### Corregido
+- Al ajustar la nota (de 3 a 4, por ejemplo) se podía arrastrar la tarjeta y votar sin querer: la barra solo medía 16 px de alto. Ahora toda la zona de la nota mueve la nota y nunca la tarjeta.
+- Al deslizar la tarjeta a la derecha sin nota, en el móvil se encogía toda la pantalla hasta volver a tocarla: la tarjeta ensanchaba la página.
+
+Sin migración ni dependencias nuevas.
+
 ## [0.36.0] - 2026-12-26
 
 ### Añadido
