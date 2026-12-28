@@ -60,8 +60,9 @@ function usePendingVotes(userId) {
 function AppShell({ onSignOut, staff, userId }) {
   const { count: pendingVotes, closesAt: votingClosesAt, refresh: refreshPendingVotes } = usePendingVotes(userId)
   return (
-    // pb: hueco para que la barra flotante no tape el final de la pantalla.
-    <div className="pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+    // pb: hueco para que la barra flotante no tape el final de la pantalla. overflow-x-clip: la tarjeta de votación sale
+    // por un lado sin ensanchar la página; si la ensanchara, el móvil alejaría el zoom y se vería todo encogido.
+    <div className="overflow-x-clip pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
       <div className="relative mx-auto flex max-w-5xl justify-end gap-1 px-4 pt-3">
         <PushToggle />
         <button

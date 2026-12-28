@@ -3,22 +3,22 @@ import { formatScore, voteStats } from '../../../domain/vote'
 import { positionLabel } from '../../../domain/squad'
 import { Draggable, gsap, motionAllowed, useMotion } from '../motion'
 import { swipeDecision, swipeProgress } from '../swipe'
+import ScoreBar from './ScoreBar'
 
 /**
  * Tarjeta de un compañero (docs/SPEC.md §6): foto a sangre (sin foto, el dorsal), apodo, franja con sus datos del
- * partido y la barra de la nota, que empieza sin nota. Se vota con «Aceptar nota» o deslizando a la derecha y se salta
- * con «Saltar por ahora» o deslizando a la izquierda. `onAccept` recibe la nota (o null, para que la pantalla avise).
+ * partido y la barra de la nota (`ScoreBar`), que empieza sin nota. Se vota con «Aceptar un 7,5» o deslizando a la
+ * derecha y se salta con «Saltar por ahora» o deslizando a la izquierda. `onAccept` recibe la nota (o null, para que
+ * la pantalla avise).
  * Con «reducir movimiento» la tarjeta se sigue arrastrando (la mueve el dedo), pero sin vuelos ni efectos.
  */
 export default function VoteCard({ vote, matchLabel, opponent, canSkip, onAccept, onSkip }) {
   const [score, setScore] = useState(null)
   const card = useRef(null)
-  const scoreText = useRef(null)
   const stamps = useRef({})
   const leaving = useRef(false)
   const actions = useRef({})
   const { player } = vote
-  const text = score === null ? 'sin nota' : formatScore(score)
 
   // Entra desde su sitio en la pila: un poco más pequeña y más arriba.
   useMotion(() => {
@@ -93,17 +93,6 @@ export default function VoteCard({ vote, matchLabel, opponent, canSkip, onAccept
     return () => drag.kill()
   }, [])
 
-  function changeScore(value) {
-    setScore(value)
-    if (motionAllowed()) {
-      gsap.fromTo(
-        scoreText.current,
-        { scale: 1.22 },
-        { scale: 1, duration: 0.45, ease: 'elastic.out(1, 0.45)', overwrite: true },
-      )
-    }
-  }
-
   return (
     <article
       ref={card}
@@ -161,48 +150,21 @@ export default function VoteCard({ vote, matchLabel, opponent, canSkip, onAccept
         ))}
       </div>
 
-      <div className="flex flex-col gap-2 px-4 pt-4 pb-3">
-        <div className="flex items-baseline justify-between">
-          <label htmlFor="vote-score" className="type-small font-semibold text-text-muted">
-            Tu nota
-          </label>
-          {/* Lo que lee el lector de pantalla es aria-valuetext de la barra; esto es solo visual. */}
-          <span
-            ref={scoreText}
-            aria-hidden="true"
-            className="origin-bottom-right type-display text-accent-text tabular-nums"
-          >
-            {formatScore(score)}
-          </span>
-        </div>
-        <input
-          id="vote-score"
-          type="range"
-          min="1"
-          max="10"
-          step="0.5"
-          value={score ?? 5.5}
-          aria-valuetext={text}
-          onChange={(e) => changeScore(Number(e.target.value))}
-          className="w-full accent-accent"
-        />
-        <div aria-hidden="true" className="flex justify-between type-label text-text-muted">
-          <span>1</span>
-          <span>5,5</span>
-          <span>10</span>
-        </div>
+      <ScoreBar score={score} onChange={setScore} />
+
+      <div className="flex flex-col gap-2 px-4 pb-3">
         <button
           type="button"
           onClick={accept}
-          className="mt-2 min-h-12 rounded-md bg-accent px-4 type-body font-bold text-on-accent"
+          className={`mt-2 min-h-12 rounded-md px-4 type-body font-bold ${score === null ? 'bg-line text-text-muted' : 'bg-accent text-on-accent'}`}
         >
-          Aceptar nota
+          {score === null ? 'Elige una nota' : `Aceptar un ${formatScore(score)}`}
         </button>
         <button type="button" onClick={skip} className="min-h-11 self-center px-3 type-small underline">
           Saltar por ahora
         </button>
         <p className="text-center type-label text-text-muted">
-          Desliza a la derecha para votar y a la izquierda para saltar.
+          También puedes deslizar la foto: a la derecha, votar; a la izquierda, saltar.
         </p>
       </div>
     </article>

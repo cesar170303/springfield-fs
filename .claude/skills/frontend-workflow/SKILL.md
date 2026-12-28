@@ -73,17 +73,17 @@ Las skills de GSAP, `tailwind-design-system`, `supabase` y `accessibility` está
   - las cifras, que ruedan hasta su valor;
   - la ficha, que avanza con el scroll;
   - la tarjeta de votación, que sigue al dedo y sale deslizándose al votar (derecha) o al saltar (izquierda);
-  - en la votación (2026-11-27): portada y final con rayitas que suben (grises y alguna azul), pila de tarjetas, y nota que rebota y tarjeta que se inclina (detalle en `docs/SPEC.md` §11).
+  - en la votación (2026-11-27): portada y final con rayitas que suben (grises y alguna azul), pila de tarjetas, tarjeta que se inclina y barra de la nota con píxeles y efecto al llegar al 10 (2026-12-28) (detalle en `docs/SPEC.md` §11).
   - Cualquier animación nueva → pregunta.
 - **Técnica:** GSAP siempre a través de `useMotion` (`src/infrastructure/ui/motion.js`, ADR-0003), que limpia sola al desmontar. Ningún componente importa `gsap` ni `@gsap/react`. Anima solo `transform` y `opacity`.
 - **Reducir movimiento:** `useMotion` solo crea animaciones con `(prefers-reduced-motion: no-preference)`. Con «reducir movimiento», nada se mueve y todo aparece en su estado final (las cifras, con su valor).
 - **Más de 5 s, con botón de pausa:** lo que se mueva más de 5 s seguidos junto a otro contenido lleva un botón para pararlo (WCAG 2.2.2), como el del login.
 - **Cientos de piezas:** en `<canvas>`, con `gsap.ticker` dentro de `useMotion` (ver `StripeField.jsx`).
 - **Votación** (decidido por el propietario; detalle en `docs/SPEC.md` §6):
-  - Se vota con «Aceptar nota» o deslizando la tarjeta a la derecha; a la izquierda, se salta.
+  - Se vota con el botón («Aceptar un 7,5») o deslizando la tarjeta a la derecha; a la izquierda, se salta.
   - Nunca sin nota elegida.
   - Siempre con 5 s para deshacer antes de enviar, porque el voto es definitivo.
-  - El gesto no empieza sobre la barra ni sobre los botones.
+  - El gesto no empieza en la zona de la nota ni sobre los botones.
 
 ## 6. Reglas que no se saltan
 

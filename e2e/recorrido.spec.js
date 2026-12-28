@@ -111,13 +111,31 @@ test('del alta del partido a la votación de un jugador', async ({ page }) => {
     await expect(page.getByText(opponent)).toBeVisible()
     await page.getByRole('button', { name: 'Empezar' }).click()
 
+    // En un móvil, deslizar la tarjeta sin nota no ensancha la página: si lo hiciera, el navegador alejaría el zoom.
+    const desktop = page.viewportSize()
+    await page.setViewportSize({ width: 390, height: 844 })
+    const photo = await page.getByRole('article').boundingBox()
+    await page.mouse.move(photo.x + 60, photo.y + 90)
+    await page.mouse.down()
+    await page.mouse.move(photo.x + 320, photo.y + 90, { steps: 10 })
+    await expect(page.getByText('Votar —')).toHaveCSS('opacity', '1') // la tarjeta sí se ha movido
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+    await page.mouse.up()
+    // El aviso sale encima de la tarjeta: se lee sin bajar por la página.
+    const notice = page.getByText('Elige una nota con la barra antes de votar.')
+    await expect(notice).toBeVisible()
+    const box = await notice.boundingBox()
+    expect(box.y).toBeGreaterThan(0)
+    expect(box.y + box.height).toBeLessThan(844 / 2)
+    await page.setViewportSize(desktop)
+
     for (const [i, score] of ['7', '8.5'].entries()) {
       // Espera a la tarjeta siguiente: la anterior tarda en salir con su animación.
       await expect(page.getByText(`${i + 1} de 2`, { exact: true })).toBeVisible()
       const card = page.getByRole('article')
       await expect(card).toContainText(opponent)
       await card.getByLabel('Tu nota').fill(score)
-      await card.getByRole('button', { name: 'Aceptar nota' }).click()
+      await card.getByRole('button', { name: `Aceptar un ${score.replace('.', ',')}` }).click()
     }
     // La última nota se puede deshacer 5 s; después se envía y llega el final.
     await expect(page.getByRole('heading', { name: 'Has votado a todos' })).toBeVisible({ timeout: 15_000 })

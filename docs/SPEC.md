@@ -115,19 +115,21 @@ Decidida el 2026-11-20 con un prototipo interactivo y retocada el 2026-11-27 sob
   - **Bajo el apodo, en una franja propia y con cifras grandes** (separadas por líneas finas, la unidad debajo): sus datos de ese partido, es decir, los minutos y, si los hay, goles y asistencias. Al portero, los goles encajados.
   - Detrás asoman las dos siguientes, más pequeñas (la pila).
 - **La nota:**
-  - Barra de 1 a 10 en saltos de 0,5: control nativo, usable con teclado y lector de pantalla. Sin botones de ±0,5.
+  - Barra de 1 a 10 en saltos de 0,5, con la nota en grande encima y los números debajo (rehecha el 2026-12-28: costaba acertar y se arrastraba la tarjeta sin querer). Sin botones de ±0,5.
+  - **Toda la zona mueve la nota,** desde «Tu nota» hasta los números: se toca o se arrastra desde cualquier punto. Un desplazamiento vertical de la página no la cambia.
+  - Por debajo sigue habiendo un control nativo, para el teclado y el lector de pantalla.
   - **Empieza sin nota** («—»): no se puede votar sin elegirla.
   - Se escribe con coma («7,5»).
-- **Votar,** con el botón «Aceptar nota» o **deslizando la tarjeta a la derecha:**
+- **Votar,** con el botón, que dice la nota («Aceptar un 7,5»; sin nota, «Elige una nota»), o **deslizando la tarjeta a la derecha:**
   - La tarjeta sale por la derecha y entra la siguiente.
   - Durante **5 segundos** se puede **deshacer**. La nota se queda en la pantalla, sin enviar, hasta tener las de todos.
   - Al votar al último, tras sus 5 segundos, se envían **todas juntas**, sin botón de confirmar, y desde ese momento son definitivas.
   - Si sales de la pantalla durante esa última cuenta atrás, se envían en ese momento (la votación ya está completa).
-  - Sin nota elegida, la tarjeta vuelve a su sitio y lo avisa.
-- **Saltar por ahora,** con el botón «Saltar por ahora» o **deslizando la tarjeta a la izquierda:** el compañero pasa al final de la fila. Si es el último, la tarjeta vuelve a su sitio y lo avisa.
+  - Sin nota elegida, la tarjeta vuelve a su sitio y lo avisa con un **mini pop-up** sobre la foto, de 2 segundos, que se lee sin bajar por la página (2026-12-28).
+- **Saltar por ahora,** con el botón «Saltar por ahora» o **deslizando la tarjeta a la izquierda:** el compañero pasa al final de la fila. Si es el último, la tarjeta vuelve a su sitio y lo avisa con el mismo mini pop-up.
 - **El gesto:**
   - La tarjeta sigue al dedo y, al pasar un umbral, muestra «Votar 7,5» o «Saltar». Si se suelta antes, vuelve a su sitio.
-  - El gesto no empieza sobre la barra ni sobre los botones, para no confundir mover la nota con deslizar la tarjeta.
+  - El gesto no empieza en la zona de la nota ni sobre los botones, para no confundir mover la nota con deslizar la tarjeta.
   - Los botones hacen lo mismo, para quien no use gestos.
 - **Progreso:** «3 de 8» y una marca por cada tarjeta.
 - **Al terminar:** «Has votado a todos», cuándo se publican las medias (al cerrarse la votación, 3 días desde que se termina el partido) y tus notas, que solo ves tú.
@@ -287,7 +289,7 @@ Toda la app es negra, blanca y gris, con el **azul eléctrico** como único colo
 | `card-yellow` | `#ffd90f` | Tarjeta amarilla y notas desde 5 en la gráfica de la ficha |
 | `orange` | `#ff9a3d` | Solo las notas desde 4 en la gráfica de la ficha |
 
-**Votación:** con los mismos colores que el resto de la app (decidido el 2026-11-27 tras comparar una maqueta con la paleta «Donut» reducida y otra en azul; la Donut quedaba como otra app). «Aceptar nota», la barra, el progreso y el dorsal sin foto, en `accent`/`accent-text`; la tarjeta, en `surface`; la nota que se está poniendo, el aviso de deshacer y tus notas del final, en `accent-text`. Los antiguos tokens `vote-*` se borran.
+**Votación:** con los mismos colores que el resto de la app (decidido el 2026-11-27 tras comparar una maqueta con la paleta «Donut» reducida y otra en azul; la Donut quedaba como otra app). El botón de votar, los píxeles de la barra, el progreso y el dorsal sin foto, en `accent`/`accent-text`; la tarjeta, en `surface`; la nota que se está poniendo, en blanco (el 10, en `accent-text`); el aviso de deshacer y tus notas del final, en `accent-text`. Los antiguos tokens `vote-*` se borran.
 
 Todas las combinaciones de texto cumplen WCAG AA: 4,5:1, y 3:1 en texto grande, bordes y foco. Las tarjetas amarilla y roja se dibujan siempre con su forma y su número, no solo con el color.
 
@@ -306,7 +308,8 @@ Todas las combinaciones de texto cumplen WCAG AA: 4,5:1, y 3:1 en texto grande, 
 - **En la votación, además** (decidido el 2026-11-27, para que sea llamativa):
   - una portada al entrar («Jornada 5 · Vota a tus compañeros») con rayitas que suben barriendo la pantalla, grises y alguna en azul (el motivo del escudo);
   - la pila: detrás asoman las siguientes tarjetas, y al votar la de detrás sube a su sitio;
-  - la nota rebota un poco al moverla, y la tarjeta se inclina hacia el lado al que la arrastras;
+  - la barra de la nota (2026-12-28): la cifra rueda y detrás del tirador queda una cola de píxeles azules. Al llegar al 10, los píxeles llenan la barra y salen ondas y chispas; se para sola antes de 5 s;
+  - la tarjeta se inclina hacia el lado al que la arrastras;
   - al terminar, «Has votado a todos» letra a letra con la misma animación de rayitas de la portada, y tus notas aparecen una a una, en azul.
   - Con «reducir movimiento», la tarjeta se sigue pudiendo arrastrar (la mueve el dedo), pero sin vuelos ni efectos.
 - Solo se animan la posición y la opacidad. Con «reducir movimiento» activado en el dispositivo, nada se mueve.

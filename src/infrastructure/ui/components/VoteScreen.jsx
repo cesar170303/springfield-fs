@@ -13,6 +13,7 @@ import VoteCard from './VoteCard'
 import PageTitle from './PageTitle'
 
 const UNDO_MS = 5000
+const NOTICE_MS = 2000 // lo justo para leerlo de un vistazo
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const toBallot = (items) => ({
   matchId: items[0].vote.matchId,
@@ -46,7 +47,7 @@ export default function VoteScreen() {
 
   useEffect(() => {
     if (!notice) return
-    const t = setTimeout(() => setNotice(null), 3000)
+    const t = setTimeout(() => setNotice(null), NOTICE_MS)
     return () => clearTimeout(t)
   }, [notice])
 
@@ -310,7 +311,11 @@ export default function VoteScreen() {
         </p>
       )}
 
-      <p role="status" className="min-h-5 text-center type-small font-semibold">
+      {/* Mini pop-up sobre la foto, para verlo sin bajar. No recibe toques: no estorba al gesto ni a los botones. */}
+      <p
+        role="status"
+        className="pointer-events-none fixed inset-x-4 top-[22dvh] z-20 mx-auto w-fit rounded-full bg-text px-4 py-3 text-center type-small font-bold text-bg shadow-2xl empty:opacity-0"
+      >
         {notice?.text}
       </p>
 
