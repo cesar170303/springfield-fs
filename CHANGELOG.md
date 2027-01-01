@@ -10,6 +10,13 @@ Fallos detectados que aún no están resueltos. Al arreglarlos, pasa la línea a
 
 Ninguno.
 
+## [0.37.1] - 2027-01-01
+
+### Corregido
+- **Cambiar la contraseña desde una sesión abierta exige la actual** (`require_current_password`): con un móvil desbloqueado o una sesión robada se podía poner otra llamando directamente a Supabase. Recuperarla con el código del correo sigue sin pedirla. Test end-to-end en `e2e/recuperar.spec.js`.
+
+Sin migración. Activado en la nube el 2027-01-01 (`docs/security/2026-12-hardening.md`, Fase 3, paso 3).
+
 ## [0.37.0] - 2026-12-28
 
 ### Añadido

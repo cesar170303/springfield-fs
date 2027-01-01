@@ -2,7 +2,8 @@
 import { execSync } from 'node:child_process'
 import { expect, test } from '@playwright/test'
 
-const mailbox = JSON.parse(execSync('npx supabase status -o json', { encoding: 'utf8' })).MAILPIT_URL
+const local = JSON.parse(execSync('npx supabase status -o json', { encoding: 'utf8' }))
+const mailbox = local.MAILPIT_URL
 
 /** Código del último correo que ha recibido esa dirección. */
 async function readCode(request, email) {
@@ -66,4 +67,23 @@ test('recuperar la contraseña con el código del correo', async ({ page, reques
     await button('Entrar').click()
     await expect(inside).toBeVisible()
   })
+})
+
+// La app no tiene esta pantalla, pero cualquiera con la sesión puede llamar a Auth directamente.
+test('con una sesión abierta no se cambia la contraseña sin saber la actual', async ({ request }) => {
+  const email = `e2e-sesion-${Date.now()}@example.test`
+  const apikey = local.PUBLISHABLE_KEY
+  const signUp = await request.post(`${local.API_URL}/auth/v1/signup`, {
+    headers: { apikey },
+    data: { email, password: 'antigua123' },
+  })
+  const { access_token: token } = await signUp.json()
+  const change = async (data) => {
+    const headers = { apikey, Authorization: `Bearer ${token}` }
+    return (await request.put(`${local.API_URL}/auth/v1/user`, { headers, data })).status()
+  }
+
+  expect(await change({ password: 'robada12345' })).toBe(400)
+  expect(await change({ password: 'robada12345', current_password: 'inventada123' })).toBe(400)
+  expect(await change({ password: 'nueva12345', current_password: 'antigua123' })).toBe(200)
 })
